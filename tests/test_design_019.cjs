@@ -1,5 +1,6 @@
 'use strict';
 const fs=require('fs'),assert=require('node:assert/strict');
+const vm=require('node:vm');
 const app=fs.readFileSync('static/app.js','utf8');
 const assistant=fs.readFileSync('static/assistant.js','utf8');
 const html=fs.readFileSync('static/index.html','utf8');
@@ -19,12 +20,39 @@ assert(app.includes('class="command-hero"'));
 assert(app.includes('class="executive-grid"'));
 assert(app.includes('class="home-rail"'));
 assert(app.includes('data-view="${view}"'));
-assert(app.includes("['assistant','layers','Assistant']"));
+assert(app.includes("['assistant','info','Assistant']"));
+assert(app.includes("['chatbot','layers','Chatbot métier']"));
 assert(assistant.includes('function assistantPage()'));
+assert(assistant.includes("'/api/assistant/chat?business_only=true'"));
 assert(assistant.includes("'/api/assistant/guide'"));
+assert(assistant.includes('data-assistant-source'));
+assert(assistant.includes('resetAssistant()'));
+assert(assistant.includes('e(item.text)'));
+assert(assistant.includes('e(source.entry.label)'));
 assert(assistant.includes('assistantThread'));
 assert(assistant.includes('guideNavigation'));
 assert(assistant.includes('e(response.answer)'));
-assert(assistant.includes('Réponses basées sur les procédures locales'));
+assert(assistant.includes('Assistant de prise en main'));
 assert(workspace.includes('function openGuideDrawer()'));
+const renderContext=vm.createContext({
+ icon:()=>'',e:value=>String(value).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('"','&quot;'),
+});
+vm.runInContext(assistant,renderContext);
+const rendering=renderContext.assistantResponseContent({
+ title:'Framatex Assist',
+ citations:[{id:'S1',label:'Dossier <source>'}],
+ sections:[
+  {title:'Comparaison',comparison:true,items:[{source_id:'S1',order:{
+   reference:'REF <test>',name:'Dossier',status:'En cours',fields:{Quantité:'1800'},
+  }}]},
+  {title:'Complétude',items:[{source_id:'S1',heading:'Calcul <du besoin>',status:'missing',detail:'Sous-dossier jaune'}]},
+  {title:'Étapes',ordered:true,items:[{source_id:'S1',text:'Vérifier la version'}]},
+ ],
+});
+assert.match(rendering,/<table class="assistant-comparison">/);
+assert.match(rendering,/<th scope="row"><strong>REF &lt;test>/);
+assert.match(rendering,/data-status="missing">Manquant/);
+assert.match(rendering,/<ol class="assistant-answer-steps">/);
+assert.match(rendering,/data-assistant-source="0"/);
+assert(!rendering.includes('<source>')&&!rendering.includes('<du besoin>'));
 console.log('Framatex 0.19: thème blanc/bleu, accessibilité, navigation et assistant OK');

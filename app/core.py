@@ -14,11 +14,38 @@ from fastapi import Depends, HTTPException, Request
 from sqlalchemy import create_engine
 from sqlalchemy.orm import DeclarativeBase, Session, sessionmaker
 
+from .core_pg_config import data_dir, database_configuration, install_postgresql_search_path
+
 ROOT = Path(__file__).resolve().parents[1]
-DATA_DIR = Path(os.getenv("FRAMATEX_DATA_DIR", str(ROOT / "data"))).resolve()
+DATA_DIR = data_dir(ROOT)
 DATA_DIR.mkdir(parents=True, exist_ok=True)
-DATABASE_URL = os.getenv("DATABASE_URL", f"sqlite:///{DATA_DIR / 'framat.db'}")
-engine = create_engine(DATABASE_URL, connect_args={"check_same_thread": False} if DATABASE_URL.startswith("sqlite") else {}, pool_pre_ping=True)
+DATABASE_URL, engine_config, PG_SCHEMA = database_configuration(ROOT, DATA_DIR)
+IS_POSTGRES = DATABASE_URL.startswith('postgresql')
+IS_SQLITE = DATABASE_URL.startswith('sqlite')
+engine = create_engine(DATABASE_URL, **engine_config)
+if PG_SCHEMA:
+    install_postgresql_search_path(engine, PG_SCHEMA)
+if DATABASE_URL.startswith("sqlite") and ":memory:" not in DATABASE_URL:
+    from sqlalchemy import event
+
+    @event.listens_for(engine, "connect")
+    def _sqlite_pragmas(dbapi_connection, _record):
+        # Accès simultanés : une écriture concurrente attend la libération du verrou (15 s au plus)
+        # au lieu d'échouer aussitôt. Le mode WAL a été mesuré sans gain de débit et écarté : une copie
+        # brute de framat.db (sauvegarde manuelle, Windows) pourrait omettre les écritures récentes.
+        cursor = dbapi_connection.cursor()
+        cursor.execute("PRAGMA busy_timeout=15000")
+        # Plusieurs processus serveur : le journal WAL laisse lire pendant une écriture. Option de
+        # production (FRAMATEX_SQLITE_WAL=1) : les sauvegardes doivent alors passer par
+        # scripts/backup_framatex.py (API de sauvegarde SQLite), jamais par une copie brute du fichier.
+        # Intégrité référentielle appliquée par SQLite (désactivée par défaut historiquement) : option à
+        # valider en préproduction avant activation (voir docs/ENTERPRISE_READINESS_AUDIT.md).
+        if os.getenv("FRAMATEX_SQLITE_FOREIGN_KEYS") == "1":
+            cursor.execute("PRAGMA foreign_keys=ON")
+        if os.getenv("FRAMATEX_SQLITE_WAL") == "1":
+            cursor.execute("PRAGMA journal_mode=WAL")
+            cursor.execute("PRAGMA synchronous=NORMAL")
+        cursor.close()
 SessionLocal = sessionmaker(bind=engine, expire_on_commit=False)
 
 class Base(DeclarativeBase):
@@ -36,6 +63,8 @@ def secret_key() -> str:
         if len(env) < 32:
             raise RuntimeError("FRAMATEX_SECRET_KEY doit contenir au moins 32 caractères")
         return env
+    if os.getenv("VERCEL"):
+        raise RuntimeError("FRAMATEX_SECRET_KEY est obligatoire sur Vercel")
     path = DATA_DIR / ".session_secret"
     if not path.exists():
         fd = os.open(path, os.O_CREAT | os.O_EXCL | os.O_WRONLY, 0o600)
@@ -117,6 +146,8 @@ def get_current_user(request: Request, db: Session = Depends(get_db)):
         raise HTTPException(401, "Connexion nécessaire")
     try:
         payload = jwt.decode(token, SECRET_KEY, algorithms=["HS256"])
+        if payload.get("typ") == "client":            # jeton de l'espace Client : jamais valable ici
+            raise HTTPException(401, "Session expirée ou invalide")
         session_id = payload.get("jti")
         if not isinstance(session_id, str) or len(session_id) != 32:
             raise HTTPException(401, "Session précédente expirée : veuillez vous reconnecter")
@@ -132,4 +163,19 @@ def get_current_user(request: Request, db: Session = Depends(get_db)):
         raise HTTPException(401, "Session expirée ou invalide")
     if not user or not user.active:
         raise HTTPException(401, "Compte désactivé")
+    from .access_models import CollaboratorProfile
+    profile = db.get(CollaboratorProfile, user.id)
+    if profile is not None:
+        valid_after = profile.sessions_valid_after
+        if valid_after is not None:
+            if valid_after.tzinfo is None:
+                valid_after = valid_after.replace(tzinfo=timezone.utc)
+            if int(payload.get("iat", 0)) < int(valid_after.timestamp()):
+                raise HTTPException(401, "Session révoquée : veuillez vous reconnecter")
+        # Mot de passe temporaire : seul son remplacement est possible.
+        if profile.must_change_password and request.url.path not in PASSWORD_CHANGE_PATHS:
+            raise HTTPException(403, "Changement du mot de passe temporaire obligatoire")
     return user
+
+
+PASSWORD_CHANGE_PATHS = {"/api/auth/me", "/api/auth/logout", "/api/account/password"}

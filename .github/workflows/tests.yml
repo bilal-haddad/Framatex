@@ -1,13 +1,30 @@
 name: Test MVP Framatex
 on:
   push:
-    branches: [main]
+    branches: [main, 'integration/**', 'feat/**', 'fix/**']
   pull_request:
 jobs:
   python-and-ui:
     runs-on: ubuntu-latest
     permissions:
       contents: read
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: framatex
+          POSTGRES_PASSWORD: framatex_ci_password
+          POSTGRES_DB: framatex_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U framatex -d framatex_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 12
+    env:
+      DATABASE_URL: postgresql+psycopg://framatex:framatex_ci_password@127.0.0.1:5432/framatex_test
+      FRAMATEX_SECRET_KEY: ci-only-secret-ci-only-secret-ci-only-secret
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -21,7 +38,9 @@ jobs:
           python -m pip install --upgrade pip
           python -m pip install -r requirements.txt pytest httpx
       - name: Tests API et fonctions métier
-        run: PYTHONPATH=. python -m pytest -q
+        run: PYTHONPATH=. FRAMATEX_DB_SCHEMA=framatex_tests python -m pytest -q tests
+      - name: Migration PostgreSQL neuve et répétable
+        run: PYTHONPATH=. FRAMATEX_DB_SCHEMA=framatex_bilal_ci python scripts/test_postgres_smoke.py
       - name: Tests de rendu JavaScript
         run: |
           for file in tests/*.cjs; do node "$file"; done

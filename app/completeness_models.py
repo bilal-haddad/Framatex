@@ -2,7 +2,7 @@
 from __future__ import annotations
 
 from datetime import datetime
-from sqlalchemy import Boolean, DateTime, ForeignKey, String, Text, UniqueConstraint
+from sqlalchemy import Boolean, DateTime, ForeignKey, String, Text, UniqueConstraint, true
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 from .core import Base, utcnow
 from .models import uid
@@ -29,6 +29,9 @@ class RequirementRule(Base):
     due_phase: Mapped[str] = mapped_column(String(30))
     requires_validation: Mapped[bool] = mapped_column(Boolean, default=False)
     active: Mapped[bool] = mapped_column(Boolean, default=True)
+    # Pièce facultative (emails, avoir si nécessaire) : affichée dans la checklist,
+    # jamais comptée manquante ; absente, elle reste « Non exigible ».
+    required: Mapped[bool] = mapped_column(Boolean, default=True, server_default=true())
     guidance: Mapped[str] = mapped_column(Text, default="")
     profile: Mapped[CompletenessProfile] = relationship(back_populates="rules")
 
@@ -62,3 +65,15 @@ class RequirementException(Base):
     active: Mapped[bool] = mapped_column(Boolean, default=True)
     recorded_by: Mapped[str] = mapped_column(ForeignKey("users.id"))
     updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow, onupdate=utcnow)
+
+
+class DuplicateReview(Base):
+    """Doublon examiné : les versions identiques citées sont conservées volontairement (motif obligatoire)."""
+    __tablename__ = "document_duplicate_reviews"
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=uid)
+    launch_id: Mapped[str] = mapped_column(ForeignKey("launches.id"), index=True)
+    sha256: Mapped[str] = mapped_column(String(64), index=True)
+    version_ids: Mapped[str] = mapped_column(Text)          # liste JSON des versions examinées
+    reason: Mapped[str] = mapped_column(Text)
+    decided_by: Mapped[str] = mapped_column(ForeignKey("users.id"))
+    decided_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
