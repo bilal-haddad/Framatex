@@ -87,6 +87,11 @@ async def stage_document(launch_id: str, folder: str = Form(...), file: UploadFi
             analysis['warnings'].append("Le texte des scans sera indexé après publication par le service documentaire.")
         launch = get_launch(db, launch_id)
         analysis['relationships'] = propose_relationships(db, user, launch, sha, analysis)
+        from .contextual_verification import assess
+        # La prévisualisation est limitée au contexte autorisé de cette commande.
+        # Le contrôle est recalculé au moment de publier, avec la case réellement choisie.
+        analysis['verification'] = assess(db, user, launch, analysis, folder=folder, doc_type='',
+                                          relationships=analysis['relationships'])
         staged = PendingDocumentUpload(launch_id=launch_id, user_id=user.id, folder=folder,
                                         original_name=original, disk_name=disk_name, size=size, sha256=sha,
                                         content_type=mime, analysis=analysis, expires_at=now() + EXPIRY)
@@ -185,7 +190,12 @@ def publish_document(launch_id: str, upload_id: str, payload: PublishUpload,
         must(user, 'document.version', document.folder.slug)
     if not blob_backend.resolve(STORAGE, staged.disk_name).is_file():
         raise HTTPException(503, 'Fichier temporaire indisponible')
-    analysis = staged.analysis
+    analysis = dict(staged.analysis)
+    from .contextual_verification import assess
+    # Le choix final peut différer de la case initiale : ne jamais réutiliser
+    # aveuglément un contrôle établi avant que l'utilisateur ait choisi sa case.
+    analysis['verification'] = assess(db, user, get_launch(db, launch_id), analysis,
+                                      folder=entity.slug, doc_type=doc_type, relationships=proposals)
     status = identification_status(analysis, entity.slug, doc_type)
     justification = payload.justification.strip()
     # The explicit confirmation checkbox, not a free-text motive, records the
@@ -216,7 +226,9 @@ def publish_document(launch_id: str, upload_id: str, payload: PublishUpload,
                   {'kind': kind, 'action': payload.relationship_action,
                    'candidate_version_id': selected['candidate_version_id'] if selected else None})
         audit(db, user, 'intake.classification.publish', 'document_version', result['latest']['id'],
-              {'status': identified['status'], 'justification': justification})
+              {'status': identified['status'], 'justification': justification,
+               'contextual_status': analysis['verification']['status'],
+               'contextual_findings': [item['code'] for item in analysis['verification']['findings']]})
         db.commit()
     except IntegrityError as exc:
         db.rollback()

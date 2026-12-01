@@ -145,6 +145,13 @@ async function documentUploadDialog(options) {
     const reason = data.warnings.join(' · ');
     const canMove = !optionalCase && proposal && classification.decisive && !options.document && !matches;
     const relationships = data.relationships || [];
+    const verification = data.verification || {findings: []};
+    const verificationPanel = verification.findings?.length ? `<section class="du-verification ${verification.requires_human_review ? 'is-conflict' : ''}">
+      <strong>Contrôle documentaire contextuel${verification.requires_human_review ? ' · vérification requise' : ''}</strong>
+      <p>${e(verification.notice || 'Aucune action automatique n’est effectuée.')}</p>
+      <ul>${verification.findings.map(item => `<li><b>${e(item.title)}</b><small>${(item.evidence || []).map(e).join(' · ')}</small><small>${e(item.recommendation || '')}</small></li>`).join('')}</ul>
+      ${verification.gemini_eligible ? '<small>Analyse locale insuffisante : une analyse IA externe ne peut être demandée que si elle est autorisée et configurée.</small>' : ''}
+    </section>` : '';
     const related = options.document
       ? relationships.find(item => item.candidate_document_id === options.document.id) || relationships[0]
       : relationships[0];
@@ -166,6 +173,7 @@ async function documentUploadDialog(options) {
       ${detectedOrder ? `<p>Référence repérée · <strong>${e(detectedOrder.value)}</strong></p>` : ''}
       ${data.text_excerpt ? `<details><summary>Voir l’extrait analysé</summary><p>${e(data.text_excerpt)}</p></details>` : ''}
       ${data.fields.length ? `<details><summary>Voir les valeurs à confirmer</summary>${renderCandidates(data.fields)}</details>` : ''}
+      ${verificationPanel}
       ${related ? `<div class="du-relationship"><strong>${e(relationLabel[related.kind])} · ${e(related.title)} · V${related.candidate_version}</strong>
         <ul>${related.evidence.map(item => `<li>${e(item)}</li>`).join('')}</ul>
         <div class="field"><label for="du-relationship-action">Décision du collaborateur</label><select id="du-relationship-action"><option value="">Choisir une action…</option>${relationChoices}</select></div>

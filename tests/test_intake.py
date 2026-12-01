@@ -212,6 +212,10 @@ def test_confirmed_fields_attached_to_exact_version(client):
     version=d.json()['latest']['id']
     analysis=client.get(f'/api/document-versions/{version}/intake')
     assert analysis.status_code==200 and analysis.json()['confirmed']==[]
+    # Le point d'entrée historique de dépôt direct passe lui aussi par le
+    # contrôle contextuel : aucun parcours ne contourne l'analyse locale.
+    assert analysis.json()['verification']['schema_version']=='contextual-verification/v1'
+    assert analysis.json()['verification']['gemini_used'] is False
     body={'field_key':'quantite','value':'240','unit':'pièces','source_excerpt':'Quantité : 240 pièces'}
     assert client.post(f'/api/document-versions/{version}/intake/confirm',json=body,headers=H).status_code==201
     assert client.post(f'/api/document-versions/{version}/intake/confirm',json=body,headers=H).status_code==409
@@ -245,6 +249,56 @@ def test_upload_validation_on_preview(client):
     lid=setup(client)
     assert client.post(f'/api/launches/{lid}/intake/preview',files={'file':('bad.pdf',b'not pdf')},headers=H).status_code==422
     assert client.post(f'/api/launches/{lid}/intake/preview',files={'file':('bad.exe',b'123')},headers=H).status_code==422
+
+
+def test_contextual_verification_detects_misnamed_misclassified_and_wrong_order(client):
+    launch=client.post('/api/launches',json={'name':'Commande contextuelle','order_ref':'CMD-OK-42',
+        'client_name':'Atlas Textile'},headers=H).json()
+    lid=launch['id']
+    staged=client.post(f'/api/launches/{lid}/document-uploads',data={'folder':'vert'},headers=H,
+        files={'file':('facture.pdf.txt',b'BON DE LIVRAISON\nReference commande : CMD-AUTRE-99\nClient : Autre Textile\nQuantite livree : 12 pieces')})
+    assert staged.status_code==201,staged.text
+    published=client.post(f'/api/launches/{lid}/document-uploads/{staged.json()["id"]}/publish',headers=H,json={
+        'folder':'vert','doc_type':'Facture','title':'Facture fournisseur',
+        'confirm_type':True,
+    })
+    assert published.status_code==201,published.text
+    intake=client.get(f'/api/document-versions/{published.json()["latest"]["id"]}/intake').json()
+    verification=intake['verification']
+    codes={item['code'] for item in verification['findings']}
+    assert {'document_type_mismatch','reference_mismatch','partner_mismatch','required_information_missing'} <= codes
+    assert verification['requires_human_review'] is True
+    notifications=client.get('/api/notifications',headers=H).json()['items']
+    assert sum(item['kind']=='quality_recheck' for item in notifications)==1
+    # Le fichier reste conservé, sans déplacement ni validation automatique.
+    assert intake['document_context']['folder']=='vert'
+    assert intake['identification']['status']=='confirmed'
+
+
+def test_contextual_verification_accepts_supported_matching_evidence(client):
+    launch=client.post('/api/launches',json={'name':'BL contextuel','order_ref':'CMD-BL-42'},headers=H).json()
+    lid=launch['id']
+    staged=client.post(f'/api/launches/{lid}/document-uploads',data={'folder':'rose'},headers=H,
+        files={'file':('fichier-mal-nomme.txt',b'BON DE LIVRAISON\nReference commande : CMD-BL-42\nQuantite livree : 24 pieces')})
+    assert staged.status_code==201,staged.text
+    published=client.post(f'/api/launches/{lid}/document-uploads/{staged.json()["id"]}/publish',headers=H,json={
+        'folder':'rose','doc_type':'Bon de livraison','title':'BL 42',
+    })
+    assert published.status_code==201,published.text
+    intake=client.get(f'/api/document-versions/{published.json()["latest"]["id"]}/intake').json()
+    assert intake['verification']['status']=='consistent'
+    assert intake['identification']['status']=='matched'
+
+
+def test_contextual_verification_abstains_on_ambiguous_document(client):
+    lid=client.post('/api/launches',json={'name':'Pièce ambiguë','order_ref':'CMD-AMB-42'},headers=H).json()['id']
+    staged=client.post(f'/api/launches/{lid}/document-uploads',data={'folder':'rose'},headers=H,
+        files={'file':('document-inclassable.txt',b'BON DE LIVRAISON\nFACTURE\nReference commande : CMD-AMB-42')})
+    assert staged.status_code==201,staged.text
+    preview=staged.json()['analysis']
+    assert preview['classification']['decisive'] is False
+    assert preview['verification']['status']=='abstain'
+    assert {item['code'] for item in preview['verification']['findings']}=={'classification_abstained'}
 
 
 def test_paddle_inference_error_uses_tesseract_with_engine_provenance(tmp_path, monkeypatch):

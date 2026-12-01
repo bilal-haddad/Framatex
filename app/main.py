@@ -540,6 +540,14 @@ async def save_direct_upload(db, user, stored, entity, title, doc_type, comment,
         strict = bool(previous and db.get(DocumentIdentification, previous.id))
         db.commit()                     # connexion rendue au pool pendant l'analyse (aucune écriture en cours)
         identification = await run_in_threadpool(assess_direct, STORAGE / stored[1], stored[0], entity.slug, doc_type, strict)
+        # Les anciens endpoints de dépôt direct restent pris en charge. Ils doivent
+        # bénéficier du même contrôle contextuel que le parcours guidé, sans rendre
+        # ce contrôle bloquant ni transformer une recommandation en décision.
+        if identification and identification.get('analysis'):
+            from .contextual_verification import assess
+            identification['analysis']['verification'] = assess(
+                db, user, entity.launch, identification['analysis'], folder=entity.slug, doc_type=doc_type,
+            )
         result = (persist_version(db, user, stored, document, comment, identification) if document else
                   persist_document(db, user, stored, entity, title, doc_type, comment, identification))
         db.commit()
@@ -575,6 +583,8 @@ def persist_version(db, user, stored, doc, comment, identification=None):
         db.add(DocumentIdentification(version_id=version.id, **identification))
         from .document_search import index_document_version
         index_document_version(db, version, identification.get('analysis'))
+        from .contextual_verification import notify_review
+        notify_review(db, doc, version, identification.get('analysis', {}).get('verification'))
     if comment.strip():
         from .internal_routes import append_comment
         append_comment(db, user, version, comment)

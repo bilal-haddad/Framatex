@@ -12,11 +12,12 @@ import unicodedata
 
 from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel, Field
-from sqlalchemy import select
+from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from .core import get_db, get_current_user
-from .models import DocumentVersion, Launch, User
+from .models import Document, DocumentVersion, Folder, Launch, User
+from .document_intake_models import DocumentIdentification
 from .completeness import evaluate
 from .workflow_models import ImpactAlert, ImpactRule
 from .spec_models import ClientRequirement, SpecificationAmbiguity
@@ -53,6 +54,44 @@ def _add(out: list, launch: Launch, *, kind: str, title: str, description: str, 
                     "Action à suivre"),
                 "area": area, "action": action, "deadline": deadline,
                 "folder": folder, "document_id": document_id, "version_id": version_id})
+
+
+def _contextual_verification_items(db, user, launches, permitted):
+    """One bounded query for document-agent findings visible to this user.
+
+    Findings remain recommendations stored with their version; this function only
+    exposes those already readable in the matching folder to the dashboard/chatbot.
+    """
+    if not launches:
+        return []
+    ids = [launch.id for launch in launches]
+    latest = (select(func.max(DocumentVersion.number)).where(
+        DocumentVersion.document_id == Document.id, DocumentVersion.deleted_at.is_(None)
+    ).correlate(Document).scalar_subquery())
+    rows = db.execute(select(DocumentIdentification, DocumentVersion, Document, Folder, Launch).join(
+        DocumentVersion, DocumentVersion.id == DocumentIdentification.version_id).join(
+        Document, Document.id == DocumentVersion.document_id).join(Folder, Folder.id == Document.folder_id).join(
+        Launch, Launch.id == Folder.launch_id).where(Folder.launch_id.in_(ids),
+        Document.deleted_at.is_(None), DocumentVersion.deleted_at.is_(None),
+        DocumentVersion.number == latest)).all()
+    items = []
+    for identification, version, document, folder, launch in rows:
+        from .access_control import launch_scope
+        with launch_scope(launch.id):
+            allowed = (permitted(user, "document.read", folder.slug)
+                       and permitted(user, "controls.read", folder.slug))
+        if not allowed:
+            continue
+        verification = (identification.analysis or {}).get("verification") or {}
+        for finding in verification.get("findings", []):
+            if finding.get("level") not in {"critical", "warning"}:
+                continue
+            _add(items, launch, kind="contextual_verification",
+                 title="Contrôle documentaire : " + finding.get("title", "vérification requise"),
+                 description=(finding.get("recommendation") or "Relire le document source.")[:210],
+                 rank=1, area="documents", action="open_launch", item_id=f"{version.id}:{finding.get('code', 'review')}",
+                 folder=folder.slug, document_id=document.id, version_id=version.id)
+    return items
 
 
 @router.get("/api/workspace/priorities")
@@ -157,6 +196,7 @@ def build_priorities(user, db, launch=None, cache=None, quality_cache=None, laun
                          rank=0 if overdue else 2, area="mail", action="open_launch",
                          item_id=commitment.id, deadline=commitment.due_date)
     from .internal_service import extra_actions
+    items.extend(_contextual_verification_items(db, user, visible_launches, permitted))
     items.extend(extra_actions(db, user, visible_launches, quality_cache=quality_cache, related_cache=prefetch))
     items.sort(key=lambda row: (row["rank"], row["deadline"] or "9999-12-31",
                                 row["launch_name"].casefold(),row["id"]))

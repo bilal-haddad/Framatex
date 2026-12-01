@@ -83,6 +83,7 @@ PATTERNS = {
     "reference_article": r"\b(?:r[eé]f[eé]rence\s+(?:article|mod[eè]le)|article\s*(?:n[°o.]?|#))\s*[:#-]?\s*([A-Z0-9][A-Z0-9_/-]{2,39})",
     "client": r"\b(?:client|customer)\s*[:#-]\s*([^\n|;]{2,90})",
     "fournisseur": r"\b(?:fournisseur|supplier|vendor)\s*[:#-]\s*([^\n|;]{2,90})",
+    "atelier": r"\b(?:atelier|workshop)\s*[:#-]\s*([^\n|;]{2,90})",
     "quantite_commandee": r"\bquantit[eé]\s+command[eé]e\s*[:=]?\s*(\d[\d \u00a0\u202f.,]{0,18})\s*(pi[eè]ces?|pcs?)?",
     "quantite_produite": r"\bquantit[eé]\s+produite\s*[:=]?\s*(\d[\d \u00a0\u202f.,]{0,18})\s*(pi[eè]ces?|pcs?)?",
     "quantite_livree": r"\bquantit[eé]\s+livr[eé]e\s*[:=]?\s*(\d[\d \u00a0\u202f.,]{0,18})\s*(pi[eè]ces?|pcs?)?",

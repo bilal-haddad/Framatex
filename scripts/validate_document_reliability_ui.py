@@ -164,6 +164,29 @@ def run(base, pw, out, restart):
         # ------------------------------------------------------------ 1. Doublons : Jaune, Rose, Bleu
         login('chef.fiabilite@example.test', pw)
         open_order(f'FIA-{tag}')
+        # Un fichier volontairement mal nommé et rangé dans une mauvaise case :
+        # les clics restent humains, l'agent local explique sans déplacer.
+        open_folder('vert')
+        page.click('#upload-doc')
+        page.locator('#ops-file').set_input_files({
+            'name': 'facture-trompeuse.pdf', 'mimeType': 'application/pdf',
+            'buffer': pdf(f'BON DE LIVRAISON\nReference commande : AUTRE-{tag}\nQuantite livree : 12 pieces'),
+        })
+        expect(page.locator('#ops-analysis')).not_to_be_empty()
+        page.fill('#ops-type', 'Facture'); page.fill('#ops-title', f'Facture trompeuse {tag}')
+        expect(page.locator('.du-analysis')).to_contain_text('semble être un Bon de livraison')
+        expect(page.locator('#du-confirm-type')).to_be_visible(); page.check('#du-confirm-type')
+        with page.expect_response(lambda r: r.url.endswith('/publish')) as published:
+            page.click('#ops-upload-form [type=submit]')
+        contextual = published.value.json()
+        assert published.value.status == 201, published.value.text()
+        open_document(contextual['id'])
+        page.click('#ops-doc-intake')
+        expect(page.locator('.modal .du-verification')).to_contain_text('Case documentaire possiblement incorrecte')
+        expect(page.locator('.modal .du-verification')).to_contain_text('Référence incompatible avec la commande')
+        page.screenshot(path=str(out / '00-controle-contextuel.png'), animations='disabled')
+        page.locator('#close-modal').click()
+        checks.append('Dépôt réel d’un faux « facture.pdf » contenant un bon de livraison d’une autre commande : alerte de case et de référence, preuves affichées, aucun déplacement automatique')
         open_folder('jaune'); jaune = deposit('Fiche jaune', same)
         open_folder('rose'); rose = deposit('Fiche rose', same)
         expect(page.locator(f'[data-folder-panel="rose"] .dj-row[data-doc="{rose["id"]}"]')).to_have_attribute('data-state', 'duplicate')

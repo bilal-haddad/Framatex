@@ -14,6 +14,13 @@ function renderCandidates(items){
  const source=x=>[x.page?`page ${x.page}`:'',x.sheet?`feuille ${x.sheet}`:'',x.cell?`cellule ${x.cell}`:'',x.paragraph?`paragraphe ${x.paragraph}`:''].filter(Boolean).join(' · ');
  return `<div class="intake-candidates">${items.map(x=>`<div class="intake-candidate"><strong>${e(x.key.replaceAll('_',' '))}</strong><span>${e(x.value)} ${e(x.unit||'')}</span><small>${e(source(x))}${source(x)?' · ':''}${e(x.source_excerpt||'')}</small></div>`).join('')}</div>`;
 }
+function renderContextualVerification(verification) {
+ if (!verification?.findings?.length) return '';
+ return `<section class="ops-panel du-verification ${verification.requires_human_review ? 'is-conflict' : ''}"><h3>Contrôle documentaire contextuel</h3>
+ <p>${e(verification.notice || 'Les recommandations sont à confirmer par un humain.')}</p><ul>${verification.findings.map(item =>
+ `<li><strong>${e(item.title)}</strong><small>${(item.evidence || []).map(e).join(' · ')}</small><small>${e(item.recommendation || '')}</small></li>`).join('')}</ul>
+ ${verification.gemini_eligible ? '<p class="workflow-help">Le dossier est ambigu : une analyse IA externe reste facultative et n’est jamais envoyée sans autorisation/configuration.</p>' : ''}</section>`;
+}
 function intakeOpen() {
   return dossierUpload({folder: state.folder}).catch(showErr);
 }
@@ -38,6 +45,7 @@ async function intakeExisting(versionId) {
       ${data.warnings.length ? `<p class="permission-lock">${e(data.warnings.join(' · '))}</p>` : ''}
       ${data.identification ? `<p><strong>${e(({matched: 'Type reconnu', confirmed: 'Type confirmé', incompatible: 'Type documentaire incompatible', to_verify: 'Déposé — à vérifier'})[data.identification.status])}</strong>${data.identification.justification ? ' · ' + e(data.identification.justification) : ''}</p>` : ''}
       ${reached.length ? `<ul>${reached.map(item => `<li><strong>${e(item.doc_type)}</strong> · ${e(item.reason)}</li>`).join('')}</ul>` : ''}
+      ${renderContextualVerification(data.verification)}
       ${review ? '<form id="du-review-type"><div class="field"><label for="du-review-note">Justifier le type après lecture du document</label><textarea id="du-review-note" required minlength="12" maxlength="1800" rows="2"></textarea></div><button class="primary tiny" type="submit">Confirmer le type</button></form>' : ''}
       <div class="field"><label for="du-source-text">Extrait du document</label><textarea id="du-source-text" readonly rows="4">${e(data.text_excerpt)}</textarea></div>
       <h3>Champs à vérifier</h3>

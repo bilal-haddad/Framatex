@@ -103,6 +103,11 @@
 .du-analysis.is-conflict { background: #fff3dc; border-color: #e0ae60; color: #543704; }
 .du-analysis p, .du-analysis ul { margin: 4px 0 8px; }
 .du-analysis ul { padding-left: 20px; }
+.du-verification { background: #f2f7fc; border: 1px solid #c7d9ef; padding: 12px; border-radius: 10px; margin: 10px 0; overflow-wrap: anywhere; }
+.du-verification.is-conflict { background: #fff3dc; border-color: #e0ae60; color: #543704; }
+.du-verification p, .du-verification ul { margin: 4px 0 8px; }
+.du-verification ul { padding-left: 20px; }
+.du-verification li small { display: block; margin-top: 3px; }
 .du-error { color: #912026; font-weight: 700; }
 .dj-upload [hidden] { display: none !important; }
 .dj-upload .modal-actions { position: sticky; bottom: 0; z-index: 1; padding: 8px 0; background: var(--fx-white); flex-wrap: wrap; }
