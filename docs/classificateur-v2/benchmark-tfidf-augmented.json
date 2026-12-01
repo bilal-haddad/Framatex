@@ -1,0 +1,920 @@
+{
+  "threshold": 0.77,
+  "lot_sizes": {
+    "train": 632,
+    "calibration": 171,
+    "test": 270
+  },
+  "peak_rss_mib": 372.1484375,
+  "models": {
+    "rules": {
+      "batch_ms_per_doc": 39.19131138515055,
+      "all": {
+        "n": 270,
+        "correct": 111,
+        "covered": 140,
+        "abstentions": 130,
+        "alerts": {
+          "justified": 120,
+          "false_alert": 300,
+          "missed": 447,
+          "wrong_destination": 200,
+          "review_alert": 0,
+          "alert_precision": 0.2857142857142857
+        },
+        "types": {
+          "Avoir / correction de facture": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1-score": 0.0,
+            "support": 14.0
+          },
+          "Bon de livraison": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1-score": 0.0,
+            "support": 9.0
+          },
+          "Commande client": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1-score": 0.0,
+            "support": 100.0
+          },
+          "Document transport": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1-score": 0.0,
+            "support": 4.0
+          },
+          "Facture": {
+            "precision": 0.21428571428571427,
+            "recall": 0.4838709677419355,
+            "f1-score": 0.297029702970297,
+            "support": 62.0
+          },
+          "Type à vérifier": {
+            "precision": 0.6230769230769231,
+            "recall": 1.0,
+            "f1-score": 0.7677725118483413,
+            "support": 81.0
+          },
+          "accuracy": 0.4111111111111111,
+          "macro avg": {
+            "precision": 0.13956043956043956,
+            "recall": 0.24731182795698925,
+            "f1-score": 0.17746703580310638,
+            "support": 270.0
+          },
+          "weighted avg": {
+            "precision": 0.23612942612942614,
+            "recall": 0.4111111111111111,
+            "f1-score": 0.2985385742365706,
+            "support": 270.0
+          }
+        },
+        "confusions": [
+          [
+            "Commande client",
+            "Facture",
+            100
+          ],
+          [
+            "Facture",
+            "Type à vérifier",
+            32
+          ],
+          [
+            "Avoir / correction de facture",
+            "Facture",
+            10
+          ],
+          [
+            "Bon de livraison",
+            "Type à vérifier",
+            9
+          ],
+          [
+            "Document transport",
+            "Type à vérifier",
+            4
+          ],
+          [
+            "Avoir / correction de facture",
+            "Type à vérifier",
+            4
+          ]
+        ]
+      },
+      "fr": {
+        "n": 140,
+        "correct": 30,
+        "covered": 140,
+        "abstentions": 0,
+        "alerts": {
+          "justified": 120,
+          "false_alert": 300,
+          "missed": 300,
+          "wrong_destination": 200,
+          "review_alert": 0,
+          "alert_precision": 0.2857142857142857
+        },
+        "types": {
+          "Avoir / correction de facture": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1-score": 0.0,
+            "support": 10.0
+          },
+          "Bon de livraison": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1-score": 0.0,
+            "support": 0.0
+          },
+          "Commande client": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1-score": 0.0,
+            "support": 100.0
+          },
+          "Document transport": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1-score": 0.0,
+            "support": 0.0
+          },
+          "Facture": {
+            "precision": 0.21428571428571427,
+            "recall": 1.0,
+            "f1-score": 0.35294117647058826,
+            "support": 30.0
+          },
+          "Type à vérifier": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1-score": 0.0,
+            "support": 0.0
+          },
+          "accuracy": 0.21428571428571427,
+          "macro avg": {
+            "precision": 0.03571428571428571,
+            "recall": 0.16666666666666666,
+            "f1-score": 0.05882352941176471,
+            "support": 140.0
+          },
+          "weighted avg": {
+            "precision": 0.04591836734693877,
+            "recall": 0.21428571428571427,
+            "f1-score": 0.07563025210084034,
+            "support": 140.0
+          }
+        },
+        "confusions": [
+          [
+            "Commande client",
+            "Facture",
+            100
+          ],
+          [
+            "Avoir / correction de facture",
+            "Facture",
+            10
+          ]
+        ]
+      },
+      "en": {
+        "n": 130,
+        "correct": 81,
+        "covered": 0,
+        "abstentions": 130,
+        "alerts": {
+          "justified": 0,
+          "false_alert": 0,
+          "missed": 147,
+          "wrong_destination": 0,
+          "review_alert": 0,
+          "alert_precision": null
+        },
+        "types": {
+          "Avoir / correction de facture": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1-score": 0.0,
+            "support": 4.0
+          },
+          "Bon de livraison": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1-score": 0.0,
+            "support": 9.0
+          },
+          "Commande client": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1-score": 0.0,
+            "support": 0.0
+          },
+          "Document transport": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1-score": 0.0,
+            "support": 4.0
+          },
+          "Facture": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1-score": 0.0,
+            "support": 32.0
+          },
+          "Type à vérifier": {
+            "precision": 0.6230769230769231,
+            "recall": 1.0,
+            "f1-score": 0.7677725118483413,
+            "support": 81.0
+          },
+          "accuracy": 0.6230769230769231,
+          "macro avg": {
+            "precision": 0.10384615384615385,
+            "recall": 0.16666666666666666,
+            "f1-score": 0.1279620853080569,
+            "support": 130.0
+          },
+          "weighted avg": {
+            "precision": 0.38822485207100593,
+            "recall": 0.6230769230769231,
+            "f1-score": 0.47838133430550495,
+            "support": 130.0
+          }
+        },
+        "confusions": [
+          [
+            "Facture",
+            "Type à vérifier",
+            32
+          ],
+          [
+            "Bon de livraison",
+            "Type à vérifier",
+            9
+          ],
+          [
+            "Document transport",
+            "Type à vérifier",
+            4
+          ],
+          [
+            "Avoir / correction de facture",
+            "Type à vérifier",
+            4
+          ]
+        ]
+      }
+    },
+    "tfidf": {
+      "batch_ms_per_doc": 3.0461702480722495,
+      "all": {
+        "n": 270,
+        "correct": 154,
+        "covered": 77,
+        "abstentions": 193,
+        "alerts": {
+          "justified": 225,
+          "false_alert": 6,
+          "missed": 342,
+          "wrong_destination": 0,
+          "review_alert": 6,
+          "alert_precision": 0.974025974025974
+        },
+        "types": {
+          "Avoir / correction de facture": {
+            "precision": 1.0,
+            "recall": 0.2857142857142857,
+            "f1-score": 0.4444444444444444,
+            "support": 14.0
+          },
+          "Bon de livraison": {
+            "precision": 0.8181818181818182,
+            "recall": 1.0,
+            "f1-score": 0.9,
+            "support": 9.0
+          },
+          "Commande client": {
+            "precision": 1.0,
+            "recall": 0.01,
+            "f1-score": 0.019801980198019802,
+            "support": 100.0
+          },
+          "Document transport": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1-score": 1.0,
+            "support": 4.0
+          },
+          "Facture": {
+            "precision": 1.0,
+            "recall": 0.9193548387096774,
+            "f1-score": 0.957983193277311,
+            "support": 62.0
+          },
+          "Type à vérifier": {
+            "precision": 0.40932642487046633,
+            "recall": 0.9753086419753086,
+            "f1-score": 0.5766423357664233,
+            "support": 81.0
+          },
+          "accuracy": 0.5703703703703704,
+          "macro avg": {
+            "precision": 0.8712513738420474,
+            "recall": 0.6983962943998786,
+            "f1-score": 0.6498119922810331,
+            "support": 270.0
+          },
+          "weighted avg": {
+            "precision": 0.8167373214005339,
+            "recall": 0.5703703703703704,
+            "f1-score": 0.4681681756381399,
+            "support": 270.0
+          }
+        },
+        "confusions": [
+          [
+            "Commande client",
+            "Type à vérifier",
+            99
+          ],
+          [
+            "Avoir / correction de facture",
+            "Type à vérifier",
+            10
+          ],
+          [
+            "Facture",
+            "Type à vérifier",
+            5
+          ],
+          [
+            "Type à vérifier",
+            "Bon de livraison",
+            2
+          ]
+        ]
+      },
+      "fr": {
+        "n": 140,
+        "correct": 28,
+        "covered": 28,
+        "abstentions": 112,
+        "alerts": {
+          "justified": 84,
+          "false_alert": 0,
+          "missed": 336,
+          "wrong_destination": 0,
+          "review_alert": 0,
+          "alert_precision": 1.0
+        },
+        "types": {
+          "Avoir / correction de facture": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1-score": 0.0,
+            "support": 10.0
+          },
+          "Bon de livraison": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1-score": 0.0,
+            "support": 0.0
+          },
+          "Commande client": {
+            "precision": 1.0,
+            "recall": 0.01,
+            "f1-score": 0.019801980198019802,
+            "support": 100.0
+          },
+          "Document transport": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1-score": 0.0,
+            "support": 0.0
+          },
+          "Facture": {
+            "precision": 1.0,
+            "recall": 0.9,
+            "f1-score": 0.9473684210526315,
+            "support": 30.0
+          },
+          "Type à vérifier": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1-score": 0.0,
+            "support": 0.0
+          },
+          "accuracy": 0.2,
+          "macro avg": {
+            "precision": 0.3333333333333333,
+            "recall": 0.15166666666666667,
+            "f1-score": 0.16119506687510857,
+            "support": 140.0
+          },
+          "weighted avg": {
+            "precision": 0.9285714285714286,
+            "recall": 0.2,
+            "f1-score": 0.21715179036700663,
+            "support": 140.0
+          }
+        },
+        "confusions": [
+          [
+            "Commande client",
+            "Type à vérifier",
+            99
+          ],
+          [
+            "Avoir / correction de facture",
+            "Type à vérifier",
+            10
+          ],
+          [
+            "Facture",
+            "Type à vérifier",
+            3
+          ]
+        ]
+      },
+      "en": {
+        "n": 130,
+        "correct": 126,
+        "covered": 49,
+        "abstentions": 81,
+        "alerts": {
+          "justified": 141,
+          "false_alert": 6,
+          "missed": 6,
+          "wrong_destination": 0,
+          "review_alert": 6,
+          "alert_precision": 0.9591836734693877
+        },
+        "types": {
+          "Avoir / correction de facture": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1-score": 1.0,
+            "support": 4.0
+          },
+          "Bon de livraison": {
+            "precision": 0.8181818181818182,
+            "recall": 1.0,
+            "f1-score": 0.9,
+            "support": 9.0
+          },
+          "Commande client": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1-score": 0.0,
+            "support": 0.0
+          },
+          "Document transport": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1-score": 1.0,
+            "support": 4.0
+          },
+          "Facture": {
+            "precision": 1.0,
+            "recall": 0.9375,
+            "f1-score": 0.967741935483871,
+            "support": 32.0
+          },
+          "Type à vérifier": {
+            "precision": 0.9753086419753086,
+            "recall": 0.9753086419753086,
+            "f1-score": 0.9753086419753086,
+            "support": 81.0
+          },
+          "accuracy": 0.9692307692307692,
+          "macro avg": {
+            "precision": 0.7989150766928544,
+            "recall": 0.8188014403292181,
+            "f1-score": 0.8071750962431966,
+            "support": 130.0
+          },
+          "weighted avg": {
+            "precision": 0.972027972027972,
+            "recall": 0.9692307692307692,
+            "f1-score": 0.9697518610421836,
+            "support": 130.0
+          }
+        },
+        "confusions": [
+          [
+            "Facture",
+            "Type à vérifier",
+            2
+          ],
+          [
+            "Type à vérifier",
+            "Bon de livraison",
+            2
+          ]
+        ]
+      }
+    },
+    "agreement": {
+      "batch_ms_per_doc": null,
+      "all": {
+        "n": 270,
+        "correct": 153,
+        "covered": 76,
+        "abstentions": 194,
+        "alerts": {
+          "justified": 222,
+          "false_alert": 6,
+          "missed": 345,
+          "wrong_destination": 0,
+          "review_alert": 6,
+          "alert_precision": 0.9736842105263158
+        },
+        "types": {
+          "Avoir / correction de facture": {
+            "precision": 1.0,
+            "recall": 0.2857142857142857,
+            "f1-score": 0.4444444444444444,
+            "support": 14.0
+          },
+          "Bon de livraison": {
+            "precision": 0.8181818181818182,
+            "recall": 1.0,
+            "f1-score": 0.9,
+            "support": 9.0
+          },
+          "Commande client": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1-score": 0.0,
+            "support": 100.0
+          },
+          "Document transport": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1-score": 1.0,
+            "support": 4.0
+          },
+          "Facture": {
+            "precision": 1.0,
+            "recall": 0.9193548387096774,
+            "f1-score": 0.957983193277311,
+            "support": 62.0
+          },
+          "Type à vérifier": {
+            "precision": 0.4072164948453608,
+            "recall": 0.9753086419753086,
+            "f1-score": 0.5745454545454546,
+            "support": 81.0
+          },
+          "accuracy": 0.5666666666666667,
+          "macro avg": {
+            "precision": 0.7042330521711966,
+            "recall": 0.696729627733212,
+            "f1-score": 0.646162182044535,
+            "support": 270.0
+          },
+          "weighted avg": {
+            "precision": 0.4457339720226318,
+            "recall": 0.5666666666666667,
+            "f1-score": 0.4602050445318419,
+            "support": 270.0
+          }
+        },
+        "confusions": [
+          [
+            "Commande client",
+            "Type à vérifier",
+            100
+          ],
+          [
+            "Avoir / correction de facture",
+            "Type à vérifier",
+            10
+          ],
+          [
+            "Facture",
+            "Type à vérifier",
+            5
+          ],
+          [
+            "Type à vérifier",
+            "Bon de livraison",
+            2
+          ]
+        ]
+      },
+      "fr": {
+        "n": 140,
+        "correct": 27,
+        "covered": 27,
+        "abstentions": 113,
+        "alerts": {
+          "justified": 81,
+          "false_alert": 0,
+          "missed": 339,
+          "wrong_destination": 0,
+          "review_alert": 0,
+          "alert_precision": 1.0
+        },
+        "types": {
+          "Avoir / correction de facture": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1-score": 0.0,
+            "support": 10.0
+          },
+          "Bon de livraison": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1-score": 0.0,
+            "support": 0.0
+          },
+          "Commande client": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1-score": 0.0,
+            "support": 100.0
+          },
+          "Document transport": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1-score": 0.0,
+            "support": 0.0
+          },
+          "Facture": {
+            "precision": 1.0,
+            "recall": 0.9,
+            "f1-score": 0.9473684210526315,
+            "support": 30.0
+          },
+          "Type à vérifier": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1-score": 0.0,
+            "support": 0.0
+          },
+          "accuracy": 0.19285714285714287,
+          "macro avg": {
+            "precision": 0.16666666666666666,
+            "recall": 0.15,
+            "f1-score": 0.15789473684210525,
+            "support": 140.0
+          },
+          "weighted avg": {
+            "precision": 0.21428571428571427,
+            "recall": 0.19285714285714287,
+            "f1-score": 0.20300751879699247,
+            "support": 140.0
+          }
+        },
+        "confusions": [
+          [
+            "Commande client",
+            "Type à vérifier",
+            100
+          ],
+          [
+            "Avoir / correction de facture",
+            "Type à vérifier",
+            10
+          ],
+          [
+            "Facture",
+            "Type à vérifier",
+            3
+          ]
+        ]
+      },
+      "en": {
+        "n": 130,
+        "correct": 126,
+        "covered": 49,
+        "abstentions": 81,
+        "alerts": {
+          "justified": 141,
+          "false_alert": 6,
+          "missed": 6,
+          "wrong_destination": 0,
+          "review_alert": 6,
+          "alert_precision": 0.9591836734693877
+        },
+        "types": {
+          "Avoir / correction de facture": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1-score": 1.0,
+            "support": 4.0
+          },
+          "Bon de livraison": {
+            "precision": 0.8181818181818182,
+            "recall": 1.0,
+            "f1-score": 0.9,
+            "support": 9.0
+          },
+          "Commande client": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1-score": 0.0,
+            "support": 0.0
+          },
+          "Document transport": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1-score": 1.0,
+            "support": 4.0
+          },
+          "Facture": {
+            "precision": 1.0,
+            "recall": 0.9375,
+            "f1-score": 0.967741935483871,
+            "support": 32.0
+          },
+          "Type à vérifier": {
+            "precision": 0.9753086419753086,
+            "recall": 0.9753086419753086,
+            "f1-score": 0.9753086419753086,
+            "support": 81.0
+          },
+          "accuracy": 0.9692307692307692,
+          "macro avg": {
+            "precision": 0.7989150766928544,
+            "recall": 0.8188014403292181,
+            "f1-score": 0.8071750962431966,
+            "support": 130.0
+          },
+          "weighted avg": {
+            "precision": 0.972027972027972,
+            "recall": 0.9692307692307692,
+            "f1-score": 0.9697518610421836,
+            "support": 130.0
+          }
+        },
+        "confusions": [
+          [
+            "Facture",
+            "Type à vérifier",
+            2
+          ],
+          [
+            "Type à vérifier",
+            "Bon de livraison",
+            2
+          ]
+        ]
+      }
+    }
+  },
+  "external": {
+    "native_text": {
+      "rules": {
+        "n": 100,
+        "correct": 100,
+        "covered": 100,
+        "abstentions": 0,
+        "alerts": {
+          "justified": 300,
+          "false_alert": 0,
+          "missed": 0,
+          "wrong_destination": 0,
+          "review_alert": 0,
+          "alert_precision": 1.0
+        },
+        "types": {
+          "Avoir / correction de facture": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1-score": 0.0,
+            "support": 0.0
+          },
+          "Bon de livraison": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1-score": 0.0,
+            "support": 0.0
+          },
+          "Commande client": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1-score": 0.0,
+            "support": 0.0
+          },
+          "Document transport": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1-score": 0.0,
+            "support": 0.0
+          },
+          "Facture": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1-score": 1.0,
+            "support": 100.0
+          },
+          "Type à vérifier": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1-score": 0.0,
+            "support": 0.0
+          },
+          "accuracy": 1.0,
+          "macro avg": {
+            "precision": 0.16666666666666666,
+            "recall": 0.16666666666666666,
+            "f1-score": 0.16666666666666666,
+            "support": 100.0
+          },
+          "weighted avg": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1-score": 1.0,
+            "support": 100.0
+          }
+        },
+        "confusions": []
+      },
+      "tfidf": {
+        "n": 100,
+        "correct": 0,
+        "covered": 0,
+        "abstentions": 100,
+        "alerts": {
+          "justified": 0,
+          "false_alert": 0,
+          "missed": 300,
+          "wrong_destination": 0,
+          "review_alert": 0,
+          "alert_precision": null
+        },
+        "types": {
+          "Avoir / correction de facture": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1-score": 0.0,
+            "support": 0.0
+          },
+          "Bon de livraison": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1-score": 0.0,
+            "support": 0.0
+          },
+          "Commande client": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1-score": 0.0,
+            "support": 0.0
+          },
+          "Document transport": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1-score": 0.0,
+            "support": 0.0
+          },
+          "Facture": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1-score": 0.0,
+            "support": 100.0
+          },
+          "Type à vérifier": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1-score": 0.0,
+            "support": 0.0
+          },
+          "accuracy": 0.0,
+          "macro avg": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1-score": 0.0,
+            "support": 100.0
+          },
+          "weighted avg": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1-score": 0.0,
+            "support": 100.0
+          }
+        },
+        "confusions": [
+          [
+            "Facture",
+            "Type à vérifier",
+            100
+          ]
+        ]
+      }
+    }
+  },
+  "example": {
+    "rules_neutral": "Type à vérifier",
+    "rules_filename": "Facture",
+    "tfidf": "Bon de livraison"
+  }
+}

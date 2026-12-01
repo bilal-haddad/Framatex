@@ -42,7 +42,8 @@ def _source_folder(db: Session, version_id: str | None) -> str | None:
 
 
 def _add(out: list, launch: Launch, *, kind: str, title: str, description: str, rank: int,
-         area: str, action: str, item_id: str, deadline: str | None = None):
+         area: str, action: str, item_id: str, deadline: str | None = None,
+         folder: str | None = None, document_id: str | None = None, version_id: str | None = None):
     out.append({"id": f"{kind}:{item_id}", "launch_id": launch.id,
                 "launch_name": launch.name, "kind": kind, "title": title,
                 "description": description, "rank": rank,
@@ -50,11 +51,16 @@ def _add(out: list, launch: Launch, *, kind: str, title: str, description: str, 
                 "priority_reason": ("Échéance dépassée" if rank == 0 else
                     "Vérification documentaire ou métier requise" if rank == 1 else
                     "Action à suivre"),
-                "area": area, "action": action, "deadline": deadline})
+                "area": area, "action": action, "deadline": deadline,
+                "folder": folder, "document_id": document_id, "version_id": version_id})
 
 
 @router.get("/api/workspace/priorities")
 def priorities(user: User = Depends(get_current_user), db: Session = Depends(get_db)):
+    return build_priorities(user, db)
+
+
+def build_priorities(user, db, launch=None, cache=None):
     """Liste consolidée, seulement des éléments dont les sources sont lisibles.
 
     Priorités déterministes : 0 échéance dépassée, 1 anomalie/action à traiter,
@@ -65,72 +71,82 @@ def priorities(user: User = Depends(get_current_user), db: Session = Depends(get
     today = datetime.now(ZoneInfo("Africa/Casablanca")).date()
     horizon = today + timedelta(days=7)
     from .access import visible
-    launches = visible(db, user, db.scalars(select(Launch).order_by(Launch.created_at.desc())).all())
+    launches = [launch] if launch else visible(db, user, db.scalars(select(Launch).order_by(Launch.created_at.desc())).all())
     items = []
-    visible_launches = [l for l in launches if l.status != "Clôturé"]
+    visible_launches = launches if launch else [l for l in launches if l.status != "Clôturé"]
     for launch in visible_launches:
-        report = evaluate(db, launch, user, permitted)
-        for row in report.get("rows", []):
-            if row["status"] not in ("missing", "pending_validation"):
-                continue
-            kind = "missing" if row["status"] == "missing" else "validation"
-            _add(items, launch, kind=kind,
-                 title=("Pièce manquante : " if kind == "missing" else "Validation à obtenir : ") + row["title"],
-                 description=f"Sous-dossier {row['folder'].capitalize()} · {row['document_type']}",
-                 rank=1, area="documents", action="open_launch", item_id=row["id"])
-        alerts = db.scalars(select(ImpactAlert).where(ImpactAlert.launch_id == launch.id,
-                                                      ImpactAlert.status == "to_review")).all()
-        for alert in alerts:
-            rule = db.get(ImpactRule, alert.rule_id)
-            if not rule or not (permitted(user,"document.read",rule.source_folder)
-                                and permitted(user,"document.read",rule.target_folder)):
-                continue
-            _add(items, launch, kind="impact", title="Modification à examiner : " + rule.name,
-                 description=rule.instruction[:210], rank=1, area="workflow",
-                 action="open_launch", item_id=alert.id)
-        for req in db.scalars(select(ClientRequirement).where(ClientRequirement.launch_id == launch.id)).all():
-            source_folder = _source_folder(db, req.source_version_id)
-            evidence_folder = _source_folder(db, req.evidence_version_id)
-            if not source_folder or not permitted(user,"document.read",source_folder):
-                continue
-            if req.evidence_version_id and (not evidence_folder or not permitted(user,"document.read",evidence_folder)):
-                continue
-            state = _req_output(db, req, user)["state"]
-            if state == "verified":
-                continue
-            _add(items, launch, kind="requirement", title="Exigence à vérifier : " + req.title,
-                 description={"uncovered":"Justificatif absent", "to_verify":"Preuve à examiner",
-                              "source_changed":"Document source modifié", "evidence_changed":"Preuve remplacée"}.get(state,"À examiner"),
-                 rank=1, area="spec", action="open_launch", item_id=req.id)
-        for amb in db.scalars(select(SpecificationAmbiguity).where(SpecificationAmbiguity.launch_id == launch.id)).all():
-            source_folder = _source_folder(db, amb.source_version_id)
-            clarification_folder = _source_folder(db, amb.clarification_version_id)
-            if not source_folder or not permitted(user,"document.read",source_folder):
-                continue
-            if amb.clarification_version_id and (not clarification_folder or not permitted(user,"document.read",clarification_folder)):
-                continue
-            state = _amb_output(db,amb,user)["status"]
-            if state not in ("open", "source_changed"):
-                continue
-            _add(items, launch, kind="ambiguity", title="Clarification requise",
-                 description=amb.question[:210], rank=1, area="spec", action="open_launch", item_id=amb.id)
-        if permitted(user,"document.read","rose"):
-            for commitment in db.scalars(select(EmailCommitment).where(
-                    EmailCommitment.launch_id == launch.id,
-                    EmailCommitment.status.in_(["pending", "postponed"]))).all():
-                if not commitment.due_date:
-                    continue  # Date inconnue : ne pas inventer d'urgence.
-                try:
-                    due = datetime.strptime(commitment.due_date, "%Y-%m-%d").date()
-                except ValueError:
+        # Habilitations par commande : chaque priorité est évaluée sur sa propre commande.
+        from .access_control import launch_scope
+        with launch_scope(launch.id):
+            report = cache[launch.id] if cache is not None and launch.id in cache else evaluate(db, launch, user, permitted)
+            for row in report.get("rows", []):
+                labels = {'missing': ('missing', 'Pièce manquante'), 'pending_validation': ('validation', 'Validation à obtenir'),
+                          'to_verify': ('identification', 'Type à vérifier'), 'incompatible': ('identification', 'Type incompatible')}
+                if row['status'] not in labels:
                     continue
-                if due > horizon:
+                kind, label = labels[row['status']]
+                _add(items, launch, kind=kind,
+                     title=f'{label} : {row["title"]}',
+                     description=f"Sous-dossier {row['folder'].capitalize()} · {row['document_type']}",
+                     rank=1, area="documents", action="open_launch", item_id=row["id"],
+                     folder=row["folder"], document_id=row["documents"][0]["id"] if row["documents"] else None)
+            alerts = db.scalars(select(ImpactAlert).where(ImpactAlert.launch_id == launch.id,
+                                                          ImpactAlert.status.in_(["to_review", "action_required"]))).all()
+            for alert in alerts:
+                rule = db.get(ImpactRule, alert.rule_id)
+                if not rule or not all(permitted(user, action, folder)
+                                       for folder in (rule.source_folder, rule.target_folder)
+                                       for action in ("document.read", "controls.read")):
                     continue
-                overdue = due < today
-                _add(items, launch, kind="commitment", title=commitment.description[:120],
-                     description=f"Engagement {('en retard' if overdue else 'à suivre')} · {commitment.responsible[:100]}",
-                     rank=0 if overdue else 2, area="mail", action="open_launch",
-                     item_id=commitment.id, deadline=commitment.due_date)
+                _add(items, launch, kind="impact", title="Modification à examiner : " + rule.name,
+                     description=rule.instruction[:210], rank=1, area="workflow",
+                     action="open_launch", item_id=alert.id, folder=rule.target_folder,
+                     version_id=alert.source_ref_id if rule.source_kind == "document" else None)
+            for req in db.scalars(select(ClientRequirement).where(ClientRequirement.launch_id == launch.id)).all():
+                source_folder = _source_folder(db, req.source_version_id)
+                evidence_folder = _source_folder(db, req.evidence_version_id)
+                if not source_folder or not permitted(user,"document.read",source_folder):
+                    continue
+                if req.evidence_version_id and (not evidence_folder or not permitted(user,"document.read",evidence_folder)):
+                    continue
+                state = _req_output(db, req, user)["state"]
+                if state == "verified":
+                    continue
+                _add(items, launch, kind="requirement", title="Exigence à vérifier : " + req.title,
+                     description={"uncovered":"Justificatif absent", "to_verify":"Preuve à examiner",
+                                  "source_changed":"Document source modifié", "evidence_changed":"Preuve remplacée"}.get(state,"À examiner"),
+                     rank=1, area="spec", action="open_launch", item_id=req.id)
+            for amb in db.scalars(select(SpecificationAmbiguity).where(SpecificationAmbiguity.launch_id == launch.id)).all():
+                source_folder = _source_folder(db, amb.source_version_id)
+                clarification_folder = _source_folder(db, amb.clarification_version_id)
+                if not source_folder or not permitted(user,"document.read",source_folder):
+                    continue
+                if amb.clarification_version_id and (not clarification_folder or not permitted(user,"document.read",clarification_folder)):
+                    continue
+                state = _amb_output(db,amb,user)["status"]
+                if state not in ("open", "source_changed"):
+                    continue
+                _add(items, launch, kind="ambiguity", title="Clarification requise",
+                     description=amb.question[:210], rank=1, area="spec", action="open_launch", item_id=amb.id)
+            if permitted(user,"document.read","rose"):
+                for commitment in db.scalars(select(EmailCommitment).where(
+                        EmailCommitment.launch_id == launch.id,
+                        EmailCommitment.status.in_(["pending", "postponed"]))).all():
+                    if not commitment.due_date:
+                        continue  # Date inconnue : ne pas inventer d'urgence.
+                    try:
+                        due = datetime.strptime(commitment.due_date, "%Y-%m-%d").date()
+                    except ValueError:
+                        continue
+                    if due > horizon:
+                        continue
+                    overdue = due < today
+                    _add(items, launch, kind="commitment", title=commitment.description[:120],
+                         description=f"Engagement {('en retard' if overdue else 'à suivre')} · {commitment.responsible[:100]}",
+                         rank=0 if overdue else 2, area="mail", action="open_launch",
+                         item_id=commitment.id, deadline=commitment.due_date)
+    from .internal_service import extra_actions
+    items.extend(extra_actions(db, user, visible_launches))
     items.sort(key=lambda row: (row["rank"], row["deadline"] or "9999-12-31",
                                 row["launch_name"].casefold(),row["id"]))
     counts = {"urgent":sum(i["priority"] == "urgent" for i in items),
@@ -154,8 +170,8 @@ GUIDES = (
      "Ouvrez le dossier de lancement, puis Exigences et clarifications. La présence d'une preuve ne vaut pas validation automatique.", "document.read", "jaune"),
     ("workflow", ("validation", "impact", "modification", "historique", "version"), "Versions et décisions",
      "Ouvrez le dossier concerné, puis Versions et décisions pour examiner les changements et leur prise en compte.", "document.read", None),
-    ("documents", ("deposer", "depot", "ajouter un document", "facture", "bon de livraison", "qr code", "scanner", "document"), "Dépôt et recherche documentaire",
-     "Dans Dossiers jaunes, ouvrez un lancement et choisissez son sous-dossier : Jaune (technique), Rose (réception), Bleu (douane), Vert (facturation). Le QR code ne donne jamais d'accès sans connexion.", "document.read", None),
+    ("documents", ("retrouver une piece", "retrouver un document", "deposer", "depot", "ajouter un document", "facture", "bon de livraison", "qr code", "scanner", "document"), "Dépôt et recherche documentaire",
+     "Dans Dossiers jaunes, ouvrez un lancement et choisissez le sous-dossier jaune, rose, bleu ou vert. Le QR code ne donne jamais d'accès sans connexion.", "document.read", None),
     ("priorities", ("priorite", "urgence", "tache", "action", "tableau de bord", "retard"), "Actions prioritaires",
      "La vue d'ensemble présente les actions issues des règles documentaires, alertes de modification, exigences, ambiguïtés et échéances d'engagement. Les priorités ne sont pas des décisions automatiques.", "launch.read", None),
     ("launches", ("creer un dossier", "ouvrir un dossier", "lancement", "orli", "commande"), "Dossiers de lancement",
@@ -173,7 +189,25 @@ def guide(payload: GuideRequest, user: User = Depends(get_current_user), db: Ses
     if payload.launch_id:
         from .access import must_access
         launch = must_access(db, user, payload.launch_id)
+    from .access_control import access_mode, can
+    from .access_models import LaunchAssignment
+    if launch is None and access_mode(user) == "assignments":
+        assigned_ids = set(db.scalars(select(LaunchAssignment.launch_id).where(LaunchAssignment.user_id == user.id)))
+    else:
+        assigned_ids = set()
+
+    def permitted(u, action, folder=None):
+        # Habilitations : la commande demandée, sinon au moins une commande affectée.
+        if launch is not None:
+            return can(u, action, folder, launch.id)
+        return can(u, action, folder) or bool(folder) and any(can(u, action, folder, lid) for lid in assigned_ids)
+
     phrase = _normalize(payload.question)
+    if "memoire metier" in phrase and can(user, "launch.read"):
+        return {"title": "Mémoire métier",
+                "answer": "Ouvrez Mémoire métier pour consulter les retours d’expérience et les fiches partenaires. Filtrez par commande pour retrouver les notes et leurs justificatifs.",
+                "destination": "experience", "launch_id": None, "area": None,
+                "folder": None, "requires_human_action": True, "source": "Guide de navigation intégré · règles locales"}
     hits = [g for g in GUIDES if any(term in phrase for term in g[1])]
     for area, _, title, answer, permission, folder in hits:
         if permission == "admin":
@@ -194,10 +228,10 @@ def guide(payload: GuideRequest, user: User = Depends(get_current_user), db: Ses
             if "livraison" in phrase and not permitted(user,"document.read","rose"):
                 continue
             if "facture" in phrase and permitted(user,"document.read","vert"):
-                answer = "Les factures Framatex sont classées dans le sous-dossier Vert du lancement. Ouvrez ce dossier pour déposer ou retrouver la pièce."
+                answer = "Les factures Framatex sont classées dans le sous-dossier vert du lancement. Ouvrez ce dossier pour déposer ou retrouver la pièce."
                 folder = "vert"
             elif "livraison" in phrase and permitted(user,"document.read","rose"):
-                answer = "Un bon de livraison se classe dans le sous-dossier Rose. Vérifiez le lancement avant de confirmer le dépôt."
+                answer = "Un bon de livraison se classe dans le sous-dossier rose. Vérifiez le lancement avant de confirmer le dépôt."
                 folder = "rose"
             elif not any(permitted(user,"document.read",slug) for slug in ("jaune","rose","bleu","vert")):
                 continue

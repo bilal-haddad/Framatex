@@ -1,7 +1,7 @@
 """0.8 — Archivage manuel .eml, suggestions et registre des engagements.
 
 Pas de connexion aux messageries ni d'envoi automatique. Droits de lecture
-fondés sur le sous-dossier Rose, décisions humaines et journal d'audit.
+fondés sur le sous-dossier rose, décisions humaines et journal d'audit.
 """
 from __future__ import annotations
 import json
@@ -87,7 +87,7 @@ async def import_email(launch_id:str,file:UploadFile=File(...),
     # Réinitialisation pour réutiliser le mécanisme éprouvé de stockage et de hash.
     await file.seek(0)
     rose=next((folder for folder in launch.folders if folder.slug=='rose'),None)
-    if rose is None:raise HTTPException(409,'Sous-dossier Rose absent')
+    if rose is None:raise HTTPException(409,'Sous-dossier rose absent')
     original,disk_name,size,sha,mime=await store_upload(file)
     try:
         doc=Document(folder_id=rose.id,title=('Email · '+parsed['subject'])[:220],doc_type='Courriel',created_by=user.id)
@@ -95,6 +95,8 @@ async def import_email(launch_id:str,file:UploadFile=File(...),
         version=DocumentVersion(document_id=doc.id,number=1,original_name=original,disk_name=disk_name,
                                 size=size,sha256=sha,content_type=mime,uploaded_by=user.id)
         db.add(version);db.flush()
+        from .document_search import enqueue_document_version
+        enqueue_document_version(db, version.id)
         x=ArchivedEmail(launch_id=launch.id,document_version_id=version.id,archived_by=user.id,
                         attachments_json=json.dumps(parsed['attachments'],ensure_ascii=False),
                         **{k:parsed[k] for k in ('message_id','subject','sender','recipients','carbon_copy','sent_at_raw','body_excerpt')})
@@ -103,7 +105,9 @@ async def import_email(launch_id:str,file:UploadFile=File(...),
         db.commit()
         return {'email':_email_out(x),'document':doc_out(doc)}
     except Exception:
-        db.rollback();(storage/disk_name).unlink(missing_ok=True)
+        db.rollback()
+        from . import blob_backend
+        blob_backend.discard(storage, disk_name)
         raise
 
 @router.get('/api/launches/{launch_id}/emails')

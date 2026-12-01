@@ -1,4 +1,22 @@
-# Framatex — Dossier jaune numérique (MVP 0.19)
+# FRAMATEX — plateforme unifiée du Dossier Jaune
+
+> **Branche finale unifiée.** Cette version réunit le socle documentaire, la mémoire métier proactive,
+> les notifications et l’outbox email de Bilal avec le chatbot borné, les citations et le worker OCR
+> de Rudolf. PostgreSQL 17 reste obligatoire; Gemini, PaddleOCR et Supabase sont facultatifs.
+> Commencer par [l’architecture finale](docs/FINAL_UNIFIED_ARCHITECTURE.md),
+> [l’installation Windows](docs/FINAL_WINDOWS_INSTALLATION.md) et
+> [le rapport de livraison](docs/FINAL_DELIVERY_REPORT.md).
+
+> **Workflow Client final sur la plateforme intégrée** : décisions de commande,
+> pièces demandées avec corrections et versions, partage réel et retrait vers un
+> compte Client explicite. Migration additive `0006_client_workflow`.
+> [API, sécurité et recette](docs/CLIENT_WORKFLOW.md).
+
+> **Livraison 0.20 — pilotage interne du Dossier Jaune.** Dashboard métier,
+> commandes, recherche documentaire, audit filtré, commentaires de version,
+> mémoire interne et consultation des demandes Client. Migration additive
+> `0005_internal_operations`. Installation, recette, endpoints et limites :
+> [Espace FRAMATEX](docs/ESPACE_FRAMATEX.md) · [Version 0.20](VERSION_0.20.md).
 
 > **Version 0.19 — interface blanche, accents bleus et nouvel espace Framatex Assist.** Tableau de bord, navigation, bibliothèque documentaire et assistant harmonisés. [Détails](VERSION_0.19.md). Aucune migration supplémentaire.
 
@@ -51,7 +69,7 @@ Deux nouveaux modules sont accessibles en bas de la fiche de chaque **lancement 
 
 ## Installation
 
-**Prérequis :** Python 3.11 ou ultérieur et accès Internet pour installer les dépendances. Aucun gestionnaire Node.js n'est nécessaire pour lancer l'interface.
+**Prérequis :** Python 3.11 ou ultérieur (Python 3.12 recommandé et validé), PostgreSQL 17 et accès Internet pour installer les dépendances. Aucun gestionnaire Node.js n'est nécessaire pour lancer l'interface.
 
 Sous **Linux/macOS**, dans le dossier `framat-mvp` :
 
@@ -81,9 +99,11 @@ python -m app.seed_quality_demo
 python -m uvicorn app.main:app --host 127.0.0.1 --port 8000
 ```
 
+**Démarrage Windows PostgreSQL** : `.\scripts\start_windows.cmd`. PostgreSQL 17 local est obligatoire ; aucune indisponibilité ne provoque un repli SQLite. Le mode `.\scripts\start_windows.cmd -Demo` utilise obligatoirement `framatex_test` et un stockage distincts de la base définitive. Le démarrage normal ne crée aucune donnée fictive. Diagnostic sans modification : `.\scripts\diagnose_windows.cmd`. Bascule historique : `.\scripts\migrate_to_postgresql_windows.cmd`. Voir [le guide Windows](docs/WINDOWS_LOCAL.md) et [le rapport de bascule](docs/POSTGRESQL_FINAL_CUTOVER_REPORT.md).
+
 Si l'activation PowerShell échoue, utilisez directement `.venv\Scripts\python.exe` à la place de `python` pour les commandes suivantes. Le programme demande un mot de passe de 12 caractères minimum pour le premier administrateur : **aucun mot de passe par défaut n'est fourni**.
 
-Ouvrez **http://127.0.0.1:8000** puis connectez-vous. L'API documentée est disponible sur **http://127.0.0.1:8000/docs**.
+Ouvrez **http://127.0.0.1:8000** : la page d’accueil publique propose deux entrées. La connexion à l’espace interne FRAMATEX est servie sur **http://127.0.0.1:8000/espace-framatex** (l’entrée provisoire de l’espace Client sur `/espace-client`). L'API documentée est disponible sur **http://127.0.0.1:8000/docs**.
 
 ## Fonctions effectivement disponibles
 
@@ -105,9 +125,13 @@ Ouvrez **http://127.0.0.1:8000** puis connectez-vous. L'API documentée est disp
 | Emails 0.8 | Archivage manuel EML et suivi d’engagements confirmés par une personne habilitée |
 | Pilotage 0.9 | Vue priorisée des actions métier réellement visibles et de leurs échéances |
 | Guide 0.9 | Assistant de navigation déterministe fondé sur des procédures locales et les droits utilisateur |
+| Chatbot métier | Requêtes serveur bornées, citations document/version/page, mémoire et historique email administrateur; Gemini facultatif |
+| Mémoire proactive | Reconnaissance nom/alias/référence, partenaires multiples, alertes préventives validées |
+| Messagerie | Brouillons, outbox PostgreSQL, SMTP, quotas, idempotence, automatisations et worker indépendant |
+| OCR/index | Tesseract validé; PaddleOCR réel dans un environnement séparé; PP-StructureV3 expérimental; file durable et passages citables |
 | Audit | Journal des opérations de création, mise à jour, dépôt, consultation et décisions |
 
-**Les valeurs utilisées dans le moteur de cohérence restent relevées manuellement ; les champs OCR confirmés ne sont pas injectés dans ce moteur automatiquement.** Les formules Excel sont inspectées sans exécution. L'OCR local est disponible en option pour les images et PDF scannés ; cette version ne recalcule pas les besoins matière et n'utilise pas d'IA générative. Les alertes indiquent un **impact possible**, elles ne modifient pas les fichiers, le calcul des prix ou les données ORLI. Les règles et statuts de démonstration ne sont pas des règles officiellement validées par Framatex.
+**Les valeurs utilisées dans le moteur de cohérence restent relevées manuellement ; les champs OCR confirmés ne sont pas injectés dans ce moteur automatiquement.** Les formules Excel sont inspectées sans exécution. L'OCR local est disponible pour les images et PDF scannés. Les règles documentaires et la classification fiable restent déterministes ; Gemini est une aide conversationnelle facultative, désactivée par défaut et sans droit d'action autonome. La plateforme ne recalcule pas les besoins matière. Les alertes indiquent un **impact possible** : elles ne modifient ni les fichiers, ni le calcul des prix, ni les données ORLI. Les règles et statuts de démonstration ne sont pas des règles officiellement validées par FRAMATEX.
 
 ### Tester le parcours de démonstration
 
@@ -125,7 +149,7 @@ Sans les scripts de démonstration, le moteur ne génère **aucune règle ni ale
 
 ```text
 app/
-  core.py                   SQLite, authentification et sessions
+  core.py                   PostgreSQL, authentification et sessions
   models.py                 Lancements, sous-dossiers, documents, rôles, utilisateurs
   completeness_models.py    Règles de complétude et exceptions
   completeness.py           Évaluation contextuelle des pièces attendues
@@ -157,7 +181,7 @@ static/
  tests/                     Tests API et tests de fragments frontend
 ```
 
-**Stack utilisée pour cette étape :** FastAPI, SQLAlchemy et SQLite, frontend JavaScript et CSS fournis sans compilation. PostgreSQL et React/TypeScript restent possibles, mais **ne sont pas intégrés** au prototype actuellement livré.
+**Stack courante :** FastAPI, SQLAlchemy, PostgreSQL 17 et Alembic, frontend JavaScript et CSS fournis sans compilation. SQLite est conservé uniquement dans les outils explicites d'import historique en lecture/copie sûre.
 
 ## Tests
 
@@ -196,6 +220,24 @@ Restent notamment à concevoir ou à valider : permissions **par type documentai
 - Le serveur reste un **prototype local**. Les traitements de fichiers reçus depuis l’extérieur devront être isolés et soumis à une revue de sécurité avant un déploiement dans le système d’information de Framatex.
 
 
+## Chatbot métier et indexation documentaire
+
+Le chatbot répond sur les commandes, les documents et la mémoire métier. L’assistant de prise en main guide vers les rubriques et les procédures. Avec Gemini activé, un premier appel comprend la question et propose une recherche validée par Framatex. Les réponses s’appuient sur les données accessibles au compte connecté. Le tri des extraits par Gemini lors des synthèses et comparaisons est facultatif (`FRAMATEX_BUSINESS_GEMINI_RANKING=1`) et transmet les extraits sélectionnés au fournisseur.
+
+Le service d’indexation lit le texte natif des PDF, DOCX et XLSX ainsi que les fichiers texte et courriels. Il utilise PaddleOCR sur les pages scannées et les images. Il indexe les versions publiées et conserve leur provenance. Une citation ouvre la version exacte. Pour les PDF et tableurs, elle ouvre aussi la page ou la feuille citée lorsqu’elle est connue. Les champs extraits restent à vérifier avant usage métier.
+
+Sur la machine du worker, configurez les mêmes `DATABASE_URL`, schéma PostgreSQL et stockage que l’application. Pour le stockage local, utilisez le même `FRAMATEX_DATA_DIR`. Pour Supabase, réutilisez le même projet, bucket privé et environnement de stockage. Sur une préproduction Vercel, configurez `FRAMATEX_BILAL_DB_SCHEMA=framatex_bilal_preview_v1` et `VERCEL_ENV=preview` sur le worker hors Vercel.
+
+```sh
+python -m pip install -r requirements-ocr.txt
+python -m app.db upgrade
+python -m app.document_index_worker
+```
+
+Le premier démarrage reprend les versions existantes. Le worker peut précharger les modèles OCR avant exploitation avec `python -c "from app.paddle_ocr import PaddleReader; PaddleReader()"`. Si PaddleOCR est indisponible, le worker tente la lecture avec Tesseract. L’option `--ocr tesseract` permet de sélectionner directement ce moteur déjà installé. Ajoutez `--once` pour traiter seulement les tâches disponibles, `--retry` pour relancer les échecs et `--reindex` pour reconstruire après un changement de modèle. Lorsque le worker tourne régulièrement, `FRAMATEX_DOCUMENT_OCR_DEFERRED=1` reporte l’OCR des nouveaux scans après publication.
+
+La recherche par mots-clés fonctionne avec PostgreSQL seul. Pour activer le rapprochement sémantique, activez `vector` sur le projet PostgreSQL/Supabase (`CREATE EXTENSION IF NOT EXISTS vector;`) et exécutez `ollama pull bge-m3` sur un serveur Ollama privé. Renseignez `FRAMATEX_DOCUMENT_EMBEDDINGS_URL` et le même `FRAMATEX_DOCUMENT_EMBEDDINGS_MODEL` côté web et worker, puis relancez l’indexation avec `--reindex`. La recherche vectorielle couvre jusqu’à 256 passages par version. Le texte extrait au-delà reste accessible par mots-clés.
+
 ## Version 0.5 — lecture et classement assistés
 
 Deux innovations ajoutées :
@@ -203,7 +245,7 @@ Deux innovations ajoutées :
 - Aperçu avant dépôt (`POST /api/launches/{id}/intake/preview`) : classement proposé par indices de nom et contenu, lecture de texte et extraction de champs métier. Aucun dépôt automatique.
 - Lecture d’une version déjà conservée (`GET /api/document-versions/{id}/intake`) et confirmation manuelle de chaque champ (`POST /api/document-versions/{id}/intake/confirm`). Une version ultérieure n’hérite pas des champs confirmés.
 
-Le moteur utilise en priorité les textes de PDF, DOCX, XLSX, TXT et EML. Pour les scans/images, il emploie Tesseract localement (langues française et anglaise), avec une analyse limitée à trois pages pour les PDF. L'installation de `tesseract-ocr`, `tesseract-ocr-fra`, `tesseract-ocr-eng` est nécessaire pour les scans ; si le moteur est absent, la fonctionnalité signale la limite sans inventer de texte.
+Le moteur utilise en priorité les textes de PDF, DOCX, XLSX, TXT et EML. Pour les scans/images, il emploie Tesseract localement (langues française et anglaise), page par page et sans OCR lorsqu'un texte PDF natif exploitable est déjà disponible. Les plafonds de pages, durée, mémoire, taille et rendu sont configurables par variables `FRAMATEX_ANALYSIS_*` / `FRAMATEX_OCR_*`. L'installation de `tesseract-ocr`, `tesseract-ocr-fra`, `tesseract-ocr-eng` est recommandée ; si une langue est absente mais qu'une autre est disponible, la lecture reste possible avec une limite explicitement signalée, sans inventer de texte.
 
 Le classement repose sur des règles explicables, pas sur un modèle appris : toutes les propositions peuvent être corrigées. Les données confirmées restent distinctes des valeurs utilisées dans les calculs et ne sont jamais synchronisées automatiquement avec ORLI. Aucune information n'est envoyée à un fournisseur externe. Un environnement de production requiert une revue de sécurité, une file d'analyse isolée, un antivirus et des contrôles de performance.
 

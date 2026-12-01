@@ -1,7 +1,6 @@
 /* Framatex 0.19 · White / blue visual system.
  * Independent implementation inspired by the user's approved visual direction.
  * No UI screenshot or external image asset is shipped in the application. */
-@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@400;500;600;700;800&display=swap');
 :root{
   --bg:#ffffff;--white:#ffffff;--ink:#111e35;--muted:#73809a;--line:#e8edf4;
   --green:#125feb;--green-dark:#064cc7;--green-soft:#eef5ff;
@@ -101,7 +100,6 @@ input:focus,textarea:focus,select:focus{border-color:#75a4f5}.field label{color:
 
 /* Framatex — Typographic rhythm and spacing refinement (October 2026).
    A single reading scale for navigation, forms, tables, dashboard and assistants. */
-@import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap');
 :root{
   --font-ui:'IBM Plex Sans','Segoe UI',Arial,sans-serif;
   --font-heading:'Plus Jakarta Sans','IBM Plex Sans',sans-serif;
@@ -171,7 +169,52 @@ input:not([type=checkbox]):not([type=radio]):not([type=file]),textarea,select{
 .assistant-page-heading p{font-size:13px}
 .assistant-page-heading{padding:30px 30px 22px}
 .assistant-thread{gap:18px;padding:14px 30px 28px}
-.assistant-thread .assistant-bubble{font-size:13px;line-height:1.65}
+.assistant-thread .assistant-bubble{font-size:14px;line-height:1.65}
+.assistant-thread .assistant-msg-bot .assistant-bubble{width:min(100%,860px);max-width:calc(100% - 40px);padding:clamp(12px,2vw,22px);color:#243550}
+.assistant-bubble .assistant-answer-title{margin:0 0 8px;color:#17253a;font-size:1.12em;line-height:1.35}
+.assistant-bubble .assistant-answer-paragraph{white-space:pre-line}
+.assistant-bubble .assistant-answer-origin{margin-top:14px;color:#526780}
+.assistant-answer-section{min-width:0;margin-top:16px;padding-top:14px;border-top:1px solid #dce6f2}
+.assistant-answer-section h3{margin:0 0 9px;font-size:1.03em;line-height:1.4;color:#17253a}
+.assistant-answer-section .assistant-answer-note{margin:0 0 9px;color:#526780;font-size:.92em}
+.assistant-answer-items,.assistant-answer-steps{margin:0;padding:0}
+.assistant-answer-items{list-style:none}
+.assistant-answer-section li{min-width:0}
+.assistant-answer-section li+li{margin-top:10px}
+.assistant-answer-section li>p{margin:0}
+.assistant-answer-section .assistant-followup{display:flex;width:fit-content;max-width:100%;margin-top:6px;padding:5px 8px;text-align:left;font-size:.82em;line-height:1.35}
+.assistant-answer-section .assistant-followup:focus-visible,.assistant-table-scroll:focus-visible{outline:2px solid var(--blue,#125feb);outline-offset:2px}
+.assistant-answer-section .assistant-followup svg{flex:none}
+.assistant-finding{border:1px solid #dae5f2;border-radius:8px;background:#fff;padding:10px 12px}
+.assistant-finding-head{display:flex;flex-wrap:wrap;align-items:baseline;gap:5px 10px;margin-bottom:3px}
+.assistant-finding-head strong{margin:0;color:#17253a;font-size:inherit}
+.assistant-finding p{margin:0;color:#526780}
+.assistant-status{display:inline-block;padding:2px 7px;border-radius:5px;background:#e6f1ff;color:#174d9c;font-size:.83em;font-weight:700;line-height:1.4}
+.assistant-status[data-status="missing"],.assistant-status[data-status="urgent"],.assistant-status[data-status="incompatible"]{background:#ffedea;color:#913b25}
+.assistant-status[data-status="pending_validation"],.assistant-status[data-status="to_verify"],.assistant-status[data-status="high"]{background:#fff3d9;color:#764810}
+.assistant-answer-steps{display:grid;gap:0;padding-inline-start:1.65em}
+.assistant-answer-steps>li{padding:8px 10px;border-radius:8px;background:#edf4fe}
+.assistant-answer-steps>li::marker{color:#174d9c;font-weight:800}
+.assistant-table-scroll{max-width:100%;overflow-x:auto;border:1px solid #dce6f2;border-radius:8px;background:#fff}
+.assistant-comparison{width:100%;border-collapse:collapse;table-layout:fixed;font-size:.92em;text-align:left}
+.assistant-comparison th,.assistant-comparison td{padding:9px;vertical-align:top;border-bottom:1px solid #dce6f2;overflow-wrap:anywhere}
+.assistant-comparison th:nth-child(1){width:39%}
+.assistant-comparison th:nth-child(2){width:23%}
+.assistant-comparison thead th{background:#edf4fe;color:#274a79;line-height:1.35}
+.assistant-comparison tbody tr:last-child>*{border-bottom:0}
+.assistant-comparison tbody th{font-weight:400}
+.assistant-comparison tbody strong{margin:0}
+.assistant-comparison-name,.assistant-muted{color:#526780}
+.assistant-comparison dl,.assistant-comparison dd{margin:0}
+.assistant-comparison dl>div+div{margin-top:4px}
+.assistant-comparison dt{color:#526780;font-size:.9em}
+.assistant-comparison dd{font-weight:650}
+@media(max-width:460px){
+ .assistant-comparison th,.assistant-comparison td{padding:6px 5px}
+ .assistant-comparison tbody strong{font-size:inherit}
+ .assistant-comparison .assistant-followup svg{display:none}
+}
+.assistant-chat-form textarea{flex:1;min-width:0;min-height:2.5em;max-height:9em;resize:vertical;border:0;background:transparent;outline:none;color:inherit;font:inherit;padding:8px 0}
 .assistant-quick-chip,.rail-quick button{font-size:11px}
 .assistant-context-card{padding:20px}
 .assistant-context-links button{padding:13px}
