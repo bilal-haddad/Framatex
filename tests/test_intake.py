@@ -301,6 +301,28 @@ def test_contextual_verification_abstains_on_ambiguous_document(client):
     assert {item['code'] for item in preview['verification']['findings']}=={'classification_abstained'}
 
 
+def test_manual_multimodal_review_is_explicit_and_persisted(client, monkeypatch):
+    from app import assistant_gemini
+    from app.assistant_gemini import DocumentGeminiFinding, DocumentGeminiReview
+    lid=setup(client)
+    uploaded=client.post(f'/api/launches/{lid}/documents',data={'folder':'rose','title':'BL multimodal','doc_type':'Bon de livraison'},
+        files={'file':('bl.txt',b'BON DE LIVRAISON\nReference commande : LANCEMENT OCR\nQuantite livree : 240 pieces')},headers=H)
+    assert uploaded.status_code==201,uploaded.text
+    version=uploaded.json()['latest']['id']
+    monkeypatch.setattr(assistant_gemini, 'document_enabled', lambda: True)
+    monkeypatch.setattr(assistant_gemini, 'analyze_document', lambda context, content, mime: DocumentGeminiReview(
+        document_type='Bon de livraison', expected_folder='rose', abstain=False,
+        findings=[DocumentGeminiFinding(code='table_check', title='Tableau à confirmer', evidence=['page 1 : ligne 2'],
+                                        locations=['page 1'], recommendation='Relire la ligne originale.', confidence=.72)]))
+    assert client.post(f'/api/document-versions/{version}/intake/gemini',json={'allow_transmission':False},headers=H).status_code==400
+    response=client.post(f'/api/document-versions/{version}/intake/gemini',json={'allow_transmission':True},headers=H)
+    assert response.status_code==200,response.text
+    assert response.json()['verification']['gemini_used'] is True
+    stored=client.get(f'/api/document-versions/{version}/intake',headers=H).json()
+    assert stored['gemini']['findings'][0]['code']=='table_check'
+    assert any(item['code']=='gemini_table_check' for item in stored['verification']['findings'])
+
+
 def test_paddle_inference_error_uses_tesseract_with_engine_provenance(tmp_path, monkeypatch):
     from types import SimpleNamespace
 

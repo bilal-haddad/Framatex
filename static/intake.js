@@ -14,12 +14,14 @@ function renderCandidates(items){
  const source=x=>[x.page?`page ${x.page}`:'',x.sheet?`feuille ${x.sheet}`:'',x.cell?`cellule ${x.cell}`:'',x.paragraph?`paragraphe ${x.paragraph}`:''].filter(Boolean).join(' · ');
  return `<div class="intake-candidates">${items.map(x=>`<div class="intake-candidate"><strong>${e(x.key.replaceAll('_',' '))}</strong><span>${e(x.value)} ${e(x.unit||'')}</span><small>${e(source(x))}${source(x)?' · ':''}${e(x.source_excerpt||'')}</small></div>`).join('')}</div>`;
 }
-function renderContextualVerification(verification) {
- if (!verification?.findings?.length) return '';
+function renderContextualVerification(verification, versionId, geminiAvailable) {
+ if (!verification?.findings?.length && !geminiAvailable) return '';
+ verification = verification || {findings: []};
  return `<section class="ops-panel du-verification ${verification.requires_human_review ? 'is-conflict' : ''}"><h3>Contrôle documentaire contextuel</h3>
  <p>${e(verification.notice || 'Les recommandations sont à confirmer par un humain.')}</p><ul>${verification.findings.map(item =>
  `<li><strong>${e(item.title)}</strong><small>${(item.evidence || []).map(e).join(' · ')}</small><small>${e(item.recommendation || '')}</small></li>`).join('')}</ul>
- ${verification.gemini_eligible ? '<p class="workflow-help">Le dossier est ambigu : une analyse IA externe reste facultative et n’est jamais envoyée sans autorisation/configuration.</p>' : ''}</section>`;
+ ${verification.gemini_eligible ? '<p class="workflow-help">Le dossier est ambigu : une analyse IA externe reste facultative et n’est jamais envoyée sans autorisation/configuration.</p>' : ''}
+ ${geminiAvailable ? `<button type="button" class="secondary tiny" id="du-gemini-review">Demander une seconde lecture multimodale</button><small>Transmission uniquement après votre confirmation explicite. L’avis Gemini ne valide ni ne reclasse le document.</small>` : ''}</section>`;
 }
 function intakeOpen() {
   return dossierUpload({folder: state.folder}).catch(showErr);
@@ -45,7 +47,7 @@ async function intakeExisting(versionId) {
       ${data.warnings.length ? `<p class="permission-lock">${e(data.warnings.join(' · '))}</p>` : ''}
       ${data.identification ? `<p><strong>${e(({matched: 'Type reconnu', confirmed: 'Type confirmé', incompatible: 'Type documentaire incompatible', to_verify: 'Déposé — à vérifier'})[data.identification.status])}</strong>${data.identification.justification ? ' · ' + e(data.identification.justification) : ''}</p>` : ''}
       ${reached.length ? `<ul>${reached.map(item => `<li><strong>${e(item.doc_type)}</strong> · ${e(item.reason)}</li>`).join('')}</ul>` : ''}
-      ${renderContextualVerification(data.verification)}
+      ${renderContextualVerification(data.verification, versionId, data.gemini_document_available)}
       ${review ? '<form id="du-review-type"><div class="field"><label for="du-review-note">Justifier le type après lecture du document</label><textarea id="du-review-note" required minlength="12" maxlength="1800" rows="2"></textarea></div><button class="primary tiny" type="submit">Confirmer le type</button></form>' : ''}
       <div class="field"><label for="du-source-text">Extrait du document</label><textarea id="du-source-text" readonly rows="4">${e(data.text_excerpt)}</textarea></div>
       <h3>Champs à vérifier</h3>
@@ -55,6 +57,12 @@ async function intakeExisting(versionId) {
         <button class="secondary tiny" data-intake-confirm="${e(x.key)}">Valider la valeur</button>` : `<span>${e(x.value)} ${e(x.unit)}</span>`}</div>`).join('') || '<p>Aucun champ proposé.</p>'}
       <h3>Champs confirmés</h3>${data.confirmed.map(x => `<p class="workflow-meta" data-confirmed-field="${e(x.key)}">${e(label(x.key))} · ${e(x.value)} ${e(x.unit)}</p>`).join('') || '<p>Aucun champ confirmé.</p>'}`, true);
     const currentDialog = overlay.querySelector('.modal');
+    overlay.querySelector('#du-gemini-review')?.addEventListener('click', async () => {
+      if (!window.confirm('Autoriser la transmission de ce document fictif ou autorisé à Gemini pour une seconde lecture ?')) return;
+      const button = overlay.querySelector('#du-gemini-review'); button.disabled = true;
+      try { await api(endpoint + '/intake/gemini', {method: 'POST', body: JSON.stringify({allow_transmission: true})}); toast('Avis multimodal enregistré'); await refresh(); }
+      catch (error) { showErr(error); button.disabled = false; }
+    });
     async function refresh() {
       if (!currentDialog.isConnected || state.detail?.id !== launchId) return;
       await openLaunch(launchId, folder);

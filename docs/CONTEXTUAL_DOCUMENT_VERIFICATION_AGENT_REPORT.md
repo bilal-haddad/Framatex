@@ -74,8 +74,9 @@ décision documentaire.
   direct historique vérifie également que l'enveloppe contextuelle est créée.
 - `tests/test_internal_operations.py` : régression dashboard/habilitations
   incluse (51 tests ciblés au total avec intake).
-- Suite Python complète : 315 réussis (avertissements tiers AnyIO/Starlette
-  préexistants uniquement).
+- Suite Python complète avant l'extension multimodale : 315 réussis
+  (avertissements tiers AnyIO/Starlette préexistants uniquement). La suite
+  finale de la branche multimodale passe à 316 réussis ; voir le rapport dédié.
 - Recette Chromium `validate_document_reliability_ui.py` : 20 contrôles
   réussis à 1440 px et 390 px, incluant un vrai dépôt du faux
   `facture-trompeuse.pdf`, ouverture de la fiche de lecture et vérification des

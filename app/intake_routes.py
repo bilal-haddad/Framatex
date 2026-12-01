@@ -18,6 +18,7 @@ from .intake import PATTERNS
 from .document_index_models import DocumentIndexJob
 from .document_intake import deferred_ocr, read_safely
 from .document_intake_models import DocumentIdentification
+from . import assistant_gemini
 from .main import STORAGE, SLUGS, audit, get_doc, get_launch, must, permitted, store_upload
 
 router=APIRouter()
@@ -27,6 +28,11 @@ class ConfirmField(BaseModel):
     value: str = Field(min_length=1,max_length=140)
     unit: str = Field(default="",max_length=30)
     source_excerpt: str = Field(default="",max_length=180)
+
+
+class GeminiDocumentRequest(BaseModel):
+    # L'utilisateur doit confirmer explicitement la transmission du document.
+    allow_transmission: bool = False
 
 @router.post('/api/launches/{launch_id}/intake/preview')
 async def intake_preview(launch_id:str,file:UploadFile=File(...),user:User=Depends(get_current_user),db:Session=Depends(get_db)):
@@ -69,6 +75,12 @@ def version_intake(version_id:str,user:User=Depends(get_current_user),db:Session
         if not path.exists():
             raise HTTPException(503, 'Fichier indisponible')
         result = read_safely(path, v.original_name, allow_ocr=not deferred_ocr())
+    # Le worker d'indexation peut avoir une copie antérieure de l'analyse. Les
+    # enrichissements manuels (Gemini) de la version restent prioritaires.
+    if identification and identification.analysis:
+        for key in ('gemini', 'verification'):
+            if key in identification.analysis:
+                result[key] = identification.analysis[key]
     if job:
         result['indexing_status'] = job.status
         if deferred_ocr() and job.status in {'pending', 'processing'}:
@@ -89,6 +101,8 @@ def version_intake(version_id:str,user:User=Depends(get_current_user),db:Session
     }
     # The registered hash is authoritative for a stored version.
     result['sha256'] = v.sha256
+    # Configuration uniquement : aucun secret ni contenu n'est révélé au navigateur.
+    result['gemini_document_available'] = assistant_gemini.document_enabled()
     candidates = {item['key']: item for item in result.get('fields', [])}
     result['confirmed']=[{
         'key':x.field_key,'value':x.value,'unit':x.unit,'source_excerpt':x.source_excerpt,
@@ -99,6 +113,54 @@ def version_intake(version_id:str,user:User=Depends(get_current_user),db:Session
         'status':'confirmed','confirmed_at':x.confirmed_at.isoformat()
     } for x in db.scalars(select(ConfirmedField).where(ConfirmedField.document_version_id==v.id)).all()]
     return result
+
+
+@router.post('/api/document-versions/{version_id}/intake/gemini')
+async def gemini_document_review(version_id: str, payload: GeminiDocumentRequest,
+                                 user: User = Depends(get_current_user), db: Session = Depends(get_db)):
+    """Demande manuelle d'une seconde lecture multimodale, jamais automatique."""
+    v = db.get(DocumentVersion, version_id)
+    if not v or v.deleted_at is not None or v.document.deleted_at is not None:
+        raise HTTPException(404, 'Version introuvable')
+    doc = get_doc(db, v.document_id)
+    must(user, 'launch.read'); must(user, 'document.read', doc.folder.slug); must(user, 'controls.read', doc.folder.slug)
+    if not payload.allow_transmission:
+        raise HTTPException(400, 'Confirmez explicitement la transmission autorisée du document')
+    if not assistant_gemini.document_enabled():
+        raise HTTPException(503, 'Analyse Gemini documentaire non configurée ou transmission non autorisée')
+    identification = db.get(DocumentIdentification, v.id)
+    if not identification:
+        raise HTTPException(409, 'Analyse locale indisponible pour cette version')
+    path = blob_backend.resolve(STORAGE, v.disk_name)
+    if not path.is_file() or path.stat().st_size > 6 * 1024 * 1024:
+        raise HTTPException(413, 'Document trop volumineux pour une analyse multimodale')
+    # Copie superficielle : SQLAlchemy doit voir une nouvelle valeur JSON pour
+    # persister l'enrichissement, même si l'analyse précédente est un dict mutable.
+    local = dict(identification.analysis or {})
+    context = {
+        'document_type_selected': doc.doc_type, 'folder_selected': doc.folder.slug,
+        'order_reference': doc.folder.launch.order_ref, 'document_version': v.number,
+        'classification': [{key: item.get(key) for key in ('doc_type', 'folder', 'confidence', 'reason', 'evidence')}
+                           for item in (local.get('classification', {}).get('suggestions') or [])[:3]],
+        'fields': [{key: item.get(key) for key in ('key', 'value', 'original_value', 'unit', 'page', 'sheet', 'cell', 'source_excerpt', 'confidence')}
+                   for item in local.get('fields', [])[:30]],
+        'sources': [{key: item.get(key) for key in ('method', 'page', 'sheet', 'cell', 'paragraph', 'table', 'row')}
+                    for item in local.get('sources', [])[:80]],
+        'text_excerpt': (local.get('extracted_text') or local.get('text_excerpt') or '')[:8000],
+    }
+    try:
+        review = await run_in_threadpool(assistant_gemini.analyze_document, context, path.read_bytes(), v.content_type)
+    except assistant_gemini.GeminiUnavailable:
+        raise HTTPException(503, 'Analyse Gemini indisponible ; les contrôles locaux restent inchangés')
+    from .contextual_verification import merge_gemini
+    local['verification'] = merge_gemini(local.get('verification') or {}, review)
+    local['gemini'] = review.model_dump(mode='json')
+    identification.analysis = local
+    audit(db, user, 'document.gemini.review', 'document_version', v.id,
+          {'version': v.number, 'provider': 'gemini_multimodal', 'human_confirmation_required': True})
+    db.commit()
+    return {'verification': local['verification'], 'gemini': local['gemini'], 'version_id': v.id,
+            'notice': 'Avis multimodal enregistré ; aucune décision documentaire n’a été appliquée.'}
 
 
 @router.get('/api/document-versions/{version_id}/compare-previous')

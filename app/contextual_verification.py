@@ -207,3 +207,24 @@ def notify_review(db: Session, document, version, verification: dict | None) -> 
         kind="quality_recheck", title="Contrôle documentaire à examiner",
         message=f"La version {version.number} nécessite une vérification : {labels or 'indices documentaires à examiner'}.",
         action="quality.review")
+
+
+def merge_gemini(verification: dict, review) -> dict:
+    """Attach a cited second opinion without upgrading it to proof or a decision."""
+    result = dict(verification or {})
+    findings = list(result.get("findings", []))
+    for item in review.findings:
+        findings.append(_finding(
+            "gemini_" + item.code, item.level, item.title,
+            [*item.evidence, *item.locations][:4],
+            item.recommendation + " (Avis multimodal à confirmer humainement.)",
+        ))
+    result.update({
+        "findings": findings[:40],
+        "status": "abstain" if review.abstain else "review" if findings or review.anomalies else result.get("status", "consistent"),
+        "requires_human_review": True,
+        "gemini_used": True,
+        "gemini_review": review.model_dump(mode="json"),
+        "notice": "Contrôles locaux et avis multimodal : aucune action sensible n'est exécutée automatiquement.",
+    })
+    return result

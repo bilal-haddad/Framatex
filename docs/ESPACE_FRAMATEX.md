@@ -254,6 +254,9 @@ Utiliser l’environnement Python et la base PostgreSQL du projet. Le SDK `googl
 | `FRAMATEX_ASSIST_GEMINI_ENABLED` | `0` par défaut. Passer à `1` pour activer Gemini. |
 | `GEMINI_API_KEY` | Clé privée à saisir dans le `.env` local, ignoré par Git. L’exemple versionné laisse cette valeur vide. |
 | `FRAMATEX_GEMINI_MODEL` | Modèle configurable. `gemini-3.5-flash-lite` a été validé en recette locale. Le modèle utilisé par défaut est `gemini-3.8-flash`, qui a renvoyé une erreur HTTP 504 lors d’un essai local. |
+| `FRAMATEX_DOCUMENT_GEMINI_ENABLED` | `0` par défaut. Active le service de seconde lecture documentaire, séparément du chatbot. |
+| `FRAMATEX_DOCUMENT_GEMINI_ALLOW_TRANSMISSION` | `0` par défaut. Deuxième opt-in requis avant toute transmission de fichier à Gemini. |
+| `FRAMATEX_GEMINI_DOCUMENT_MODEL` | Modèle multimodal documentaire ; retombe sur `FRAMATEX_GEMINI_MODEL` si vide. |
 
 Redémarrer l’application après modification de ces paramètres. Avec l’installation Windows standard du dépôt, lancer `.\scripts\start_windows.cmd -Demo` depuis sa racine. Effectuer la recette avec des données fictives. Pour des données réelles, le périmètre de transmission doit être validé séparément du droit de lecture dans Framatex.
 
