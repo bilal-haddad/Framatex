@@ -1,0 +1,16 @@
+OK  1. Connexion du chef
+OK  2. Création de trois techniciens dans l’interface (mot de passe temporaire affiché une seule fois)
+OK  3. Première connexion : mot de passe temporaire remplacé avant tout accès
+OK  4. Technicien nouvellement créé : aucune commande, état vide clair
+OK  5–9. Affectations : A → 001 Jaune+Rose et 003 Bleu+Vert ; B → 001 Bleu et 002 complète ; C → aucune
+OK  6. Aucun accès aux commandes non attribuées (liste et URL directe)
+OK  7–8. Sous-dossiers non attribués verrouillés, sans titre ni contenu
+OK  10. Commande 004 gérée uniquement par le chef (indicateur, pas d’erreur)
+OK  12. Dépôt autorisé, validation refusée (permission distincte)
+OK  13. Retrait pendant une session active : effet immédiat
+OK  15–16. URL directe, téléchargement, passeport et QR refusés sans affectation
+OK  17. Recherche et tableau de bord calculés sur les seules données autorisées
+OK  14. Désactivation : session ouverte refusée immédiatement
+OK  Aucune erreur JavaScript ; écrans 1440 et 390 px sans défilement horizontal
+OK  20. Habilitations (ajouts et retraits) conservées après redémarrage du serveur
+15 vérifications, 12 captures.

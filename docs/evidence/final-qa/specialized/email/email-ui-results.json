@@ -1,0 +1,76 @@
+{
+  "tested_at": "2026-12-01T05:13:05.101664+00:00",
+  "source_revision": "0fbf6001d721c4d2722e0db793eb589229d470c9",
+  "source_dirty": true,
+  "passed": 11,
+  "failed": 0,
+  "checks": [
+    {
+      "area": "Base",
+      "check": "Base vierge : toutes les migrations appliquées",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "area": "Messagerie Chromium",
+      "check": "Rédaction, aperçu et brouillon par clics réels",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "area": "Messagerie Chromium",
+      "check": "Modification, mise en file et traitement simulé",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "area": "Messagerie Chromium",
+      "check": "Dossier Jaune : Contacter le client préremplit Client, adresse et commande",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "area": "Messagerie Chromium",
+      "check": "Client : demande créée par saisies et clic réel",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "area": "Messagerie Chromium",
+      "check": "Événement Client → email automatique unique simulé, puis règle désactivée",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "area": "Messagerie Chromium",
+      "check": "Paramètres masqués et suspension réversible",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "area": "Messagerie Chromium",
+      "check": "Interface 390 px sans débordement horizontal",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "area": "Messagerie Chromium",
+      "check": "Aucune erreur JavaScript ou requête interrompue",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "area": "Base",
+      "check": "PostgreSQL rempli : migration Alembic rejouable sans erreur",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "area": "Base",
+      "check": "PostgreSQL rempli : aucune perte de données",
+      "ok": true,
+      "detail": "{'avant': {'users': 2, 'launches': 7, 'documents': 38, 'document_versions': 40, 'audit_events': 68, 'client_accounts': 1, 'client_order_requests': 2, 'client_document_requests': 0, 'client_shared_documents': 1, 'document_search_index': 0}, 'après': {'users': 2, 'launches': 7, 'documents': 38, 'document_versions': 40, 'audit_events': 68, 'client_accounts': 1, 'client_order_requests': 2, 'client_doc"
+    }
+  ],
+  "runtime": null
+}

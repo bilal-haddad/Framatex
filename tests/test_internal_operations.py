@@ -2,7 +2,7 @@
 import hashlib
 import io
 import uuid
-from datetime import date
+from datetime import date, datetime, timezone
 from pathlib import Path
 
 import pytest
@@ -83,6 +83,30 @@ def test_dashboard_missing_due_states_and_demo_are_real(setup):
     assert len(rows[ids['E']]['inconsistencies']) >= 1
     assert sum(f.get('pending_validation', 0) for f in rows[ids['A']]['folders']) == 0
     assert sum(f.get('pending_validation', 0) for f in rows[ids['D']]['folders']) == 1
+
+
+def test_dashboard_period_filter_and_active_carryover(setup):
+    """The period is filtered in SQL while an older active dossier remains followable."""
+    api = setup['api']
+    historical = scratch(api, 'Dossier historique suivi')
+    current = scratch(api, 'Dossier période courante')
+    with SessionLocal() as db:
+        row = db.get(Launch, historical)
+        row.created_at = datetime(2025, 1, 15, 10, tzinfo=timezone.utc)
+        row.updated_at = row.created_at
+        db.commit()
+
+    default_board = api.get('/api/workspace/dashboard').json()
+    assert historical not in {row['id'] for row in default_board['launches']}
+    assert historical in {row['id'] for row in default_board['carryover_launches']}
+    assert current in {row['id'] for row in default_board['launches']}
+    assert default_board['carryover_total'] >= 1
+
+    january = api.get('/api/workspace/dashboard', params={'month': 1, 'year': 2025})
+    assert january.status_code == 200, january.text
+    body = january.json()
+    assert historical in {row['id'] for row in body['launches']}
+    assert body['period'] == {'month': 1, 'year': 2025, 'start': '2025-01-01', 'end': '2025-02-01'}
 
 
 def test_actions_target_folder_document_and_quality(setup):

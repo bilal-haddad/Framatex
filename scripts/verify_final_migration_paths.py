@@ -72,10 +72,10 @@ def child(scenario: str) -> None:
         db.commit()
     migrate()
     migrate()  # idempotence and restart path
-    assert postgresql_heads() == ("0024", "0024")
+    assert postgresql_heads() == ("0025", "0025")
     with SessionLocal() as db:
         assert db.query(Role).filter(Role.name == sentinel).count() == 1
-    print(f"{scenario}: 0024, sentinel preserved")
+    print(f"{scenario}: 0025, sentinel preserved")
 
 
 def parent() -> None:

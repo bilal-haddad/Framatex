@@ -60,7 +60,7 @@ def priorities(user: User = Depends(get_current_user), db: Session = Depends(get
     return build_priorities(user, db)
 
 
-def build_priorities(user, db, launch=None, cache=None, quality_cache=None):
+def build_priorities(user, db, launch=None, cache=None, quality_cache=None, launches=None, prefetch=None):
     """Liste consolidée, seulement des éléments dont les sources sont lisibles.
 
     Priorités déterministes : 0 échéance dépassée, 1 anomalie/action à traiter,
@@ -71,7 +71,11 @@ def build_priorities(user, db, launch=None, cache=None, quality_cache=None):
     today = datetime.now(ZoneInfo("Africa/Casablanca")).date()
     horizon = today + timedelta(days=7)
     from .access import visible
-    launches = [launch] if launch else visible(db, user, db.scalars(select(Launch).order_by(Launch.created_at.desc())).all())
+    # ``launches`` is supplied by the month-scoped dashboard so the expensive
+    # priority engines never scan historical rows that are not in the current
+    # view.  The standalone endpoint keeps the previous all-visible behaviour.
+    launches = [launch] if launch else (list(launches) if launches is not None else
+                                        visible(db, user, db.scalars(select(Launch).order_by(Launch.created_at.desc())).all()))
     items = []
     visible_launches = launches if launch else [l for l in launches if l.status != "Clôturé"]
     for launch in visible_launches:
@@ -90,8 +94,9 @@ def build_priorities(user, db, launch=None, cache=None, quality_cache=None):
                      description=f"Sous-dossier {row['folder'].capitalize()} · {row['document_type']}",
                      rank=1, area="documents", action="open_launch", item_id=row["id"],
                      folder=row["folder"], document_id=row["documents"][0]["id"] if row["documents"] else None)
-            alerts = db.scalars(select(ImpactAlert).where(ImpactAlert.launch_id == launch.id,
-                                                          ImpactAlert.status.in_(["to_review", "action_required"]))).all()
+            alerts = (prefetch.get("alerts", {}).get(launch.id, []) if prefetch is not None else
+                      db.scalars(select(ImpactAlert).where(ImpactAlert.launch_id == launch.id,
+                                                            ImpactAlert.status.in_(["to_review", "action_required"]))).all())
             for alert in alerts:
                 rule = db.get(ImpactRule, alert.rule_id)
                 if not rule or not all(permitted(user, action, folder)
@@ -102,7 +107,9 @@ def build_priorities(user, db, launch=None, cache=None, quality_cache=None):
                      description=rule.instruction[:210], rank=1, area="workflow",
                      action="open_launch", item_id=alert.id, folder=rule.target_folder,
                      version_id=alert.source_ref_id if rule.source_kind == "document" else None)
-            for req in db.scalars(select(ClientRequirement).where(ClientRequirement.launch_id == launch.id)).all():
+            requirements = (prefetch.get("requirements", {}).get(launch.id, []) if prefetch is not None else
+                            db.scalars(select(ClientRequirement).where(ClientRequirement.launch_id == launch.id)).all())
+            for req in requirements:
                 source_folder = _source_folder(db, req.source_version_id)
                 evidence_folder = _source_folder(db, req.evidence_version_id)
                 if not source_folder or not permitted(user,"document.read",source_folder):
@@ -116,7 +123,9 @@ def build_priorities(user, db, launch=None, cache=None, quality_cache=None):
                      description={"uncovered":"Justificatif absent", "to_verify":"Preuve à examiner",
                                   "source_changed":"Document source modifié", "evidence_changed":"Preuve remplacée"}.get(state,"À examiner"),
                      rank=1, area="spec", action="open_launch", item_id=req.id)
-            for amb in db.scalars(select(SpecificationAmbiguity).where(SpecificationAmbiguity.launch_id == launch.id)).all():
+            ambiguities = (prefetch.get("ambiguities", {}).get(launch.id, []) if prefetch is not None else
+                           db.scalars(select(SpecificationAmbiguity).where(SpecificationAmbiguity.launch_id == launch.id)).all())
+            for amb in ambiguities:
                 source_folder = _source_folder(db, amb.source_version_id)
                 clarification_folder = _source_folder(db, amb.clarification_version_id)
                 if not source_folder or not permitted(user,"document.read",source_folder):
@@ -129,9 +138,11 @@ def build_priorities(user, db, launch=None, cache=None, quality_cache=None):
                 _add(items, launch, kind="ambiguity", title="Clarification requise",
                      description=amb.question[:210], rank=1, area="spec", action="open_launch", item_id=amb.id)
             if permitted(user,"document.read","rose"):
-                for commitment in db.scalars(select(EmailCommitment).where(
-                        EmailCommitment.launch_id == launch.id,
-                        EmailCommitment.status.in_(["pending", "postponed"]))).all():
+                commitments = (prefetch.get("commitments", {}).get(launch.id, []) if prefetch is not None else
+                               db.scalars(select(EmailCommitment).where(
+                                   EmailCommitment.launch_id == launch.id,
+                                   EmailCommitment.status.in_(["pending", "postponed"]))).all())
+                for commitment in commitments:
                     if not commitment.due_date:
                         continue  # Date inconnue : ne pas inventer d'urgence.
                     try:
@@ -146,7 +157,7 @@ def build_priorities(user, db, launch=None, cache=None, quality_cache=None):
                          rank=0 if overdue else 2, area="mail", action="open_launch",
                          item_id=commitment.id, deadline=commitment.due_date)
     from .internal_service import extra_actions
-    items.extend(extra_actions(db, user, visible_launches, quality_cache=quality_cache))
+    items.extend(extra_actions(db, user, visible_launches, quality_cache=quality_cache, related_cache=prefetch))
     items.sort(key=lambda row: (row["rank"], row["deadline"] or "9999-12-31",
                                 row["launch_name"].casefold(),row["id"]))
     counts = {"urgent":sum(i["priority"] == "urgent" for i in items),

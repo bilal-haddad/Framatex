@@ -11,7 +11,7 @@ assert PG_SCHEMA == 'framatex_bilal_ci', 'Never run this smoke test against prod
 migrate()
 migrate()
 with SessionLocal() as db:
-    assert postgresql_heads() == ("0024", "0024")
+    assert postgresql_heads() == ("0025", "0025")
     role = Role(name='Administrateur')
     user = User(name='CI Admin', email='ci@example.test', password_hash=hash_password('Synthetic-Test-Password-42'))
     user.roles.append(role)

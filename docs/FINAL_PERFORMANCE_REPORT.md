@@ -35,7 +35,50 @@ Le déroulé multi-palier s’arrête volontairement à 50 dès que le p95 dépa
 - 100 événements idempotents doublés : exactement 100 lignes.
 - Échec SMTP temporaire simulé : statut `retry`; lease expiré : `uncertain`; quota atteint : 0 message réclamé.
 
-## Conclusion
+## Correctif `fix/final-performance-ocr-stability` — 1 décembre 2026
+
+Le correctif est basé sur `6bdf0d837e2892a4e0a4b776182f473aedebd867` et ajoute le
+filtrage mensuel PostgreSQL (migration `0025`), les index de période/habilitation
+et le préchargement groupé des relations utilisées par le dashboard. Sur un
+profilage reproductible de 30 commandes, le rendu est passé de 519 à 79
+instructions SQL et de 388 à 152 ms. Ce profilage ne remplace pas un benchmark
+de production, mais confirme la suppression des principaux N+1 observés.
+
+| Palier final | Requêtes | p50 | p95 | p99 | Erreurs | RSS max | Intégrité |
+|---:|---:|---:|---:|---:|---:|---:|---|
+| 10 | 180 | 184 ms | 1 657 ms | 1 773 ms | 0 | 797 Mo | 85 créations, 0 doublon |
+| 25 | 450 | 414 ms | 3 964 ms | 4 936 ms | 0 | 1 218 Mo | idem |
+| 50 | 900 | 1 291 ms | 9 940 ms | 10 760 ms | 0 | 1 426 Mo | idem |
+| 100 | 310 avant arrêt | 1 715 ms | 3 561 ms | 3 823 ms | 162 (52,26 %) | 818 Mo | 10 créations, 0 doublon |
+
+Le palier 100 a déclenché le garde-fou du générateur de charge (connexions
+réinitialisées/refusées et arrêt du serveur de recette) ; il n'a donc pas produit
+1 800 requêtes ni une preuve de capacité. Il reste **NO-GO** à 100 utilisateurs
+sur cette machine (3 CPU, 9,7 Gio RAM). Les paliers 10–50 n'ont perdu aucune
+donnée et n'ont produit aucun doublon. Les JSON bruts sont dans
+`docs/evidence/final-qa/load-final-10-25-50.json` et `load-final-100.json`.
+
+Le test soutenu de 300 secondes à 25 utilisateurs a terminé avec 5 730 requêtes,
+18,3 req/s, p50 502 ms, p95 5 743 ms, p99 7 750 ms, zéro erreur, 1 371 Mo RSS,
+380 créations, 380 audits, 1 140 documents et zéro doublon. Le JSON est
+`docs/evidence/final-qa/load-final-sustained-25-300.json`. Cette stabilité ne
+permet pas d'extrapoler à 100 utilisateurs.
+
+## OCR et PP-StructureV3
+
+Dans l'environnement indépendant `/tmp/framatex-ocr-venv` (Python 3.12.14,
+PaddlePaddle 3.3.1, PaddleOCR 3.4.1, PaddleX 3.4.3), PP-StructureV3 s'initialise
+mais son inférence CPU échoue avec `ConvertPirAttribute2RuntimeAttribute` dans
+oneDNN/PIR (`ArrayAttribute<DoubleAttribute>`). La reproduction est versionnée
+dans `docs/evidence/final-qa/pp-structure-qa.json`. La désactivation oneDNN
+supprime l'exception mais dépasse les ressources disponibles (processus tué) ;
+PP-StructureV3 reste donc expérimental et n'est pas activé.
+
+Le benchmark réel sur `hybrid-fixture.png` donne 16/16 tokens exacts avec
+Tesseract (0,612 s) et PaddleOCR classique (2,961 s après 6,261 s d'initialisation,
+801 Mio RSS). Le pipeline applicatif conserve Tesseract comme repli ; aucune
+précision de tableaux PP-Structure n'est déclarée tant que ce blocage n'est pas
+levé par une combinaison officiellement compatible.
 
 ## Rejeu QA — branche `fix/final-platform-quality-assurance`
 

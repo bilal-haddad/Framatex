@@ -2,7 +2,7 @@
 from __future__ import annotations
 
 import json
-from sqlalchemy import select
+from sqlalchemy import exists, func, or_, select
 from sqlalchemy.orm import Session
 from .active_documents import active_versions, current_version
 from .access import accessible, visible
@@ -54,40 +54,144 @@ def visible_launches(db, user):
     return visible(db, user, db.scalars(select(Launch).order_by(Launch.updated_at.desc())).all())
 
 
-def launch_summary(db, user, launch, cache=None, light=False, quality_cache=None):
+def visible_launch_query(db, user, *, created_from=None, created_before=None,
+                         active_only=False, limit=None, offset=0):
+    """Return visible launches using SQL predicates before loading ORM rows.
+
+    The old dashboard loaded every launch and then evaluated access in Python.  That is
+    both expensive and needlessly broad for a month-scoped view.  The predicates below
+    mirror ``launch_accessible`` exactly: admins see all rows, assignment profiles need
+    a non-empty assignment, and legacy profiles see unrestricted launches, creators, or
+    explicit members.  No document or folder permission is relaxed by this query.
+    """
+    from .access_control import access_mode, is_admin
+    from .access_models import LaunchAssignment
+    from .models import LaunchMember
+
+    from sqlalchemy.orm import selectinload
+    query = select(Launch).options(selectinload(Launch.folders))
+    if not is_admin(user):
+        if access_mode(user, db) == "assignments":
+            query = query.join(LaunchAssignment, LaunchAssignment.launch_id == Launch.id).where(
+                LaunchAssignment.user_id == user.id,
+                LaunchAssignment.actions.is_not(None),
+                LaunchAssignment.actions.notin_(("", "[]")),
+            ).distinct()
+        else:
+            member = exists(select(LaunchMember.id).where(
+                LaunchMember.launch_id == Launch.id,
+                LaunchMember.user_id == user.id,
+            ))
+            query = query.where(or_(
+                Launch.restricted.is_(False),
+                Launch.created_by == user.id,
+                member,
+            ))
+    if created_from is not None:
+        query = query.where(Launch.created_at >= created_from)
+    if created_before is not None:
+        query = query.where(Launch.created_at < created_before)
+    if active_only:
+        query = query.where(Launch.status != "Clôturé")
+    query = query.order_by(Launch.updated_at.desc(), Launch.id.desc())
+    if offset:
+        query = query.offset(offset)
+    if limit is not None:
+        query = query.limit(limit)
+    return db.scalars(query).unique().all()
+
+
+def visible_launch_count(db, user, *, created_before=None, active_only=False):
+    """Count visible launches without materialising rows (used by dashboard carry-over)."""
+    from .access_control import access_mode, is_admin
+    from .access_models import LaunchAssignment
+    from .models import LaunchMember
+
+    query = select(func.count(func.distinct(Launch.id)))
+    if not is_admin(user):
+        if access_mode(user, db) == "assignments":
+            query = query.select_from(Launch).join(
+                LaunchAssignment, LaunchAssignment.launch_id == Launch.id).where(
+                    LaunchAssignment.user_id == user.id,
+                    LaunchAssignment.actions.is_not(None),
+                    LaunchAssignment.actions.notin_(("", "[]")),
+                )
+        else:
+            member = exists(select(LaunchMember.id).where(
+                LaunchMember.launch_id == Launch.id,
+                LaunchMember.user_id == user.id,
+            ))
+            query = query.select_from(Launch).where(or_(
+                Launch.restricted.is_(False), Launch.created_by == user.id, member))
+    else:
+        query = query.select_from(Launch)
+    if created_before is not None:
+        query = query.where(Launch.created_at < created_before)
+    if active_only:
+        query = query.where(Launch.status != "Clôturé")
+    return int(db.scalar(query) or 0)
+
+
+def launch_summary(db, user, launch, cache=None, light=False, quality_cache=None, related_cache=None):
     """Synthèse d'une commande. `cache` : évaluations de complétude déjà calculées pour ce même
     utilisateur dans ce même calcul (réutilisées par les priorités). `light` : sans les lignes
     d'exigences par sous-dossier (listes et tableau de bord, qui ne les affichent pas)."""
     # Habilitations par commande : tous les contrôles de sous-dossier portent sur cette commande.
     from .access_control import launch_scope
     with launch_scope(launch.id):
-        summary = _launch_summary(db, user, launch, cache, quality_cache)
+        summary = _launch_summary(db, user, launch, cache, quality_cache, related_cache)
     if light:
         summary["folders"] = [{k: v for k, v in folder.items() if k != "requirements"} for folder in summary["folders"]]
     return summary
 
 
-def _launch_summary(db, user, launch, cache=None, quality_cache=None):
+def _launch_summary(db, user, launch, cache=None, quality_cache=None, related_cache=None):
     from .main import launch_out, permitted
     from .quality_routes import quality_report
-    report = cache.get(launch.id) if cache is not None and launch.id in cache else evaluate(db, launch, user, permitted)
+    unconfigured = cache.get("__unconfigured_launches__", set()) if cache is not None else set()
+    if launch.id in unconfigured:
+        # New launches without a checklist have no requirement rows.  Avoid a
+        # per-launch completeness round-trip while preserving the exact public
+        # shape returned by ``evaluate``.
+        report = {"launch_id": launch.id, "profile_id": None, "profile_name": None,
+                  "phase": "preparation", "phases": [], "configured": False,
+                  "visible_rules": 0, "partial_visibility": False, "counts": {
+                      code: 0 for code in ("present", "pending_validation", "missing", "not_due",
+                                           "exception", "to_verify", "incompatible")},
+                  "due_count": 0, "rows": [], "can_change_context": permitted(user, "launch.update")}
+    else:
+        report = cache.get(launch.id) if cache is not None and launch.id in cache else evaluate(db, launch, user, permitted)
     if cache is not None:
         cache[launch.id] = report
-    if quality_cache is not None and launch.id in quality_cache:
+    if quality_cache is not None and "__quality_rules__" not in quality_cache:
+        from .quality_models import CrossDocumentRule
+        quality_cache["__quality_rules__"] = db.scalars(select(CrossDocumentRule).where(
+            CrossDocumentRule.active.is_(True)).order_by(CrossDocumentRule.name)).all()
+    if quality_cache is not None and not quality_cache.get("__quality_rules__"):
+        quality = {"rows": [], "counts": {name: 0 for name in
+                   ("consistent", "difference", "unavailable", "ambiguous", "unit_mismatch")}}
+    elif quality_cache is not None and launch.id in quality_cache:
         quality = quality_cache[launch.id]
     else:
-        quality = quality_report(launch.id, user, db)
+        rules = quality_cache.get("__quality_rules__") if quality_cache is not None else None
+        quality = quality_report(launch.id, user, db, rules=rules)
         if quality_cache is not None:
             quality_cache[launch.id] = quality
     concerns = [r for r in quality["rows"] if r["status"] in {"difference", "unit_mismatch", "ambiguous"}
                 and (not r.get("decision") or r["decision"]["status"] == "to_correct")]
     impacts = []
-    for alert in db.scalars(select(ImpactAlert).where(ImpactAlert.launch_id == launch.id,
-                        ImpactAlert.status.in_(["to_review", "action_required"]))):
-        rule = db.get(ImpactRule, alert.rule_id)
+    alerts = (related_cache.get("alerts", {}).get(launch.id, [])
+              if related_cache is not None else None)
+    if alerts is None:
+        alerts = db.scalars(select(ImpactAlert).where(ImpactAlert.launch_id == launch.id,
+                            ImpactAlert.status.in_(["to_review", "action_required"]))).all()
+    rules_by_id = related_cache.get("impact_rules", {}) if related_cache is not None else {}
+    for alert in alerts:
+        rule = rules_by_id.get(alert.rule_id) if rules_by_id else db.get(ImpactRule, alert.rule_id)
         if rule and all(permitted(user, "document.read", f) for f in (rule.source_folder, rule.target_folder)):
             impacts.append((alert, rule))
-    operations = db.get(LaunchOperations, launch.id)
+    operations = (related_cache.get("operations", {}).get(launch.id)
+                  if related_cache is not None else db.get(LaunchOperations, launch.id))
     responsible = db.get(User, operations.responsible_id) if operations and operations.responsible_id else None
     folders = []
     activity_targets = [launch.id]
@@ -96,15 +200,19 @@ def _launch_summary(db, user, launch, cache=None, quality_cache=None):
         timestamps.append(operations.updated_at.isoformat())
     # Documents de la commande et leurs versions en deux requêtes (au lieu d'une par document).
     from sqlalchemy.orm import selectinload
-    all_docs = db.scalars(select(Document).join(Folder).options(selectinload(Document.versions))
-                          .where(Folder.launch_id == launch.id)).all()
+    all_docs = (related_cache.get("documents", {}).get(launch.id, [])
+                if related_cache is not None else
+                db.scalars(select(Document).join(Folder).options(selectinload(Document.versions))
+                           .where(Folder.launch_id == launch.id)).all())
     docs_by_folder = {}
     for doc in all_docs:
         docs_by_folder.setdefault(doc.folder_id, []).append(doc)
     currents = {doc.id: current_version(doc) for doc in all_docs}
     current_ids = [v.id for v in currents.values() if v is not None]
-    pending_runs = set(db.scalars(select(ApprovalRun.document_version_id).where(
-        ApprovalRun.document_version_id.in_(current_ids), ApprovalRun.status == "pending"))) if current_ids else set()
+    pending_runs = (set(related_cache.get("pending_runs", set()).intersection(current_ids))
+                    if related_cache is not None else
+                    set(db.scalars(select(ApprovalRun.document_version_id).where(
+                        ApprovalRun.document_version_id.in_(current_ids), ApprovalRun.status == "pending"))) if current_ids else set())
     for folder in launch.folders:
         if not permitted(user, "document.read", folder.slug):
             folders.append({"slug": folder.slug, "label": FOLDER_LABELS[folder.slug], "can_read": False})
@@ -131,8 +239,13 @@ def _launch_summary(db, user, launch, cache=None, quality_cache=None):
             activity_targets.extend(v.id for v in doc.versions)
             timestamps.extend(v.created_at.isoformat() for v in doc.versions)
     activity_targets.extend(alert.id for alert, _ in impacts)
-    last_event = db.scalar(select(AuditEvent).where(AuditEvent.target_id.in_(activity_targets))
-                          .order_by(AuditEvent.occurred_at.desc()).limit(1))
+    if related_cache is not None and "audit_by_target" in related_cache:
+        last_event = max((related_cache["audit_by_target"].get(target) for target in activity_targets),
+                         key=lambda item: item.occurred_at.timestamp() if item else float("-inf"),
+                         default=None)
+    else:
+        last_event = db.scalar(select(AuditEvent).where(AuditEvent.target_id.in_(activity_targets))
+                              .order_by(AuditEvent.occurred_at.desc()).limit(1))
     if last_event:
         timestamps.append(last_event.occurred_at.isoformat())
     return {**launch_out(launch), "article": operations.article if operations else None,
@@ -147,26 +260,30 @@ def _launch_summary(db, user, launch, cache=None, quality_cache=None):
             "inconsistencies": concerns, "last_activity": max(timestamps)}
 
 
-def extra_actions(db, user, launches, quality_cache=None):
+def extra_actions(db, user, launches, quality_cache=None, related_cache=None):
     from .access_control import launch_scope
     items = []
     for launch in launches:
         with launch_scope(launch.id):
-            items.extend(_extra_actions(db, user, [launch], quality_cache=quality_cache))
+            items.extend(_extra_actions(db, user, [launch], quality_cache=quality_cache, related_cache=related_cache))
     return items
 
 
-def _extra_actions(db, user, launches, quality_cache=None):
+def _extra_actions(db, user, launches, quality_cache=None, related_cache=None):
     from .main import permitted
     from .quality_routes import quality_report, list_excel_inspections
     items = []
     for launch in launches:
         if launch.status == "Clôturé":
             continue
-        if quality_cache is not None and launch.id in quality_cache:
+        if quality_cache is not None and not quality_cache.get("__quality_rules__"):
+            quality = {"rows": [], "counts": {name: 0 for name in
+                       ("consistent", "difference", "unavailable", "ambiguous", "unit_mismatch")}}
+        elif quality_cache is not None and launch.id in quality_cache:
             quality = quality_cache[launch.id]
         else:
-            quality = quality_report(launch.id, user, db)
+            rules = quality_cache.get("__quality_rules__") if quality_cache is not None else None
+            quality = quality_report(launch.id, user, db, rules=rules)
             if quality_cache is not None:
                 quality_cache[launch.id] = quality
         for row in quality["rows"]:
@@ -182,8 +299,13 @@ def _extra_actions(db, user, launches, quality_cache=None):
         from sqlalchemy.orm import selectinload
         from .workflow_models import DocumentReview
         readable = [f for f in launch.folders if permitted(user, "document.read", f.slug)]
-        docs = db.scalars(select(Document).options(selectinload(Document.versions)).where(
-            Document.folder_id.in_([f.id for f in readable]))).all() if readable else []
+        docs = (related_cache.get("documents", {}).get(launch.id, [])
+                if related_cache is not None else
+                db.scalars(select(Document).options(selectinload(Document.versions)).where(
+                    Document.folder_id.in_([f.id for f in readable]))).all() if readable else [])
+        if related_cache is not None:
+            readable_ids = {folder.id for folder in readable}
+            docs = [doc for doc in docs if doc.folder_id in readable_ids]
         currents = {doc.id: current_version(doc) for doc in docs}
         ids = [v.id for v in currents.values() if v is not None]
         runs, reviews = {}, {}
@@ -210,7 +332,10 @@ def _extra_actions(db, user, launches, quality_cache=None):
             if state in {"rejected", "changes_requested"}:
                 items.append(action(launch, "correction:" + doc.id, "Document à corriger : " + doc.title,
                                     "Décision sur la version courante", "workflow", folder_slug, doc.id, current.id))
-        for row in list_excel_inspections(launch.id, user, db):
+        for row in list_excel_inspections(launch.id, user, db,
+                                          documents=docs,
+                                          inspections=(related_cache.get("excel_inspections")
+                                                       if related_cache is not None else None)):
             inspection = row["inspection"]
             if inspection and any(f["type"] != "inspection_limit" for f in inspection["findings"]):
                 # Une ancienne anomalie reste historique, pas une alerte sur la version actuelle.

@@ -147,8 +147,47 @@ function dashConcerns(report) {
   }).join('');
 }
 
-async function dashboardHome() {
-  const report = await api('/api/workspace/dashboard');
+function dashPeriodLabel(period) {
+  if (!period?.start) return '';
+  return new Date(`${period.start}T12:00:00`).toLocaleDateString('fr-FR', {month: 'long', year: 'numeric'});
+}
+
+function dashPeriodPicker(period) {
+  const selectedMonth = Number(period?.month || (new Date().getMonth() + 1));
+  const selectedYear = Number(period?.year || new Date().getFullYear());
+  const months = Array.from({length: 12}, (_, index) => {
+    const value = index + 1;
+    const label = new Date(2020, index, 1).toLocaleDateString('fr-FR', {month: 'long'});
+    return `<option value="${value}" ${value === selectedMonth ? 'selected' : ''}>${e(label.charAt(0).toUpperCase() + label.slice(1))}</option>`;
+  }).join('');
+  const years = Array.from({length: 7}, (_, index) => selectedYear - 3 + index)
+    .map(value => `<option value="${value}" ${value === selectedYear ? 'selected' : ''}>${value}</option>`).join('');
+  return `<form id="dash-period-form" class="ops-panel dash-period-picker" aria-label="Période du tableau de bord">
+    <div class="field"><label for="dash-period-month">Mois</label><select id="dash-period-month" name="month">${months}</select></div>
+    <div class="field"><label for="dash-period-year">Année</label><select id="dash-period-year" name="year">${years}</select></div>
+    <button type="submit" class="secondary">Afficher la période</button>
+  </form>`;
+}
+
+function dashCarryoverTable(report) {
+  const rows = report.carryover_launches || [];
+  if (!rows.length) return opsEmpty('Aucune commande antérieure active ou nécessitant une intervention.');
+  return `<div class="dj-table-wrap"><table class="dj-checklist dash-table dash-completion"><caption class="sr-only">Suivi des commandes antérieures actives</caption>
+    <thead><tr><th>Commande / article</th><th>Client</th><th>État</th><th>Complétude</th><th>Alertes</th><th><span class="sr-only">Action</span></th></tr></thead>
+    <tbody>${rows.map(row => {
+      const c = row.completion || {};
+      const tone = c.state === 'complete' ? 'ok' : c.state === 'incomplete' ? 'missing' : 'idle';
+      return `<tr class="dj-row dash-row"><td data-label="Commande / article"><strong class="dash-ref">${e(row.order_ref || row.name)}</strong><small>${e(row.article || row.name)}</small></td>
+        <td data-label="Client">${e(row.client_name || '—')}</td><td data-label="État">${statusTag(row.status)}</td>
+        <td data-label="Complétude"><span class="dj-state is-${tone}">${e(OPS_STATES[c.state] || c.state || '—')}</span></td>
+        <td data-label="Alertes">${e(row.alerts || 0)}</td><td class="dj-action" data-label="Action"><button class="secondary tiny" data-ops-target="${opsTargetData({launch_id: row.id})}">Ouvrir</button></td></tr>`;
+    }).join('')}</tbody></table></div>
+    ${report.carryover_total > rows.length ? `<p class="dash-note">${report.carryover_total - rows.length} autre(s) commande(s) restent suivie(s) selon vos habilitations.</p>` : ''}`;
+}
+
+async function dashboardHome(month = null, year = null) {
+  const query = month && year ? `?month=${encodeURIComponent(month)}&year=${encodeURIComponent(year)}` : '';
+  const report = await api('/api/workspace/dashboard' + query);
   state.view = 'home'; state.operationsDashboard = report; state.priorities = report.priorities;
   const k = report.kpis;
   const today = new Date().toLocaleDateString('fr-FR', {weekday: 'long', day: 'numeric', month: 'long'});
@@ -158,8 +197,9 @@ async function dashboardHome() {
   // Chaque arrivée sur le tableau de bord repart des pièces manquantes, tous sous-dossiers.
   state.dashState = 'missing'; state.dashFilter = 'all'; state.dashShowAll = false;
   mount(`<div class="dj dj-dash">
-    ${opsHeading('Tableau de bord', `${today.charAt(0).toUpperCase() + today.slice(1)} · ${k.active_launches} dossier${k.active_launches > 1 ? 's' : ''} actif${k.active_launches > 1 ? 's' : ''}`,
+    ${opsHeading('Tableau de bord', `${dashPeriodLabel(report.period) || today} · ${k.active_launches} dossier${k.active_launches > 1 ? 's' : ''} actif${k.active_launches > 1 ? 's' : ''}`,
       can('launch.create') ? `<button class="primary" id="ops-create">${icon('plus')} Nouveau dossier</button>` : '')}
+    ${dashPeriodPicker(report.period)}
     ${report.launches.length ? `<form id="dash-select-order" class="ops-panel dj-order-select"><div class="field"><label for="dash-order">Tableau de bord par commande</label><select id="dash-order" required><option value="">Sélectionnez une commande</option>${report.launches.map(row => `<option value="${e(row.id)}">${e(row.order_ref || row.name)}${row.client_name ? ' · ' + e(row.client_name) : ''}</option>`).join('')}</select></div><button type="submit" class="primary">Afficher</button></form>` : ''}
     <section class="dash-kpis" aria-label="Indicateurs">
       <div class="dash-kpi-group"><p class="dj-label">Dossiers</p><div class="dash-kpi-row">${DASH_KPIS.dossiers.map(m => dashKpi(m, k, false)).join('')}</div></div>
@@ -177,6 +217,9 @@ async function dashboardHome() {
         <button class="link" data-view="launches">Commandes et lancements</button></div>
       ${dashCompletionTable(report)}
     </section>
+    ${(report.carryover_total || 0) ? `<section class="ops-panel dash-panel" id="dash-carryover" aria-labelledby="dash-carryover-title">
+      <div class="dash-panel-head"><div><h2 id="dash-carryover-title">Suivi des commandes antérieures</h2><p>Commandes des périodes précédentes encore actives, bloquées ou nécessitant une intervention.</p></div></div>
+      ${dashCarryoverTable(report)}</section>` : ''}
     <div class="dash-grid">
       <section class="ops-panel dash-panel" id="ops-concerns" aria-labelledby="dash-concerns-title">
         <div class="dash-panel-head"><div><h2 id="dash-concerns-title">Alertes importantes</h2><p>Incohérences et changements à examiner.</p></div></div>
@@ -188,6 +231,11 @@ async function dashboardHome() {
       </section>
     </div></div>`, 'Tableau de bord');
   dashBind(report);
+  app.querySelector('#dash-period-form')?.addEventListener('submit', event => {
+    event.preventDefault();
+    const form = new FormData(event.currentTarget);
+    dashboardHome(Number(form.get('month')), Number(form.get('year'))).catch(showErr);
+  });
   app.querySelector('#dash-select-order')?.addEventListener('submit', event => {
     event.preventDefault();
     orderDashboard(app.querySelector('#dash-order').value).catch(showErr);

@@ -1,8 +1,9 @@
 """Espace FRAMATEX : pilotage, recherche et collaboration authentifiés."""
 from __future__ import annotations
 
-from datetime import date, datetime, timedelta
+from datetime import date, datetime, timedelta, time
 from typing import Literal
+from zoneinfo import ZoneInfo
 from fastapi import APIRouter, Depends, HTTPException, Query
 from fastapi.responses import FileResponse, Response
 from pydantic import BaseModel, Field, field_validator
@@ -12,9 +13,12 @@ from sqlalchemy.orm import Session
 from .access import accessible, must_access
 from .core import get_current_user, get_db, utcnow
 from .internal_models import ExperienceNote, InternalComment, LaunchOperations
+from .workflow_models import ImpactAlert, ImpactRule
+from .approval_models import ApprovalRun
 from .internal_service import (DOCUMENT_TYPES, FOLDER_LABELS, activity, document_state,
-                               launch_summary, visible_launches)
-from .models import Document, DocumentVersion, User
+                               launch_summary, visible_launch_count, visible_launch_query,
+                               visible_launches)
+from .models import AuditEvent, Document, DocumentVersion, Folder, User
 
 router = APIRouter(tags=["Espace FRAMATEX"])
 
@@ -189,8 +193,9 @@ def review_duplicate(launch_id: str, payload: DuplicateReviewPayload,
 
 
 @router.get("/api/workspace/dashboard")
-def dashboard(user: User = Depends(get_current_user), db: Session = Depends(get_db)):
-    return dashboard_report(user, db)
+def dashboard(month: int | None = Query(None, ge=1, le=12), year: int | None = Query(None, ge=2000, le=2200),
+              user: User = Depends(get_current_user), db: Session = Depends(get_db)):
+    return dashboard_report(user, db, month=month, year=year)
 
 
 @router.get('/api/launches/{launch_id}/dashboard')
@@ -199,15 +204,107 @@ def order_dashboard(launch_id: str, user: User = Depends(get_current_user), db: 
     return dashboard_report(user, db, must_access(db, user, launch_id))
 
 
-def dashboard_report(user, db, launch=None):
+def _dashboard_period(month: int | None, year: int | None):
+    """Return the selected calendar month in the application's Casablanca timezone."""
+    today = datetime.now(ZoneInfo("Africa/Casablanca")).date()
+    if month is None:
+        month = today.month
+    if year is None:
+        year = today.year
+    if not 1 <= month <= 12:
+        raise HTTPException(422, "Mois invalide")
+    start = date(year, month, 1)
+    end = date(year + (month == 12), 1 if month == 12 else month + 1, 1)
+    zone = ZoneInfo("Africa/Casablanca")
+    return (start, end, datetime.combine(start, time.min, tzinfo=zone),
+            datetime.combine(end, time.min, tzinfo=zone))
+
+
+def dashboard_report(user, db, launch=None, *, month=None, year=None):
     must, _, _, _ = guards()
     must(user, "launch.read")
     from .workspace_routes import build_priorities
-    launches = [launch] if launch else visible_launches(db, user)
+    if launch:
+        start_date = end_date = None
+        current_launches = [launch]
+        carryover_launches = []
+        carryover_total = 0
+        period_start = period_end = None
+    else:
+        period_start, period_end, start_dt, end_dt = _dashboard_period(month, year)
+        # Calendar filtering happens in PostgreSQL.  Only the selected month is
+        # expanded into full dashboard summaries; older active launches are a
+        # bounded follow-up section so historical tracking remains visible.
+        current_launches = visible_launch_query(db, user, created_from=start_dt, created_before=end_dt)
+        carryover_total = visible_launch_count(db, user, created_before=start_dt, active_only=True)
+        carryover_launches = visible_launch_query(db, user, created_before=start_dt,
+                                                  active_only=True, limit=25)
+        start_date, end_date = period_start, period_end
+    launches = current_launches
     cache = {}                                      # complétude évaluée une fois par commande
     quality_cache = {}                              # cohérence calculée une fois par commande
-    summaries = [launch_summary(db, user, item, cache=cache, quality_cache=quality_cache) for item in launches]
+    # One set-based lookup replaces the ``LaunchCompleteness`` probe that would
+    # otherwise be repeated for every newly created, unconfigured launch.
+    from .completeness_models import LaunchCompleteness
+    all_launch_ids = [item.id for item in launches + carryover_launches]
+    configured_ids = set(db.scalars(select(LaunchCompleteness.launch_id).where(
+        LaunchCompleteness.launch_id.in_(all_launch_ids))).all()) if all_launch_ids else set()
+    cache["__unconfigured_launches__"] = set(all_launch_ids) - configured_ids
+    # Dashboard-only relation prefetch.  These are the same rows previously
+    # queried once per launch (operations, documents, alerts, versions and
+    # pending approval runs), now loaded in bounded set-based queries.
+    from sqlalchemy.orm import selectinload
+    related_cache = {"operations": {}, "documents": {}, "alerts": {}, "impact_rules": {},
+                     "pending_runs": set(), "requirements": {}, "ambiguities": {},
+                     "commitments": {}, "excel_inspections": {}, "audit_by_target": {}}
+    if all_launch_ids:
+        ops_rows = db.scalars(select(LaunchOperations).where(LaunchOperations.launch_id.in_(all_launch_ids))).all()
+        related_cache["operations"] = {row.launch_id: row for row in ops_rows}
+        docs = db.scalars(select(Document).join(Folder).options(
+            selectinload(Document.versions), selectinload(Document.folder)).where(
+                Folder.launch_id.in_(all_launch_ids))).all()
+        for doc in docs:
+            related_cache["documents"].setdefault(doc.folder.launch_id, []).append(doc)
+        alerts = db.scalars(select(ImpactAlert).where(
+            ImpactAlert.launch_id.in_(all_launch_ids),
+            ImpactAlert.status.in_(["to_review", "action_required"]))).all()
+        for alert in alerts:
+            related_cache["alerts"].setdefault(alert.launch_id, []).append(alert)
+        rule_ids = {row.rule_id for row in alerts}
+        if rule_ids:
+            related_cache["impact_rules"] = {row.id: row for row in db.scalars(
+                select(ImpactRule).where(ImpactRule.id.in_(rule_ids))).all()}
+        version_ids = [version.id for doc in docs for version in doc.versions
+                       if version.deleted_at is None]
+        if version_ids:
+            related_cache["pending_runs"] = set(db.scalars(select(ApprovalRun.document_version_id).where(
+                ApprovalRun.document_version_id.in_(version_ids), ApprovalRun.status == "pending")))
+            from .quality_models import ExcelInspection
+            related_cache["excel_inspections"] = {row.document_version_id: row for row in db.scalars(
+                select(ExcelInspection).where(ExcelInspection.document_version_id.in_(version_ids))).all()}
+        from .spec_models import ClientRequirement, SpecificationAmbiguity
+        from .mail_models import EmailCommitment
+        for model, key in ((ClientRequirement, "requirements"), (SpecificationAmbiguity, "ambiguities"),
+                           (EmailCommitment, "commitments")):
+            rows = db.scalars(select(model).where(model.launch_id.in_(all_launch_ids))).all()
+            for row in rows:
+                related_cache[key].setdefault(row.launch_id, []).append(row)
+        audit_targets = set(all_launch_ids)
+        audit_targets.update(doc.id for doc in docs)
+        audit_targets.update(version.id for doc in docs for version in doc.versions)
+        audit_targets.update(row.id for row in alerts)
+        if audit_targets:
+            for row in db.scalars(select(AuditEvent).where(AuditEvent.target_id.in_(audit_targets))):
+                previous = related_cache["audit_by_target"].get(row.target_id)
+                if previous is None or row.occurred_at > previous.occurred_at:
+                    related_cache["audit_by_target"][row.target_id] = row
+    summaries = [launch_summary(db, user, item, cache=cache, quality_cache=quality_cache,
+                                related_cache=related_cache) for item in launches]
+    carryover_summaries = [launch_summary(db, user, item, cache=cache, quality_cache=quality_cache,
+                                          related_cache=related_cache)
+                           for item in carryover_launches]
     active = summaries if launch else [row for row in summaries if row["status"] != "Clôturé"]
+    carryover_active = [row for row in carryover_summaries if row["status"] != "Clôturé"]
     pending = sum(f.get("pending_validation", 0) for row in active for f in row["folders"])
     missing = [{"launch_id": row["id"], "launch_name": row["name"], "order_ref": row["order_ref"],
                 "client_name": row["client_name"], "article": row["article"],
@@ -238,7 +335,9 @@ def dashboard_report(user, db, launch=None):
                                     "folder": latest["folder"], "title": latest["title"],
                                     "document_id": latest["document_id"], "sha256": group["sha256"],
                                     "status": "duplicate", "documents": group["documents"]})
-    priority_report = build_priorities(user, db, launch, cache=cache, quality_cache=quality_cache)
+    priority_launches = launches + carryover_launches if not launch else None
+    priority_report = build_priorities(user, db, launch, cache=cache, quality_cache=quality_cache,
+                                       launches=priority_launches, prefetch=related_cache)
     identification_items = [{'launch_id': row['id'], 'launch_name': row['name'], 'order_ref': row['order_ref'],
                              'client_name': row['client_name'], 'article': row['article'],
                              **requirement}
@@ -258,6 +357,12 @@ def dashboard_report(user, db, launch=None):
                      "partial_launches": sum(r["completion"]["state"] == "partial" for r in active)},
             # Lignes d'exigences déjà ventilées ci-dessus (manquants, validations, types) : non répétées.
             "launches": [{**row, "folders": [{k: v for k, v in f.items() if k != "requirements"} for f in row["folders"]]} for row in summaries],
+            "carryover_launches": [{**row, "folders": [{k: v for k, v in f.items() if k != "requirements"} for f in row["folders"]]} for row in carryover_active],
+            "carryover_total": carryover_total,
+            "period": {"month": start_date.month if start_date else None,
+                        "year": start_date.year if start_date else None,
+                        "start": start_date.isoformat() if start_date else None,
+                        "end": end_date.isoformat() if end_date else None},
             "missing_documents": missing, "priorities": priority_report,
             "pending_validation_documents": pending_items, "duplicate_documents": duplicate_items,
             'identification_documents': identification_items,

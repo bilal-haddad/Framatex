@@ -1,0 +1,9 @@
+OK  [Base] Base vierge : toutes les migrations appliquées
+OK  [Assistant Chromium] Chatbot métier : liste fondée sur les commandes consultables
+OK  [Assistant Chromium] Historique email autorisé, cité et qualifié sans prétendre à la réception
+OK  [Assistant Chromium] Assistant de navigation distinct du chatbot métier
+OK  [Assistant Chromium] Aucune erreur JavaScript bloquante
+OK  [Base] PostgreSQL rempli : migration Alembic rejouable sans erreur
+OK  [Base] PostgreSQL rempli : aucune perte de données
+
+7/7 vérifications réussies.

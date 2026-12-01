@@ -97,10 +97,11 @@ def save_datum(version_id:str,payload:DatumIn,user:User=Depends(get_current_user
 
 
 @router.get('/api/launches/{launch_id}/quality')
-def quality_report(launch_id:str,user:User=Depends(get_current_user),db:Session=Depends(get_db)):
+def quality_report(launch_id:str,user:User=Depends(get_current_user),db:Session=Depends(get_db), *, rules=None):
     must(user,'launch.read');get_launch(db,launch_id)
-    rules=db.scalars(select(CrossDocumentRule).where(CrossDocumentRule.active.is_(True))
-                     .order_by(CrossDocumentRule.name)).all()
+    if rules is None:
+        rules=db.scalars(select(CrossDocumentRule).where(CrossDocumentRule.active.is_(True))
+                         .order_by(CrossDocumentRule.name)).all()
     rows=[]
     for r in rules:
         # Un contrôle croisé n'est montré que si les deux sous-dossiers sont lisibles ET
@@ -198,15 +199,17 @@ def auto_inspect_excel(db:Session,version:DocumentVersion, user_id:str):
 
 
 @router.get('/api/launches/{launch_id}/excel-inspections')
-def list_excel_inspections(launch_id:str,user:User=Depends(get_current_user),db:Session=Depends(get_db)):
+def list_excel_inspections(launch_id:str,user:User=Depends(get_current_user),db:Session=Depends(get_db), *, documents=None, inspections=None):
     must(user,'launch.read');get_launch(db,launch_id)
-    docs=db.scalars(select(Document).join(Folder).where(Folder.launch_id==launch_id)).all()
+    docs=(documents if documents is not None else
+          db.scalars(select(Document).join(Folder).where(Folder.launch_id==launch_id)).all())
     rows=[]
     for doc in docs:
         if not (permitted(user,'document.read',doc.folder.slug) and permitted(user,'controls.read',doc.folder.slug)):continue
         for v in active_versions(doc):
             if Path(v.original_name).suffix.lower()!='.xlsx': continue
-            inspection=db.scalar(select(ExcelInspection).where(ExcelInspection.document_version_id==v.id))
+            inspection=(inspections.get(v.id) if inspections is not None else
+                        db.scalar(select(ExcelInspection).where(ExcelInspection.document_version_id==v.id)))
             rows.append({'document_id':doc.id,'document_title':doc.title,'folder':doc.folder.slug,
                          'version_id':v.id,'version':v.number,
                          'inspection':inspection_out(db,inspection) if inspection else None})

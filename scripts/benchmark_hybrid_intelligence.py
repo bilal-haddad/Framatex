@@ -56,6 +56,9 @@ def main() -> int:
     parser.add_argument("--paddle-python", type=Path, default=None)
     parser.add_argument("--structure", action="store_true")
     args = parser.parse_args()
+    # Accept relative output paths consistently when invoked from the project
+    # root (the previous code failed before OCR started on a relative path).
+    args.output = args.output.resolve()
     args.output.parent.mkdir(parents=True, exist_ok=True)
     fixture_path = args.output.with_name("hybrid-fixture.png")
     fixture(fixture_path)

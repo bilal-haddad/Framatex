@@ -1,0 +1,88 @@
+{
+  "tested_at": "2026-12-01T05:12:14.239649+00:00",
+  "source_revision": "0fbf6001d721c4d2722e0db793eb589229d470c9",
+  "source_dirty": true,
+  "passed": 13,
+  "failed": 0,
+  "checks": [
+    {
+      "area": "Base",
+      "check": "Base vierge : toutes les migrations appliquées",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "area": "Mémoire navigateur",
+      "check": "Page et bouton Ajouter un retour",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "area": "Mémoire navigateur",
+      "check": "Trois retours et fiche unique",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "area": "Mémoire navigateur",
+      "check": "Recherche normalisée sans fusion de noms proches",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "area": "Mémoire navigateur",
+      "check": "Reconnaissance pendant la saisie et partenaires multiples",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "area": "Document navigateur",
+      "check": "QR réel et téléchargement",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "area": "Mémoire navigateur",
+      "check": "Mention dans un commentaire sans association automatique",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "area": "Mémoire navigateur",
+      "check": "Historique Client présenté avant traitement de la demande",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "area": "Mémoire navigateur",
+      "check": "Cinq largeurs sans débordement",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "area": "Mémoire navigateur",
+      "check": "Aucune erreur JavaScript ou réseau",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "area": "Mémoire navigateur",
+      "check": "Persistance après redémarrage réel du serveur",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "area": "Base",
+      "check": "PostgreSQL rempli : migration Alembic rejouable sans erreur",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "area": "Base",
+      "check": "PostgreSQL rempli : aucune perte de données",
+      "ok": true,
+      "detail": "{'avant': {'users': 2, 'launches': 6, 'documents': 37, 'document_versions': 39, 'audit_events': 73, 'client_accounts': 1, 'client_order_requests': 1, 'client_document_requests': 0, 'client_shared_documents': 0, 'document_search_index': 0}, 'après': {'users': 2, 'launches': 6, 'documents': 37, 'document_versions': 39, 'audit_events': 73, 'client_accounts': 1, 'client_order_requests': 1, 'client_doc"
+    }
+  ],
+  "runtime": null
+}
