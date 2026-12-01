@@ -37,4 +37,19 @@ Le déroulé multi-palier s’arrête volontairement à 50 dès que le p95 dépa
 
 ## Conclusion
 
-La plateforme est adaptée à une démonstration et à un pilote de petite équipe. Elle n’est pas validée pour 100 utilisateurs simultanés sur cette topologie. Avant production : profiler/agréger le dashboard, supprimer les requêtes N+1, dimensionner le pool par nombre de processus, séparer les aperçus/OCR et refaire un test soutenu sur l’infrastructure cible.
+## Rejeu QA — branche `fix/final-platform-quality-assurance`
+
+Le scénario identique (`--open full`, quatre workers, PostgreSQL 17 isolé) a été exécuté avant et après la correction de QA. La correction réutilise le rapport de cohérence par commande pendant le même rendu du dashboard et de ses priorités ; elle ne change ni le périmètre visible ni les droits.
+
+| Palier | Avant p95 | Après p95 | Avant erreurs | Après erreurs | Observation |
+|---:|---:|---:|---:|---:|---|
+| 10 | 1 655 ms | 1 648 ms | 0 % | 0 % | PASS |
+| 25 | 5 442 ms | 5 206 ms | 0 % | 0 % | PASS |
+| 50 | 39 606 ms | **24 651 ms** | 0 % | 0 % | amélioration, sous le seuil d’arrêt de 30 s |
+| 100 | 48 252 ms | 80 939 ms | 0,61 % | **5,78 %** | NO-GO, variabilité/saturation confirmée |
+
+Le run après correction à 100 a produit 104 erreurs sur 1 800 requêtes (principalement habilitations, suppression/restauration et dashboards), sans perte : 185 commandes créées, 185 événements d’audit et 555 documents. La charge soutenue de 25 utilisateurs pendant 60 secondes a produit 1 378 requêtes, 0 erreur, p95 5 295 ms et p99 7 977 ms.
+
+Les journaux montrent que le dashboard est le goulet principal : sous 100 utilisateurs, ses requêtes concurrentes restent entre 80 et 160 secondes. La correction de cache réduit le travail redondant mais ne suffit pas à rendre 100 utilisateurs acceptable. Avant production, il faut agréger le dashboard en SQL, supprimer les parcours N+1 restants, dimensionner le pool par processus, séparer aperçus/OCR et refaire un test soutenu sur l’infrastructure cible.
+
+La plateforme est adaptée à une démonstration et à un pilote de petite équipe. Elle n’est pas validée pour 100 utilisateurs simultanés sur cette topologie.

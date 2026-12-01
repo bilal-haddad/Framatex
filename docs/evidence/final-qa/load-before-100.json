@@ -1,0 +1,197 @@
+{
+ "config": {
+  "levels": [
+   100
+  ],
+  "sustain": null,
+  "open_requests": 22,
+  "workers": 4,
+  "cpus": 3,
+  "memory_mb": 9968
+ },
+ "phases": [
+  {
+   "phase": "palier",
+   "users": 100,
+   "requests": 1800,
+   "wall_s": 179.2,
+   "rps": 10.0,
+   "mean_ms": 8493,
+   "median_ms": 3098,
+   "p95_ms": 48252,
+   "p99_ms": 92506,
+   "max_ms": 96637,
+   "errors": 11,
+   "error_rate": 0.61,
+   "sqlite_locked": 0,
+   "timeouts": 0,
+   "error_samples": [
+    [
+     "habilitations",
+     500,
+     "Internal Server Error"
+    ],
+    [
+     "restauration",
+     0,
+     "ReadError: [Errno 104] Connection reset by peer"
+    ],
+    [
+     "suppression",
+     500,
+     "Internal Server Error"
+    ],
+    [
+     "tableau de bord",
+     0,
+     "ReadError: [Errno 104] Connection reset by peer"
+    ],
+    [
+     "tableau de bord",
+     500,
+     "Internal Server Error"
+    ]
+   ],
+   "operations": {
+    "connexion": {
+     "n": 100,
+     "median_ms": 2652,
+     "p95_ms": 5041,
+     "p99_ms": 5184,
+     "errors": 0
+    },
+    "liste commandes": {
+     "n": 100,
+     "median_ms": 4800,
+     "p95_ms": 14685,
+     "p99_ms": 18961,
+     "errors": 0
+    },
+    "création commande": {
+     "n": 100,
+     "median_ms": 1767,
+     "p95_ms": 4592,
+     "p99_ms": 4732,
+     "errors": 0
+    },
+    "ouverture commande (22 req.)": {
+     "n": 100,
+     "median_ms": 20580,
+     "p95_ms": 26815,
+     "p99_ms": 30895,
+     "errors": 0
+    },
+    "modification fiche": {
+     "n": 100,
+     "median_ms": 890,
+     "p95_ms": 1491,
+     "p99_ms": 2578,
+     "errors": 0
+    },
+    "dépôt PDF (analyse/OCR)": {
+     "n": 100,
+     "median_ms": 6207,
+     "p95_ms": 8101,
+     "p99_ms": 9953,
+     "errors": 0
+    },
+    "publication PDF": {
+     "n": 100,
+     "median_ms": 1239,
+     "p95_ms": 4155,
+     "p99_ms": 4904,
+     "errors": 0
+    },
+    "dépôt Excel": {
+     "n": 100,
+     "median_ms": 8308,
+     "p95_ms": 11056,
+     "p99_ms": 12265,
+     "errors": 0
+    },
+    "dépôt Word": {
+     "n": 100,
+     "median_ms": 2960,
+     "p95_ms": 6751,
+     "p99_ms": 7114,
+     "errors": 0
+    },
+    "aperçu PDF": {
+     "n": 100,
+     "median_ms": 2951,
+     "p95_ms": 5805,
+     "p99_ms": 6192,
+     "errors": 0
+    },
+    "validation (décision)": {
+     "n": 100,
+     "median_ms": 2804,
+     "p95_ms": 5122,
+     "p99_ms": 5713,
+     "errors": 0
+    },
+    "aperçu Excel": {
+     "n": 100,
+     "median_ms": 3612,
+     "p95_ms": 6028,
+     "p99_ms": 6995,
+     "errors": 0
+    },
+    "recherche": {
+     "n": 100,
+     "median_ms": 2667,
+     "p95_ms": 5484,
+     "p99_ms": 5825,
+     "errors": 0
+    },
+    "historique commande": {
+     "n": 100,
+     "median_ms": 2360,
+     "p95_ms": 4413,
+     "p99_ms": 4924,
+     "errors": 0
+    },
+    "suppression": {
+     "n": 100,
+     "median_ms": 2418,
+     "p95_ms": 5673,
+     "p99_ms": 36002,
+     "errors": 1
+    },
+    "restauration": {
+     "n": 100,
+     "median_ms": 1850,
+     "p95_ms": 4899,
+     "p99_ms": 65443,
+     "errors": 1
+    },
+    "habilitations": {
+     "n": 100,
+     "median_ms": 3352,
+     "p95_ms": 37643,
+     "p99_ms": 66704,
+     "errors": 4
+    },
+    "tableau de bord": {
+     "n": 100,
+     "median_ms": 74736,
+     "p95_ms": 95654,
+     "p99_ms": 96449,
+     "errors": 5
+    }
+   },
+   "cpu_percent_mean": 150.0,
+   "cpu_percent_max": 718.0,
+   "rss_mb_max": 1147,
+   "available_mb_min": 6957
+  }
+ ],
+ "stopped_at": 100,
+ "integrity": {
+  "launches_in_db": 100,
+  "creations_acknowledged": 100,
+  "audit_launch_create": 100,
+  "duplicate_names": 0,
+  "documents": 300
+ }
+}

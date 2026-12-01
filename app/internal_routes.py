@@ -205,7 +205,8 @@ def dashboard_report(user, db, launch=None):
     from .workspace_routes import build_priorities
     launches = [launch] if launch else visible_launches(db, user)
     cache = {}                                      # complétude évaluée une fois par commande
-    summaries = [launch_summary(db, user, item, cache=cache) for item in launches]
+    quality_cache = {}                              # cohérence calculée une fois par commande
+    summaries = [launch_summary(db, user, item, cache=cache, quality_cache=quality_cache) for item in launches]
     active = summaries if launch else [row for row in summaries if row["status"] != "Clôturé"]
     pending = sum(f.get("pending_validation", 0) for row in active for f in row["folders"])
     missing = [{"launch_id": row["id"], "launch_name": row["name"], "order_ref": row["order_ref"],
@@ -237,7 +238,7 @@ def dashboard_report(user, db, launch=None):
                                     "folder": latest["folder"], "title": latest["title"],
                                     "document_id": latest["document_id"], "sha256": group["sha256"],
                                     "status": "duplicate", "documents": group["documents"]})
-    priority_report = build_priorities(user, db, launch, cache=cache)
+    priority_report = build_priorities(user, db, launch, cache=cache, quality_cache=quality_cache)
     identification_items = [{'launch_id': row['id'], 'launch_name': row['name'], 'order_ref': row['order_ref'],
                              'client_name': row['client_name'], 'article': row['article'],
                              **requirement}

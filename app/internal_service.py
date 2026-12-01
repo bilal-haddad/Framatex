@@ -54,26 +54,31 @@ def visible_launches(db, user):
     return visible(db, user, db.scalars(select(Launch).order_by(Launch.updated_at.desc())).all())
 
 
-def launch_summary(db, user, launch, cache=None, light=False):
+def launch_summary(db, user, launch, cache=None, light=False, quality_cache=None):
     """Synthèse d'une commande. `cache` : évaluations de complétude déjà calculées pour ce même
     utilisateur dans ce même calcul (réutilisées par les priorités). `light` : sans les lignes
     d'exigences par sous-dossier (listes et tableau de bord, qui ne les affichent pas)."""
     # Habilitations par commande : tous les contrôles de sous-dossier portent sur cette commande.
     from .access_control import launch_scope
     with launch_scope(launch.id):
-        summary = _launch_summary(db, user, launch, cache)
+        summary = _launch_summary(db, user, launch, cache, quality_cache)
     if light:
         summary["folders"] = [{k: v for k, v in folder.items() if k != "requirements"} for folder in summary["folders"]]
     return summary
 
 
-def _launch_summary(db, user, launch, cache=None):
+def _launch_summary(db, user, launch, cache=None, quality_cache=None):
     from .main import launch_out, permitted
     from .quality_routes import quality_report
     report = cache.get(launch.id) if cache is not None and launch.id in cache else evaluate(db, launch, user, permitted)
     if cache is not None:
         cache[launch.id] = report
-    quality = quality_report(launch.id, user, db)
+    if quality_cache is not None and launch.id in quality_cache:
+        quality = quality_cache[launch.id]
+    else:
+        quality = quality_report(launch.id, user, db)
+        if quality_cache is not None:
+            quality_cache[launch.id] = quality
     concerns = [r for r in quality["rows"] if r["status"] in {"difference", "unit_mismatch", "ambiguous"}
                 and (not r.get("decision") or r["decision"]["status"] == "to_correct")]
     impacts = []
@@ -142,23 +147,29 @@ def _launch_summary(db, user, launch, cache=None):
             "inconsistencies": concerns, "last_activity": max(timestamps)}
 
 
-def extra_actions(db, user, launches):
+def extra_actions(db, user, launches, quality_cache=None):
     from .access_control import launch_scope
     items = []
     for launch in launches:
         with launch_scope(launch.id):
-            items.extend(_extra_actions(db, user, [launch]))
+            items.extend(_extra_actions(db, user, [launch], quality_cache=quality_cache))
     return items
 
 
-def _extra_actions(db, user, launches):
+def _extra_actions(db, user, launches, quality_cache=None):
     from .main import permitted
     from .quality_routes import quality_report, list_excel_inspections
     items = []
     for launch in launches:
         if launch.status == "Clôturé":
             continue
-        for row in quality_report(launch.id, user, db)["rows"]:
+        if quality_cache is not None and launch.id in quality_cache:
+            quality = quality_cache[launch.id]
+        else:
+            quality = quality_report(launch.id, user, db)
+            if quality_cache is not None:
+                quality_cache[launch.id] = quality
+        for row in quality["rows"]:
             if row["status"] not in {"difference", "unit_mismatch", "ambiguous"}:
                 continue
             if (row.get("decision") or {}).get("status") == "justified":

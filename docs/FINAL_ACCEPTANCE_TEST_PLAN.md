@@ -4,8 +4,8 @@
 
 ```powershell
 git fetch origin
-git switch integration/final-framatex-release-candidate
-git pull --ff-only origin integration/final-framatex-release-candidate
+git switch fix/final-platform-quality-assurance
+git pull --ff-only origin fix/final-platform-quality-assurance
 py -3.12 -m venv .venv
 .venv\Scripts\Activate.ps1
 python -m pip install -r requirements.txt

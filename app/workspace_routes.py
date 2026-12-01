@@ -60,7 +60,7 @@ def priorities(user: User = Depends(get_current_user), db: Session = Depends(get
     return build_priorities(user, db)
 
 
-def build_priorities(user, db, launch=None, cache=None):
+def build_priorities(user, db, launch=None, cache=None, quality_cache=None):
     """Liste consolidée, seulement des éléments dont les sources sont lisibles.
 
     Priorités déterministes : 0 échéance dépassée, 1 anomalie/action à traiter,
@@ -146,7 +146,7 @@ def build_priorities(user, db, launch=None, cache=None):
                          rank=0 if overdue else 2, area="mail", action="open_launch",
                          item_id=commitment.id, deadline=commitment.due_date)
     from .internal_service import extra_actions
-    items.extend(extra_actions(db, user, visible_launches))
+    items.extend(extra_actions(db, user, visible_launches, quality_cache=quality_cache))
     items.sort(key=lambda row: (row["rank"], row["deadline"] or "9999-12-31",
                                 row["launch_name"].casefold(),row["id"]))
     counts = {"urgent":sum(i["priority"] == "urgent" for i in items),

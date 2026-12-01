@@ -15,8 +15,14 @@ Une fuite fonctionnelle trouvée pendant la consolidation a été corrigée : un
 ## Analyse automatisée
 
 - `pip-audit` : **0 vulnérabilité connue** sur 51 dépendances résolues.
-- Bandit : 0 résultat de sévérité haute, 25 moyens, 544 faibles. Les moyens sont des détections conservatrices : identifiants SQL choisis dans des listes fixes, schéma validé par expression régulière, chemins `/tmp` imposés par Vercel et faux positifs dus à une variable locale appelée `requests`. Ils sont consignés, pas présentés comme supprimés.
-- Ruff : 1 288 constats sur l’ensemble historique, majoritairement style/imports et règles FastAPI `Depends`; ce n’est pas une preuve de vulnérabilité. Une remise en forme générale n’a pas été faite afin de ne pas créer une refonte hors mission.
+- Bandit : l’audit QA est détaillé ci-dessous ; les moyens sont des détections conservatrices : identifiants SQL choisis dans des listes fixes, schéma validé par expression régulière, chemins `/tmp` imposés par Vercel et faux positifs dus à des appels de sous-processus contrôlés.
+- Ruff : les constats historiques sont majoritairement style/imports et règles FastAPI `Depends`; ce n’est pas une preuve de vulnérabilité. Une remise en forme générale n’a pas été faite afin de ne pas créer une refonte hors mission.
+
+Rejeu QA du 1 décembre 2026 : `pip-audit -r requirements.txt` ne signale
+aucune vulnérabilité connue ; Bandit recense 16 constats (0 haut, 9 moyens,
+7 faibles, principalement faux positifs de SQL construit à partir d'identifiants
+validés et de sous-processus OCR) ; Ruff recense 804 constats historiques de
+style/imports/`Depends`, sans correction globale hors périmètre.
 
 ## Risques restants
 
@@ -24,3 +30,10 @@ Une fuite fonctionnelle trouvée pendant la consolidation a été corrigée : un
 - Vercel exige HTTPS, cookies sécurisés, stockage privé et workers externes.
 - La sécurité du poste Windows, de PostgreSQL, de la boîte SMTP et des sauvegardes reste une responsabilité d’exploitation.
 - Le débit à 100 utilisateurs n’est pas acceptable pour la production (voir performance).
+
+## Revalidation QA — 1 décembre 2026
+
+Les parcours Chromium globaux et spécialisés ont confirmé l'isolation Client A/B,
+les URLs directes de commandes/sous-dossiers, les téléchargements, la mémoire
+métier et le chatbot sous habilitations. Aucun secret réel n'a été chargé ; les
+tests Gemini et SMTP restent explicitement conditionnels.
