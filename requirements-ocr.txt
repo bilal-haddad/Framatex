@@ -1,0 +1,6 @@
+-r requirements.txt
+paddlepaddle>=3.2,<4
+paddleocr>=3.3,<3.5
+
+# Optional PP-StructureV3/table pipeline (large; keep outside the web venv).
+# Install separately with: pip install -r requirements-ocr-structure.txt

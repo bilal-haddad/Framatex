@@ -1,0 +1,26 @@
+{
+  "status": "passed",
+  "tested_at": "2026-12-01T03:19:21.285622+00:00",
+  "run_id": "cffa658d22bb3b98",
+  "checks": [
+    "Inscription, message pending et activation via comptes internes existants",
+    "1–2 : création de demande puis étude FRAMATEX",
+    "3–5 : demande documentaire visible et dépôt V1 par le Client A",
+    "6–10 : vérification, correction motivée, V2 et acceptation par FRAMATEX",
+    "11–12 : publication explicite d’une version autorisée et téléchargement client réel",
+    "13 : isolation des demandes, pièces, publications et audit entre Client A / Client B",
+    "14–15 : retrait effectif du partage sans suppression de la version interne",
+    "Message suspended distinct, pages intégrées conservées et aucune erreur JavaScript"
+  ],
+  "screenshots": [
+    "client-document-accepte-1440.png",
+    "framatex-workflow-1440.png",
+    "client-documents-transmis-1440.png",
+    "client-documents-transmis-1024.png",
+    "client-documents-transmis-820.png",
+    "client-documents-transmis-390.png"
+  ],
+  "errors": [],
+  "source_revision": "71a0a6deac254540b8514c62d8d8169ca1836cda",
+  "source_dirty": true
+}

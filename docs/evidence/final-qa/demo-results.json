@@ -1,0 +1,937 @@
+{
+  "tested_at": "2026-12-01T03:21:53.515784+00:00",
+  "source_revision": "71a0a6deac254540b8514c62d8d8169ca1836cda",
+  "source_dirty": true,
+  "passed": 139,
+  "failed": 0,
+  "checks": [
+    {
+      "area": "Base",
+      "check": "Base vierge : toutes les migrations appliquées",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "area": "Landing",
+      "check": "Routes /, /espace-client, /espace-framatex, /api/health et CSP",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "area": "Landing",
+      "check": "Logo officiel, design system, polices et visuels servis localement",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "area": "QR",
+      "check": "Anciens liens /#/launch/<id> redirigés vers /espace-framatex",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "area": "Sécurité",
+      "check": "Routes internes : session FRAMATEX obligatoire (401)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "area": "Sécurité",
+      "check": "Écriture sans en-tête X-Framatex-Request refusée (403)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "area": "FRAMATEX",
+      "check": "Connexion interne email + mot de passe",
+      "ok": true,
+      "detail": "{\"id\":\"1c6b1abe-85e9-4457-b358-50c30a0f0044\",\"email\":\"recette@framatex.test\",\"name\":\"Responsable recette\",\"active\":true,\"roles\":[\"Administrateur\"],\"admin\":true}"
+    },
+    {
+      "area": "FRAMATEX",
+      "check": "GET /api/auth/me après connexion : profil administrateur",
+      "ok": true,
+      "detail": "{\"id\":\"1c6b1abe-85e9-4457-b358-50c30a0f0044\",\"email\":\"recette@framatex.test\",\"name\":\"Responsable recette\",\"active\":true,\"roles\":[\"Administrateur\"],\"admin\":true,\"permissions\":[],\"access_mode\":\"admin\",\""
+    },
+    {
+      "area": "FRAMATEX",
+      "check": "Connexion interne refusée avec mauvais mot de passe (401)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "area": "Dossier Jaune",
+      "check": "Chaque dossier A–E possède ses 4 sous-dossiers JAUNE, ROSE, BLEU, VERT",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "area": "Dashboard",
+      "check": "KPI calculés à partir des données réelles",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "area": "Complétude",
+      "check": "Documents manquants : calcul du besoin (JAUNE, B) et pièce douanière (BLEU, C), lien vers la bonne commande",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "area": "Dashboard",
+      "check": "Actions prioritaires présentes et rattachées à un dossier",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "area": "Dashboard",
+      "check": "Dernières activités issues de l’audit",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "area": "Complétude",
+      "check": "État not_due distinct de missing (jamais compté manquant)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "area": "Complétude",
+      "check": "État exception (dérogation motivée)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "area": "Complétude",
+      "check": "Les cinq états rencontrés : present, missing, pending_validation, not_due, exception",
+      "ok": true,
+      "detail": "['exception', 'missing', 'not_due', 'pending_validation', 'present']"
+    },
+    {
+      "area": "Documents",
+      "check": "Dépôt PDF accepté avec SHA-256 exact",
+      "ok": true,
+      "detail": "{\"id\":\"c14cdf85-7b5a-4dcd-8083-232d4ff8f5e1\",\"title\":\"Recette format PDF\",\"doc_type\":\"Rapport de contrôle\",\"folder\":\"jaune\",\"created_at\":\"2026-12-01T03:17:12.536490+00:00\",\"versions\":[{\"id\":\"106569a8-"
+    },
+    {
+      "area": "Documents",
+      "check": "Dépôt DOCX accepté avec SHA-256 exact",
+      "ok": true,
+      "detail": "{\"id\":\"f01617aa-bb35-4301-ad47-39fd2c57458c\",\"title\":\"Recette format DOCX\",\"doc_type\":\"Dossier technique client\",\"folder\":\"jaune\",\"created_at\":\"2026-12-01T03:17:12.946500+00:00\",\"versions\":[{\"id\":\"296"
+    },
+    {
+      "area": "Documents",
+      "check": "Dépôt XLSX accepté avec SHA-256 exact",
+      "ok": true,
+      "detail": "{\"id\":\"b22efb56-81b5-4bc8-9e88-22eeec216881\",\"title\":\"Recette format XLSX\",\"doc_type\":\"Calcul du besoin\",\"folder\":\"jaune\",\"created_at\":\"2026-12-01T03:17:13.479263+00:00\",\"versions\":[{\"id\":\"16f0322d-a8"
+    },
+    {
+      "area": "Documents",
+      "check": "Dépôt PNG accepté avec SHA-256 exact",
+      "ok": true,
+      "detail": "{\"id\":\"89a1447c-c437-4b0d-954f-3909357f3422\",\"title\":\"Recette format PNG\",\"doc_type\":\"Bon de réception\",\"folder\":\"rose\",\"created_at\":\"2026-12-01T03:17:13.555799+00:00\",\"versions\":[{\"id\":\"2de088dd-c300"
+    },
+    {
+      "area": "Documents",
+      "check": "Dépôt JPG accepté avec SHA-256 exact",
+      "ok": true,
+      "detail": "{\"id\":\"b53af9b2-3a46-4d9c-b91f-427399f03d7a\",\"title\":\"Recette format JPG\",\"doc_type\":\"Bon de réception\",\"folder\":\"rose\",\"created_at\":\"2026-12-01T03:17:13.580285+00:00\",\"versions\":[{\"id\":\"beb3fcb9-20c5"
+    },
+    {
+      "area": "Documents",
+      "check": "Dépôt TXT accepté avec SHA-256 exact",
+      "ok": true,
+      "detail": "{\"id\":\"d0f22c46-b2f1-40af-a3ff-f8442438adf3\",\"title\":\"Recette format TXT\",\"doc_type\":\"Fiche d’emploi\",\"folder\":\"jaune\",\"created_at\":\"2026-12-01T03:17:13.736981+00:00\",\"versions\":[{\"id\":\"000c56d7-5b43-"
+    },
+    {
+      "area": "Documents",
+      "check": "Dépôt EML accepté avec SHA-256 exact",
+      "ok": true,
+      "detail": "{\"id\":\"160d0168-408a-4858-8d6d-87982d33f63e\",\"title\":\"Recette format EML\",\"doc_type\":\"Courriel\",\"folder\":\"rose\",\"created_at\":\"2026-12-01T03:17:13.761907+00:00\",\"versions\":[{\"id\":\"04f4ad33-b3de-4e45-98"
+    },
+    {
+      "area": "Documents",
+      "check": "Dépôt CSV accepté avec SHA-256 exact",
+      "ok": true,
+      "detail": "{\"id\":\"ccfb24c2-0d77-4f15-ba88-98db345cf830\",\"title\":\"Recette format CSV\",\"doc_type\":\"Facture\",\"folder\":\"vert\",\"created_at\":\"2026-12-01T03:17:13.882765+00:00\",\"versions\":[{\"id\":\"5e15ac65-9089-4407-b05"
+    },
+    {
+      "area": "Documents",
+      "check": "Exécutable refusé (422)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "area": "Documents",
+      "check": "Faux PDF refusé (contrôle de signature, 422)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "area": "Documents",
+      "check": "Fichier > 20 Mo refusé (413)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "area": "Documents",
+      "check": "Sous-dossier invalide refusé (422)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "area": "Documents",
+      "check": "Doublon détecté (même SHA-256 dans le dossier)",
+      "ok": true,
+      "detail": "{\"id\":\"d5f851b7-fe36-4d32-b67b-31cbf0273950\",\"title\":\"Copie de la note\",\"doc_type\":\"Autre\",\"folder\":\"jaune\",\"created_at\":\"2026-12-01T03:17:14.442497+00:00\",\"versions\":[{\"id\":\"b4ba40a9-843f-412b-9835-b"
+    },
+    {
+      "area": "Documents",
+      "check": "Téléchargement : octets identiques au dépôt",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "area": "Versions",
+      "check": "V1 → V2 → V3 : anciennes versions conservées, auteur, dates, téléchargement V1, refus doublon, audit, commentaires",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "area": "Alertes",
+      "check": "Nouvelle version de fiche d’emploi → alerte (besoin + prix), décisions humaines tracées",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "area": "Cohérence",
+      "check": "Contrôle de cohérence calculé, sans décision automatique",
+      "ok": true,
+      "detail": "états observés : ['difference']"
+    },
+    {
+      "area": "Cohérence",
+      "check": "États cohérent / écart / donnée manquante / unité incompatible / ambigu",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "area": "Cohérence",
+      "check": "Décision de cohérence : justification humaine obligatoire",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "area": "OCR",
+      "check": "OCR + classification proposés, confirmation humaine obligatoire, aucun dépôt silencieux",
+      "ok": true,
+      "detail": "méthode image_ocr, champs ['quantite'], suggestion Calcul du besoin"
+    },
+    {
+      "area": "OCR",
+      "check": "PDF scanné (sans texte) : OCR page par page",
+      "ok": true,
+      "detail": "méthode pdf_ocr, extrait 'FACTURE FOURNISSEUR\\nMontant total 1250 M'"
+    },
+    {
+      "area": "Excel",
+      "check": "Formule normale, modifiée, remplacée par une constante, #REF! détectées avec message clair",
+      "ok": true,
+      "detail": "messages : ['Formule modifiée : vérifier la logique du calcul', 'Formule remplacée ou supprimée depuis la version précédente', 'Référence #REF! détectée dans la formule']"
+    },
+    {
+      "area": "EML",
+      "check": "Import EML : sujet, expéditeur, date, suggestions d’engagement, refus hors .eml",
+      "ok": true,
+      "detail": "sujet, expéditeur, date et des suggestion(s) d’engagement"
+    },
+    {
+      "area": "Recherche",
+      "check": "Recherche par commande : résultats pertinents rattachés à leur dossier",
+      "ok": true,
+      "detail": "7 résultat(s)"
+    },
+    {
+      "area": "Recherche",
+      "check": "Recherche par client : résultats pertinents rattachés à leur dossier",
+      "ok": true,
+      "detail": "61 résultat(s)"
+    },
+    {
+      "area": "Recherche",
+      "check": "Recherche par modèle : résultats pertinents rattachés à leur dossier",
+      "ok": true,
+      "detail": "7 résultat(s)"
+    },
+    {
+      "area": "Recherche",
+      "check": "Recherche par référence : résultats pertinents rattachés à leur dossier",
+      "ok": true,
+      "detail": "7 résultat(s)"
+    },
+    {
+      "area": "Recherche",
+      "check": "Recherche par nom de document : résultats pertinents rattachés à leur dossier",
+      "ok": true,
+      "detail": "4 résultat(s)"
+    },
+    {
+      "area": "Recherche",
+      "check": "Recherche par type documentaire : résultats pertinents rattachés à leur dossier",
+      "ok": true,
+      "detail": "6 résultat(s)"
+    },
+    {
+      "area": "Recherche",
+      "check": "Recherche par sous-dossier : résultats pertinents rattachés à leur dossier",
+      "ok": true,
+      "detail": "4 résultat(s)"
+    },
+    {
+      "area": "Mémoire interne",
+      "check": "Ajout d’une note client",
+      "ok": true,
+      "detail": "{\"id\":\"c9069bfc-8c61-46e6-b0f1-4e4c28ee61ca\",\"launch_id\":\"79d03946-2070-441e-8abb-c2c6239631c5\",\"party_type\":\"client\",\"party_name\":\"Partenaire client\""
+    },
+    {
+      "area": "Mémoire interne",
+      "check": "Ajout d’une note fournisseur",
+      "ok": true,
+      "detail": "{\"id\":\"4bdc0358-fd52-4210-b479-2918d961ef60\",\"launch_id\":\"79d03946-2070-441e-8abb-c2c6239631c5\",\"party_type\":\"fournisseur\",\"party_name\":\"Partenaire fo"
+    },
+    {
+      "area": "Mémoire interne",
+      "check": "Ajout d’une note atelier",
+      "ok": true,
+      "detail": "{\"id\":\"9164fbab-d42a-4b26-9a46-821add107b91\",\"launch_id\":\"79d03946-2070-441e-8abb-c2c6239631c5\",\"party_type\":\"atelier\",\"party_name\":\"Partenaire atelie"
+    },
+    {
+      "area": "Mémoire interne",
+      "check": "Lecture des notes Client / Fournisseur / Atelier associées au dossier",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "area": "Client",
+      "check": "Inscription : compte créé au statut pending",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "area": "Client",
+      "check": "Connexion refusée tant que le compte est pending (403 account_pending)",
+      "ok": true,
+      "detail": "{\"detail\":{\"code\":\"account_pending\",\"message\":\"Votre compte est en attente de validation par FRAMATEX.\"}}"
+    },
+    {
+      "area": "Client",
+      "check": "Activation par un administrateur FRAMATEX",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "area": "Client",
+      "check": "Connexion Client A après activation",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "area": "Client",
+      "check": "Mauvais mot de passe client : refus générique (401)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "area": "Sécurité",
+      "check": "Session Client : aucune API interne accessible (401)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "area": "Workflow",
+      "check": "Client : brouillon puis envoi (draft → submitted)",
+      "ok": true,
+      "detail": "{\"id\":\"f595e474-0852-4302-8728-f8db2af9c067\",\"request_number\":\"DR-20261201-83488627\",\"article\":\"Chemise recette\",\"quantite\":500,\"date_souhaitee\":\"2027"
+    },
+    {
+      "area": "Workflow",
+      "check": "Client ne peut pas décider d’un statut métier (accepted refusé)",
+      "ok": true,
+      "detail": "422"
+    },
+    {
+      "area": "Workflow",
+      "check": "FRAMATEX : submitted → under_review → accepted ; accepted terminal (409)",
+      "ok": true,
+      "detail": "409"
+    },
+    {
+      "area": "Workflow",
+      "check": "FRAMATEX : submitted → rejected",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "area": "Workflow",
+      "check": "Statut visible côté Client",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "area": "Client ↔ FRAMATEX",
+      "check": "Pièce demandée : À déposer → Déposé → En vérification → À corriger → V2 → Accepté (versions conservées)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "area": "Sécurité",
+      "check": "Documents internes non publiés : invisibles et non téléchargeables par un Client",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "area": "Client ↔ FRAMATEX",
+      "check": "Partage explicite → visible et téléchargeable par A seulement → retrait effectif, document interne conservé, pièces sensibles exclues",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "area": "Sécurité",
+      "check": "Client B ne voit ni demandes, ni documents, ni pièces demandées, ni partages de A (404)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "area": "Client ↔ FRAMATEX",
+      "check": "Demande Client → acceptation → Dossier Jaune (4 sous-dossiers, article, quantité, référence, date, lien, audit, sans doublon)",
+      "ok": true,
+      "detail": "dossier DR-20261201-2FABC3EB créé une seule fois"
+    },
+    {
+      "area": "Mémoire interne",
+      "check": "Notes internes jamais renvoyées par les API Client",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "area": "Sécurité",
+      "check": "Compte suspendu : session et connexion refusées (403 account_suspended)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "area": "Client",
+      "check": "Déconnexion client : session révoquée",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "area": "FRAMATEX",
+      "check": "Administration : rôle et compte collaborateur créés",
+      "ok": true,
+      "detail": "{\"id\":\"8ab7212d-9f57-4eee-b5b7-4830a5ad668d\",\"name\":\"Contrôle recette\"}{\"id\":\"ea918573-e263-4db3-975e-d766ce5c0363\",\"email\":\"controle@framatex.test\",\"name\":\"Contrôleur recette\",\"active\":true,\"roles\":[\"Contrôle recette\"],\"admin\":false}"
+    },
+    {
+      "area": "FRAMATEX",
+      "check": "Habilitations : commande et sous-dossier jaune affectés au collaborateur",
+      "ok": true,
+      "detail": "{\"launch\":{\"id\":\"4ff10a6e-7aa1-4058-a592-f8f0c97fe8e5\",\"name\":\"Recette modules complémentaires\",\"order_ref\":\"QA-MOD-01\",\"client_name\":\"Client recette\",\"status\":\"À compléter\"},\"folders\":{\"jaune\":[\"document.read\",\"document.review\"]}}"
+    },
+    {
+      "area": "FRAMATEX",
+      "check": "Connexion d’un collaborateur non administrateur",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "area": "Sécurité",
+      "check": "Mot de passe défini par le chef : changement imposé avant tout accès",
+      "ok": true,
+      "detail": "403 200"
+    },
+    {
+      "area": "Sécurité",
+      "check": "Collaborateur : routes d’administration refusées (403) et seule la rubrique autorisée visible",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "area": "Sécurité",
+      "check": "Affectation par commande : retirée puis rétablie, effet immédiat (membre sans affectation refusé)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "area": "Workflow",
+      "check": "Circuit de validation : séparation auteur/valideur, notification, décision",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "area": "Workflow",
+      "check": "Exigences : preuve obligatoire, vérification, ambiguïté résolue avec note",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "area": "Workflow",
+      "check": "Matières : besoin documenté, mouvement commandé, nature inconnue refusée",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "area": "Alertes",
+      "check": "Simulation d’impact non destructive (rien n’est enregistré sans demande)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "area": "Excel",
+      "check": "Import d’un export ORLI (CSV) en lecture seule, sans rapprochement automatique",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "area": "Client ↔ FRAMATEX",
+      "check": "Demande fournisseur suivie en interne (aucun email envoyé) et aperçu client simulé",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "area": "FRAMATEX",
+      "check": "Retours de recette pilote : signalement puis résolution",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "area": "FRAMATEX",
+      "check": "Framatex Assist : guide de procédures déterministe (aucune IA)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "area": "FRAMATEX",
+      "check": "Vues de pilotage, valeurs, revues, administration et publications : réponses 200",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "area": "Audit",
+      "check": "Dépôt, version, validation, commentaire, décisions, statuts, publication, retrait journalisés (auteur, date, action, objet)",
+      "ok": true,
+      "detail": "None opérations journalisées"
+    },
+    {
+      "area": "QR",
+      "check": "Étiquette QR : lien /#/launch/<id> et image PNG générés",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "area": "Navigateur",
+      "check": "Landing : liens vers l’Espace Client et l’Espace FRAMATEX, puis entrée Client",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "area": "Navigateur",
+      "check": "Client : inscription dans l’interface → écran « compte en attente »",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "area": "Navigateur",
+      "check": "FRAMATEX : connexion admin, tableau de bord dans l’ordre demandé, activation du compte Client",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "area": "Navigateur",
+      "check": "Client : connexion, demande en brouillon et demande envoyée depuis le formulaire",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "area": "Navigateur",
+      "check": "FRAMATEX : « Accepter et créer le Dossier Jaune » ouvre le dossier (4 sous-dossiers, origine Client)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "area": "Navigateur",
+      "check": "Checklist Dossier Jaune : 22 pièces visibles dès la création, lien tableau de bord → ligne Bon de livraison, dépôt V1 puis V2, validation Fiche de prix",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "area": "Navigateur",
+      "check": "Doublon : même email déposé deux fois → « Doublon détecté » (dossier, tableau de bord) → décision motivée → Présent",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "area": "Navigateur",
+      "check": "Brouillon soumis → under_review → rejected sur une autre demande, statut Client visible",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "area": "Navigateur",
+      "check": "Client : statut « Acceptée » visible, puis déconnexion",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "area": "Navigateur",
+      "check": "Parcours 1440 px (Client) : 0 erreur JavaScript bloquante",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "area": "Navigateur",
+      "check": "Parcours 1440 px (FRAMATEX) : 0 erreur JavaScript bloquante",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "area": "Navigateur FRAMATEX",
+      "check": "KPI réels, actions prioritaires/manquants/alertes cliquables et quatre sous-dossiers",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "area": "Navigateur FRAMATEX",
+      "check": "Dépôt, SHA-256, V1/V2/V3, commentaire, téléchargement V1, validation et impact par clics",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "area": "Navigateur FRAMATEX",
+      "check": "Cohérence : décision humaine ; Excel initial, formule changée, constante et #REF! déposés via interface",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "area": "Navigateur FRAMATEX",
+      "check": "OCR image, absence de dépôt automatique, confirmation classement/champ, EML sujet/expéditeur/date et engagement",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "area": "Navigateur FRAMATEX",
+      "check": "Recherche ouvrant la bonne version, mémoire atelier et audit filtré par action, via formulaires",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "area": "Navigateur FRAMATEX",
+      "check": "Aucune erreur JS sur les parcours fonctionnels",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "area": "Navigateur Client",
+      "check": "Cycle documentaire complet A/B, correction V2, partage/retrait et compte suspendu (15 étapes)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "area": "Navigateur",
+      "check": "1920 px : landing et entrée Client sans défilement horizontal",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "area": "Navigateur",
+      "check": "1920 px : Espace Client (demandes, documents demandés et transmis, Mes documents, compte)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "area": "Navigateur",
+      "check": "1920 px : Espace FRAMATEX (dashboard, commandes, recherche, audit, mémoire, clients, Dossier Jaune et 4 sous-dossiers)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "area": "Navigateur",
+      "check": "1920 px : 0 erreur JavaScript bloquante",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "area": "Navigateur",
+      "check": "1440 px : landing et entrée Client sans défilement horizontal",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "area": "Navigateur",
+      "check": "1440 px : Espace Client (demandes, documents demandés et transmis, Mes documents, compte)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "area": "Navigateur",
+      "check": "1440 px : Espace FRAMATEX (dashboard, commandes, recherche, audit, mémoire, clients, Dossier Jaune et 4 sous-dossiers)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "area": "Navigateur",
+      "check": "1440 px : 0 erreur JavaScript bloquante",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "area": "Navigateur",
+      "check": "1024 px : landing et entrée Client sans défilement horizontal",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "area": "Navigateur",
+      "check": "1024 px : Espace Client (demandes, documents demandés et transmis, Mes documents, compte)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "area": "Navigateur",
+      "check": "1024 px : Espace FRAMATEX (dashboard, commandes, recherche, audit, mémoire, clients, Dossier Jaune et 4 sous-dossiers)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "area": "Navigateur",
+      "check": "1024 px : 0 erreur JavaScript bloquante",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "area": "Navigateur",
+      "check": "820 px : landing et entrée Client sans défilement horizontal",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "area": "Navigateur",
+      "check": "820 px : Espace Client (demandes, documents demandés et transmis, Mes documents, compte)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "area": "Navigateur",
+      "check": "820 px : Espace FRAMATEX (dashboard, commandes, recherche, audit, mémoire, clients, Dossier Jaune et 4 sous-dossiers)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "area": "Navigateur",
+      "check": "820 px : 0 erreur JavaScript bloquante",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "area": "Navigateur",
+      "check": "390 px : landing et entrée Client sans défilement horizontal",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "area": "Navigateur",
+      "check": "390 px : Espace Client (demandes, documents demandés et transmis, Mes documents, compte)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "area": "Navigateur",
+      "check": "390 px : Espace FRAMATEX (dashboard, commandes, recherche, audit, mémoire, clients, Dossier Jaune et 4 sous-dossiers)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "area": "Navigateur",
+      "check": "390 px : 0 erreur JavaScript bloquante",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "area": "Navigateur résilience",
+      "check": "api_hung : écran borné et bouton Réessayer fonctionnel",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "area": "Navigateur résilience",
+      "check": "api_500 : écran borné et bouton Réessayer fonctionnel",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "area": "Navigateur résilience",
+      "check": "script_mime : écran borné et bouton Réessayer fonctionnel",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "area": "Navigateur résilience",
+      "check": "script_missing : écran borné et bouton Réessayer fonctionnel",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "area": "Navigateur",
+      "check": "Suite Chromium complète exécutée (aucun succès si Playwright/Chrome manque)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "area": "Runtime",
+      "check": "T+0s : même PID, LISTENING et /api/health 200 rapide",
+      "ok": true,
+      "detail": "{'pid': 121501, 'status': 200, 'ms': 5, 'listening': True, 'at': 0, 'elapsed': 0.01, 'ok': True}"
+    },
+    {
+      "area": "Runtime",
+      "check": "T+2s : même PID, LISTENING et /api/health 200 rapide",
+      "ok": true,
+      "detail": "{'pid': 121501, 'status': 200, 'ms': 14, 'listening': True, 'at': 2, 'elapsed': 2.02, 'ok': True}"
+    },
+    {
+      "area": "Runtime",
+      "check": "T+10s : même PID, LISTENING et /api/health 200 rapide",
+      "ok": true,
+      "detail": "{'pid': 121501, 'status': 200, 'ms': 5, 'listening': True, 'at': 10, 'elapsed': 10.01, 'ok': True}"
+    },
+    {
+      "area": "Runtime",
+      "check": "T+30s : même PID, LISTENING et /api/health 200 rapide",
+      "ok": true,
+      "detail": "{'pid': 121501, 'status': 200, 'ms': 5, 'listening': True, 'at': 30, 'elapsed': 30.01, 'ok': True}"
+    },
+    {
+      "area": "Runtime",
+      "check": "T+60s : même PID, LISTENING et /api/health 200 rapide",
+      "ok": true,
+      "detail": "{'pid': 121501, 'status': 200, 'ms': 5, 'listening': True, 'at': 60, 'elapsed': 60.01, 'ok': True}"
+    },
+    {
+      "area": "Runtime",
+      "check": "Login admin.test@framatex.com jetable et Chromium réels : aucun faux succès ni arrêt après sondes",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "area": "Runtime",
+      "check": "Après fermeture du navigateur de test : serveur et trois pages toujours disponibles",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "area": "Base",
+      "check": "PostgreSQL rempli : migration Alembic rejouable sans erreur",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "area": "Base",
+      "check": "PostgreSQL rempli : aucune perte de données",
+      "ok": true,
+      "detail": "{'avant': {'users': 3, 'launches': 9, 'documents': 65, 'document_versions': 81, 'audit_events': 258, 'client_accounts': 5, 'client_order_requests': 7, 'client_document_requests': 2, 'client_shared_documents': 2, 'document_search_index': 19}, 'après': {'users': 3, 'launches': 9, 'documents': 65, 'document_versions': 81, 'audit_events': 258, 'client_accounts': 5, 'client_order_requests': 7, 'client_"
+    }
+  ],
+  "runtime": {
+    "runtime_id": "042ff3b0be0e59f35a1b6f74",
+    "started_at": "2026-12-01T03:17:08.591338+00:00",
+    "checks": [
+      "/ 200",
+      "/espace-client 200",
+      "/espace-framatex 200",
+      "53 assets et types MIME vérifiés",
+      "admin.test@framatex.com : POST login 200 / GET me Administrateur / page et dashboard avec session 200",
+      "Chromium : Client interactif, login admin, dashboard et commandes interactifs"
+    ],
+    "health": [
+      {
+        "pid": 121501,
+        "status": 200,
+        "ms": 5,
+        "listening": true,
+        "at": 0,
+        "elapsed": 0.01,
+        "ok": true
+      },
+      {
+        "pid": 121501,
+        "status": 200,
+        "ms": 14,
+        "listening": true,
+        "at": 2,
+        "elapsed": 2.02,
+        "ok": true
+      },
+      {
+        "pid": 121501,
+        "status": 200,
+        "ms": 5,
+        "listening": true,
+        "at": 10,
+        "elapsed": 10.01,
+        "ok": true
+      },
+      {
+        "pid": 121501,
+        "status": 200,
+        "ms": 5,
+        "listening": true,
+        "at": 30,
+        "elapsed": 30.01,
+        "ok": true
+      },
+      {
+        "pid": 121501,
+        "status": 200,
+        "ms": 5,
+        "listening": true,
+        "at": 60,
+        "elapsed": 60.01,
+        "ok": true
+      }
+    ],
+    "errors": [],
+    "native_windows": false,
+    "status": "ready",
+    "processes": {
+      "before": [],
+      "after_cleanup": [],
+      "stopped_pids": [],
+      "windows_inventory_not_applicable": true
+    },
+    "host": "127.0.0.1",
+    "port": 45987,
+    "url": "http://127.0.0.1:45987/",
+    "pid": 121501,
+    "supervisor_pid": 121500,
+    "process_pid": 121501,
+    "stdout": "/tmp/framat-qa-f9t4y7xc/logs/uvicorn-042ff3b0be0e59f35a1b6f74.out.log",
+    "stderr": "/tmp/framat-qa-f9t4y7xc/logs/uvicorn-042ff3b0be0e59f35a1b6f74.err.log",
+    "email_worker": {
+      "enabled": true,
+      "pid": 121524,
+      "stdout": "/tmp/framat-qa-f9t4y7xc/logs/email-worker-042ff3b0be0e59f35a1b6f74-1.out.log",
+      "stderr": "/tmp/framat-qa-f9t4y7xc/logs/email-worker-042ff3b0be0e59f35a1b6f74-1.err.log",
+      "restarts": 0
+    },
+    "document_worker": {
+      "enabled": false
+    },
+    "latest_health": {
+      "pid": 121501,
+      "status": 200,
+      "ms": 4,
+      "listening": true,
+      "ok": true,
+      "elapsed": 270.13
+    }
+  }
+}

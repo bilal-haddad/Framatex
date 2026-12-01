@@ -1,0 +1,104 @@
+{
+ "config": {
+  "levels": [
+   100
+  ],
+  "sustain": null,
+  "open_requests": 22,
+  "workers": 4,
+  "cpus": 3,
+  "memory_mb": 9968
+ },
+ "phases": [
+  {
+   "phase": "palier",
+   "users": 100,
+   "requests": 310,
+   "wall_s": 7.4,
+   "rps": 41.9,
+   "mean_ms": 1776,
+   "median_ms": 1715,
+   "p95_ms": 3561,
+   "p99_ms": 3823,
+   "max_ms": 3847,
+   "errors": 162,
+   "error_rate": 52.26,
+   "sqlite_locked": 0,
+   "timeouts": 0,
+   "error_samples": [
+    [
+     "création commande",
+     0,
+     "ConnectError: [Errno 111] Connection refused"
+    ],
+    [
+     "création commande",
+     0,
+     "ReadError: [Errno 104] Connection reset by peer"
+    ],
+    [
+     "création commande",
+     0,
+     "RemoteProtocolError: Server disconnected without sending a response."
+    ],
+    [
+     "liste commandes",
+     0,
+     "ReadError: [Errno 104] Connection reset by peer"
+    ],
+    [
+     "liste commandes",
+     0,
+     "RemoteProtocolError: Server disconnected without sending a response."
+    ],
+    [
+     "ouverture commande (22 req.)",
+     0,
+     "ReadError: [Errno 104] Connection reset by peer"
+    ]
+   ],
+   "operations": {
+    "connexion": {
+     "n": 100,
+     "median_ms": 3169,
+     "p95_ms": 3552,
+     "p99_ms": 3605,
+     "errors": 0
+    },
+    "liste commandes": {
+     "n": 100,
+     "median_ms": 1573,
+     "p95_ms": 3816,
+     "p99_ms": 3843,
+     "errors": 62
+    },
+    "création commande": {
+     "n": 100,
+     "median_ms": 529,
+     "p95_ms": 2608,
+     "p99_ms": 3280,
+     "errors": 90
+    },
+    "ouverture commande (22 req.)": {
+     "n": 10,
+     "median_ms": 2994,
+     "p95_ms": 3540,
+     "p99_ms": 3540,
+     "errors": 10
+    }
+   },
+   "cpu_percent_mean": 103.0,
+   "cpu_percent_max": 156.0,
+   "rss_mb_max": 818,
+   "available_mb_min": 5524
+  }
+ ],
+ "stopped_at": 100,
+ "integrity": {
+  "launches_in_db": 10,
+  "creations_acknowledged": 10,
+  "audit_launch_create": 10,
+  "duplicate_names": 0,
+  "documents": 0
+ }
+}

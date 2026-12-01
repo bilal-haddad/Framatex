@@ -1,0 +1,4 @@
+OK  Dossier Jaune Three.js chargé et animé par défilement à 1440 px
+OK  Tissu Three.js chargé, animé et réactif au pointeur à 1440 px
+OK  Carrousel : flèche, indicateur, agrandissement et fermeture par clics réels
+OK  390 px : alternatives statiques présentes, aucun WebGL coûteux ni erreur JS

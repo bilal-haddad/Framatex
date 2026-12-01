@@ -40,9 +40,10 @@ def field(client, launch, key, value, version):
 def test_scenarios_graph_privacy_and_immutable_history():
   with TestClient(app) as c:
     with SessionLocal() as db:
-      admin=Role(name='Administrateur'); rose=Role(name='Collaborateur rose')
+      admin=db.scalar(select(Role).where(Role.name=='Administrateur')) or Role(name='Administrateur')
+      rose=db.scalar(select(Role).where(Role.name=='Collaborateur rose')) or Role(name='Collaborateur rose')
       rose.grants=[RolePermission(action='launch.read'), RolePermission(action='document.read',folder_slug='rose')]
-      tech=Role(name='Lecteur jaune')
+      tech=db.scalar(select(Role).where(Role.name=='Lecteur jaune')) or Role(name='Lecteur jaune')
       tech.grants=[RolePermission(action='launch.read'),RolePermission(action='document.read',folder_slug='jaune')]
       people=[User(email='admin-v10@test.local',name='Administrateur',password_hash=hash_password(PASS),roles=[admin]),
               User(email='rose-v10@test.local',name='Réception',password_hash=hash_password(PASS),roles=[rose]),

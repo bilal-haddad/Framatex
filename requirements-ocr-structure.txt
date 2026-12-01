@@ -1,0 +1,2 @@
+-r requirements-ocr.txt
+paddlex[ocr]>=3.4,<3.5

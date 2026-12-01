@@ -1,0 +1,641 @@
+INFO:     Started server process [209906]
+INFO:     Waiting for application startup.
+INFO:     Application startup complete.
+INFO:     Uvicorn running on http://127.0.0.1:45073 (Press CTRL+C to quit)
+{"request_id": "8fa72cd882408cd3", "method": "GET", "route": "/api/health", "status": 200, "ms": 2.7, "pid": 209906}
+INFO:     127.0.0.1:40616 - "GET /api/health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40618 - "GET /espace-framatex HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40618 - "GET /assets/brand/tokens.css HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40622 - "GET /assets/styles.css HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40624 - "GET /assets/design-019.css HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40638 - "GET /assets/internal.css HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40650 - "GET /assets/brand/dossier.css?v=document-workspace-1 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40622 - "GET /assets/brand/access.css?v=access-2 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40618 - "GET /assets/brand/premium.css?v=ux-premium-1 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40644 - "GET /assets/brand/framatex-app.css HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40624 - "GET /assets/brand/business-memory.css?v=proactive-1 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40638 - "GET /assets/brand/internal-premium.css?v=enterprise-1 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40650 - "GET /assets/brand/email-messaging.css?v=email-1 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40622 - "GET /assets/workflow.js HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40618 - "GET /assets/app.js?v=reliability-1 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40644 - "GET /assets/boot-guard.js?v=runtime-final-1 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40624 - "GET /assets/intake.js?v=document-workspace-1 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40622 - "GET /assets/paper.js HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40650 - "GET /assets/quality.js?v=document-workspace-1 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40618 - "GET /assets/spec.js HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40638 - "GET /assets/mail.js HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40644 - "GET /assets/email-messaging.js?v=email-1 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40622 - "GET /assets/workspace.js HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40618 - "GET /assets/impact_sim.js HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40644 - "GET /assets/assistant.js HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40650 - "GET /assets/materials.js HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40638 - "GET /assets/orli.js HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40624 - "GET /assets/approvals.js HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40622 - "GET /assets/sharing.js HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40618 - "GET /assets/access.js HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40624 - "GET /assets/internal.js?v=document-workspace-1 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40644 - "GET /assets/dossier.js?v=reliability-2 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40638 - "GET /assets/client-workflow-internal.js?v=document-workspace-1 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40650 - "GET /assets/pilot.js HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40618 - "GET /assets/dashboard.js?v=document-workspace-1 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40622 - "GET /assets/document-upload.js?v=reliability-2 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40638 - "GET /assets/runtime-navigation.js?v=runtime-final-1 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40644 - "GET /assets/business-memory.js?v=proactive-1 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40624 - "GET /assets/order-sheet.js?v=sheet-3 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40650 - "GET /assets/premium.js?v=ux-premium-1 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40622 - "GET /assets/access-admin.js?v=reliability-1 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40618 - "GET /assets/internal-premium.js?v=premium-1 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40650 - "GET /assets/document-viewer.js?v=viewer-1 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40624 - "GET /assets/history.js?v=reliability-2 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40644 - "GET /assets/tech-search.js?v=ts-1 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40638 - "GET /assets/trash.js?v=purge-1 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40618 - "GET /assets/brand/fonts/dm-sans-latin-400-normal.woff2 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40644 - "GET /assets/brand/fonts/open-sans-latin-var-normal.woff2 HTTP/1.1" 200 OK
+{"request_id": "626de958f3b1640d", "method": "GET", "route": "/api/auth/me", "status": 401, "ms": 7.8, "pid": 209906}
+INFO:     127.0.0.1:40644 - "GET /api/auth/me HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:40644 - "GET /assets/landing/fabric3d.js?v=cinematic-3d-1 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40638 - "GET /assets/landing/logo-framatex.jpg HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40624 - "GET /assets/landing/redesign/espace-framatex.webp HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40624 - "GET /assets/landing/vendor/three.module.min.js HTTP/1.1" 200 OK
+{"request_id": "83bae7daef83aab7", "method": "POST", "route": "/api/auth/login", "status": 200, "ms": 260.7, "pid": 209906}
+INFO:     127.0.0.1:40624 - "POST /api/auth/login HTTP/1.1" 200 OK
+{"request_id": "2d61c80b9509d3ae", "method": "GET", "route": "/api/auth/me", "status": 200, "ms": 15.6, "pid": 209906}
+INFO:     127.0.0.1:40624 - "GET /api/auth/me HTTP/1.1" 200 OK
+{"request_id": "2970f46b7f68d05d", "method": "GET", "route": "/api/notifications", "status": 200, "ms": 223.9, "pid": 209906}
+INFO:     127.0.0.1:40638 - "GET /api/notifications HTTP/1.1" 200 OK
+{"request_id": "e6f39dc11b0ce190", "method": "GET", "route": "/api/admin/client-order-requests", "status": 200, "ms": 230.9, "pid": 209906}
+INFO:     127.0.0.1:40644 - "GET /api/admin/client-order-requests HTTP/1.1" 200 OK
+{"request_id": "49526d4cd6d5fa28", "method": "GET", "route": "/api/workspace/dashboard", "status": 200, "ms": 247.1, "pid": 209906}
+INFO:     127.0.0.1:40624 - "GET /api/workspace/dashboard HTTP/1.1" 200 OK
+{"request_id": "3922bfe6eb889cea", "method": "POST", "route": "/api/launches", "status": 201, "ms": 32.5, "pid": 209906}
+INFO:     127.0.0.1:46042 - "POST /api/launches HTTP/1.1" 201 Created
+{"request_id": "e8a0591729640410", "method": "POST", "route": "/api/launches", "status": 201, "ms": 12.3, "pid": 209906}
+INFO:     127.0.0.1:46042 - "POST /api/launches HTTP/1.1" 201 Created
+{"request_id": "8123e91ce09a8a0e", "method": "POST", "route": "/api/launches", "status": 201, "ms": 11.4, "pid": 209906}
+INFO:     127.0.0.1:46042 - "POST /api/launches HTTP/1.1" 201 Created
+{"request_id": "eb589636880fe840", "method": "POST", "route": "/api/launches", "status": 201, "ms": 9.6, "pid": 209906}
+INFO:     127.0.0.1:46042 - "POST /api/launches HTTP/1.1" 201 Created
+{"request_id": "53133753be373056", "method": "POST", "route": "/api/launches/{launch_id}/documents", "status": 201, "ms": 24.8, "pid": 209906}
+INFO:     127.0.0.1:46042 - "POST /api/launches/8e8fb55c-408f-4e02-84d5-625edcde903a/documents HTTP/1.1" 201 Created
+{"request_id": "cee04adf401f24c6", "method": "POST", "route": "/api/launches/{launch_id}/documents", "status": 201, "ms": 16.1, "pid": 209906}
+INFO:     127.0.0.1:46042 - "POST /api/launches/8e8fb55c-408f-4e02-84d5-625edcde903a/documents HTTP/1.1" 201 Created
+{"request_id": "886b8fb5afc8f6a5", "method": "POST", "route": "/api/launches/{launch_id}/documents", "status": 201, "ms": 14.8, "pid": 209906}
+INFO:     127.0.0.1:46042 - "POST /api/launches/77c635f4-d052-4870-8917-8d80ca2e347e/documents HTTP/1.1" 201 Created
+{"request_id": "658b84541b364309", "method": "GET", "route": "/api/admin/access/catalog", "status": 200, "ms": 41.9, "pid": 209906}
+INFO:     127.0.0.1:40624 - "GET /api/admin/access/catalog HTTP/1.1" 200 OK
+{"request_id": "01d26acf203877e2", "method": "GET", "route": "/api/admin/collaborators", "status": 200, "ms": 13.2, "pid": 209906}
+INFO:     127.0.0.1:40624 - "GET /api/admin/collaborators HTTP/1.1" 200 OK
+{"request_id": "319cff5e7beebe61", "method": "POST", "route": "/api/admin/collaborators", "status": 201, "ms": 74.6, "pid": 209906}
+INFO:     127.0.0.1:40624 - "POST /api/admin/collaborators HTTP/1.1" 201 Created
+{"request_id": "d4d1d91c92b70ffc", "method": "GET", "route": "/api/admin/collaborators", "status": 200, "ms": 11.6, "pid": 209906}
+INFO:     127.0.0.1:40624 - "GET /api/admin/collaborators HTTP/1.1" 200 OK
+{"request_id": "c1d79bef932b4c48", "method": "POST", "route": "/api/admin/collaborators", "status": 201, "ms": 49.7, "pid": 209906}
+INFO:     127.0.0.1:40624 - "POST /api/admin/collaborators HTTP/1.1" 201 Created
+{"request_id": "098075a6cc63a952", "method": "GET", "route": "/api/admin/collaborators", "status": 200, "ms": 16.1, "pid": 209906}
+INFO:     127.0.0.1:40624 - "GET /api/admin/collaborators HTTP/1.1" 200 OK
+{"request_id": "9aa8d7ec3803a23d", "method": "POST", "route": "/api/admin/collaborators", "status": 201, "ms": 65.0, "pid": 209906}
+INFO:     127.0.0.1:40624 - "POST /api/admin/collaborators HTTP/1.1" 201 Created
+{"request_id": "4b3c3a5f002c8a86", "method": "GET", "route": "/api/admin/collaborators", "status": 200, "ms": 25.7, "pid": 209906}
+INFO:     127.0.0.1:40624 - "GET /api/admin/collaborators HTTP/1.1" 200 OK
+{"request_id": "c85e13267ff2737f", "method": "GET", "route": "/api/admin/collaborators", "status": 200, "ms": 15.9, "pid": 209906}
+INFO:     127.0.0.1:46042 - "GET /api/admin/collaborators HTTP/1.1" 200 OK
+INFO:     127.0.0.1:46050 - "GET /espace-framatex HTTP/1.1" 200 OK
+INFO:     127.0.0.1:46050 - "GET /assets/brand/tokens.css HTTP/1.1" 200 OK
+INFO:     127.0.0.1:46064 - "GET /assets/styles.css HTTP/1.1" 200 OK
+INFO:     127.0.0.1:46064 - "GET /assets/brand/access.css?v=access-2 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:46072 - "GET /assets/design-019.css HTTP/1.1" 200 OK
+INFO:     127.0.0.1:46050 - "GET /assets/brand/premium.css?v=ux-premium-1 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:46104 - "GET /assets/brand/dossier.css?v=document-workspace-1 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:46096 - "GET /assets/brand/framatex-app.css HTTP/1.1" 200 OK
+INFO:     127.0.0.1:46088 - "GET /assets/internal.css HTTP/1.1" 200 OK
+INFO:     127.0.0.1:46064 - "GET /assets/brand/business-memory.css?v=proactive-1 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:46072 - "GET /assets/brand/internal-premium.css?v=enterprise-1 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:46050 - "GET /assets/boot-guard.js?v=runtime-final-1 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:46088 - "GET /assets/app.js?v=reliability-1 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:46104 - "GET /assets/brand/email-messaging.css?v=email-1 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:46096 - "GET /assets/workflow.js HTTP/1.1" 200 OK
+INFO:     127.0.0.1:46064 - "GET /assets/quality.js?v=document-workspace-1 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:46050 - "GET /assets/paper.js HTTP/1.1" 200 OK
+INFO:     127.0.0.1:46088 - "GET /assets/mail.js HTTP/1.1" 200 OK
+INFO:     127.0.0.1:46104 - "GET /assets/spec.js HTTP/1.1" 200 OK
+INFO:     127.0.0.1:46072 - "GET /assets/intake.js?v=document-workspace-1 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:46064 - "GET /assets/workspace.js HTTP/1.1" 200 OK
+INFO:     127.0.0.1:46096 - "GET /assets/email-messaging.js?v=email-1 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:46096 - "GET /assets/impact_sim.js HTTP/1.1" 200 OK
+INFO:     127.0.0.1:46072 - "GET /assets/assistant.js HTTP/1.1" 200 OK
+INFO:     127.0.0.1:46088 - "GET /assets/materials.js HTTP/1.1" 200 OK
+INFO:     127.0.0.1:46050 - "GET /assets/orli.js HTTP/1.1" 200 OK
+INFO:     127.0.0.1:46104 - "GET /assets/approvals.js HTTP/1.1" 200 OK
+INFO:     127.0.0.1:46064 - "GET /assets/sharing.js HTTP/1.1" 200 OK
+INFO:     127.0.0.1:46096 - "GET /assets/pilot.js HTTP/1.1" 200 OK
+INFO:     127.0.0.1:46072 - "GET /assets/access.js HTTP/1.1" 200 OK
+INFO:     127.0.0.1:46050 - "GET /assets/internal.js?v=document-workspace-1 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:46104 - "GET /assets/dossier.js?v=reliability-2 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:46088 - "GET /assets/client-workflow-internal.js?v=document-workspace-1 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:46064 - "GET /assets/brand/fonts/dm-sans-latin-400-normal.woff2 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:46096 - "GET /assets/dashboard.js?v=document-workspace-1 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:46088 - "GET /assets/premium.js?v=ux-premium-1 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:46072 - "GET /assets/document-upload.js?v=reliability-2 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:46050 - "GET /assets/runtime-navigation.js?v=runtime-final-1 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:46104 - "GET /assets/order-sheet.js?v=sheet-3 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:46064 - "GET /assets/business-memory.js?v=proactive-1 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:46064 - "GET /assets/trash.js?v=purge-1 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:46050 - "GET /assets/internal-premium.js?v=premium-1 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:46072 - "GET /assets/access-admin.js?v=reliability-1 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:46096 - "GET /assets/document-viewer.js?v=viewer-1 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:46088 - "GET /assets/history.js?v=reliability-2 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:46104 - "GET /assets/tech-search.js?v=ts-1 HTTP/1.1" 200 OK
+{"request_id": "4398247b4fd7e6a3", "method": "GET", "route": "/api/auth/me", "status": 401, "ms": 2.1, "pid": 209906}
+INFO:     127.0.0.1:46104 - "GET /api/auth/me HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:46104 - "GET /assets/brand/fonts/open-sans-latin-var-normal.woff2 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:46104 - "GET /assets/landing/fabric3d.js?v=cinematic-3d-1 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:46050 - "GET /assets/landing/logo-framatex.jpg HTTP/1.1" 200 OK
+INFO:     127.0.0.1:46088 - "GET /assets/landing/redesign/espace-framatex.webp HTTP/1.1" 200 OK
+INFO:     127.0.0.1:46088 - "GET /assets/landing/vendor/three.module.min.js HTTP/1.1" 200 OK
+{"request_id": "f818279d1e84ec2a", "method": "POST", "route": "/api/auth/login", "status": 200, "ms": 187.8, "pid": 209906}
+INFO:     127.0.0.1:46088 - "POST /api/auth/login HTTP/1.1" 200 OK
+{"request_id": "171c42eed2f3d3ab", "method": "GET", "route": "/api/auth/me", "status": 200, "ms": 7.9, "pid": 209906}
+INFO:     127.0.0.1:46088 - "GET /api/auth/me HTTP/1.1" 200 OK
+{"request_id": "1442250a3a9a7f7c", "method": "GET", "route": "/api/workspace/launches", "status": 403, "ms": 10.2, "pid": 209906}
+INFO:     127.0.0.1:56694 - "GET /api/workspace/launches HTTP/1.1" 403 Forbidden
+{"request_id": "8201b6cf391ddb7d", "method": "GET", "route": "/api/notifications", "status": 200, "ms": 18.1, "pid": 209906}
+INFO:     127.0.0.1:56700 - "GET /api/notifications HTTP/1.1" 200 OK
+{"request_id": "b3661f7449687ffd", "method": "POST", "route": "/api/account/password", "status": 200, "ms": 137.3, "pid": 209906}
+INFO:     127.0.0.1:56712 - "POST /api/account/password HTTP/1.1" 200 OK
+{"request_id": "ca3750360aa3e9fb", "method": "GET", "route": "/api/auth/me", "status": 200, "ms": 12.0, "pid": 209906}
+INFO:     127.0.0.1:56712 - "GET /api/auth/me HTTP/1.1" 200 OK
+{"request_id": "d418fb867d96d26f", "method": "GET", "route": "/api/account", "status": 200, "ms": 11.1, "pid": 209906}
+INFO:     127.0.0.1:56724 - "GET /api/account HTTP/1.1" 200 OK
+{"request_id": "8c30ef43fe2eb8b6", "method": "GET", "route": "/api/notifications", "status": 200, "ms": 25.0, "pid": 209906}
+INFO:     127.0.0.1:56730 - "GET /api/notifications HTTP/1.1" 200 OK
+{"request_id": "9565497f34c83e65", "method": "GET", "route": "/api/workspace/dashboard", "status": 200, "ms": 83.8, "pid": 209906}
+INFO:     127.0.0.1:56712 - "GET /api/workspace/dashboard HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56738 - "GET /espace-framatex HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56738 - "GET /assets/brand/tokens.css HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56752 - "GET /assets/design-019.css HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56742 - "GET /assets/styles.css HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56762 - "GET /assets/internal.css HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56772 - "GET /assets/brand/framatex-app.css HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56776 - "GET /assets/brand/dossier.css?v=document-workspace-1 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56738 - "GET /assets/brand/premium.css?v=ux-premium-1 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56752 - "GET /assets/brand/internal-premium.css?v=enterprise-1 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56762 - "GET /assets/brand/access.css?v=access-2 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56742 - "GET /assets/brand/business-memory.css?v=proactive-1 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56752 - "GET /assets/quality.js?v=document-workspace-1 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56762 - "GET /assets/workflow.js HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56738 - "GET /assets/intake.js?v=document-workspace-1 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56772 - "GET /assets/boot-guard.js?v=runtime-final-1 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56742 - "GET /assets/app.js?v=reliability-1 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56776 - "GET /assets/brand/email-messaging.css?v=email-1 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56752 - "GET /assets/paper.js HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56738 - "GET /assets/workspace.js HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56742 - "GET /assets/spec.js HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56762 - "GET /assets/mail.js HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56776 - "GET /assets/impact_sim.js HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56772 - "GET /assets/email-messaging.js?v=email-1 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56752 - "GET /assets/assistant.js HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56742 - "GET /assets/orli.js HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56738 - "GET /assets/materials.js HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56772 - "GET /assets/access.js HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56776 - "GET /assets/sharing.js HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56762 - "GET /assets/approvals.js HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56752 - "GET /assets/pilot.js HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56738 - "GET /assets/internal.js?v=document-workspace-1 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56742 - "GET /assets/client-workflow-internal.js?v=document-workspace-1 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56772 - "GET /assets/brand/fonts/dm-sans-latin-400-normal.woff2 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56738 - "GET /assets/premium.js?v=ux-premium-1 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56772 - "GET /assets/order-sheet.js?v=sheet-3 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56762 - "GET /assets/dashboard.js?v=document-workspace-1 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56752 - "GET /assets/dossier.js?v=reliability-2 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56742 - "GET /assets/document-upload.js?v=reliability-2 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56776 - "GET /assets/runtime-navigation.js?v=runtime-final-1 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56772 - "GET /assets/business-memory.js?v=proactive-1 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56742 - "GET /assets/tech-search.js?v=ts-1 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56762 - "GET /assets/document-viewer.js?v=viewer-1 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56738 - "GET /assets/internal-premium.js?v=premium-1 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56776 - "GET /assets/access-admin.js?v=reliability-1 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56752 - "GET /assets/history.js?v=reliability-2 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56742 - "GET /assets/trash.js?v=purge-1 HTTP/1.1" 200 OK
+{"request_id": "36dfd1b36305fb24", "method": "GET", "route": "/api/auth/me", "status": 401, "ms": 4.1, "pid": 209906}
+INFO:     127.0.0.1:56742 - "GET /api/auth/me HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:56776 - "GET /assets/brand/fonts/open-sans-latin-var-normal.woff2 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56776 - "GET /assets/landing/fabric3d.js?v=cinematic-3d-1 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56742 - "GET /assets/landing/redesign/espace-framatex.webp HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56752 - "GET /assets/landing/logo-framatex.jpg HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56742 - "GET /assets/landing/vendor/three.module.min.js HTTP/1.1" 200 OK
+{"request_id": "3b108f7a7fe6e4e7", "method": "POST", "route": "/api/auth/login", "status": 200, "ms": 117.5, "pid": 209906}
+INFO:     127.0.0.1:56742 - "POST /api/auth/login HTTP/1.1" 200 OK
+{"request_id": "12d45abe0a611eab", "method": "GET", "route": "/api/auth/me", "status": 200, "ms": 13.8, "pid": 209906}
+INFO:     127.0.0.1:56742 - "GET /api/auth/me HTTP/1.1" 200 OK
+{"request_id": "70ed62381d93360a", "method": "GET", "route": "/api/workspace/launches", "status": 403, "ms": 17.2, "pid": 209906}
+INFO:     127.0.0.1:56998 - "GET /api/workspace/launches HTTP/1.1" 403 Forbidden
+{"request_id": "9653df275f369fc8", "method": "GET", "route": "/api/notifications", "status": 200, "ms": 10.8, "pid": 209906}
+INFO:     127.0.0.1:57000 - "GET /api/notifications HTTP/1.1" 200 OK
+{"request_id": "0c86448811d4ded7", "method": "POST", "route": "/api/account/password", "status": 200, "ms": 200.4, "pid": 209906}
+INFO:     127.0.0.1:56742 - "POST /api/account/password HTTP/1.1" 200 OK
+{"request_id": "f77764727cf0a29f", "method": "GET", "route": "/api/auth/me", "status": 200, "ms": 13.2, "pid": 209906}
+INFO:     127.0.0.1:56742 - "GET /api/auth/me HTTP/1.1" 200 OK
+{"request_id": "becd2b1500ce7dfb", "method": "GET", "route": "/api/notifications", "status": 200, "ms": 39.7, "pid": 209906}
+INFO:     127.0.0.1:57016 - "GET /api/notifications HTTP/1.1" 200 OK
+{"request_id": "4be9e094ad2ce19a", "method": "GET", "route": "/api/account", "status": 200, "ms": 50.1, "pid": 209906}
+INFO:     127.0.0.1:57006 - "GET /api/account HTTP/1.1" 200 OK
+{"request_id": "2588d75a1a405a26", "method": "GET", "route": "/api/workspace/dashboard", "status": 200, "ms": 71.1, "pid": 209906}
+INFO:     127.0.0.1:56742 - "GET /api/workspace/dashboard HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57026 - "GET /espace-framatex HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57026 - "GET /assets/brand/tokens.css HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57028 - "GET /assets/styles.css HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57040 - "GET /assets/internal.css HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57034 - "GET /assets/design-019.css HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57026 - "GET /assets/brand/premium.css?v=ux-premium-1 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57040 - "GET /assets/brand/business-memory.css?v=proactive-1 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57028 - "GET /assets/brand/access.css?v=access-2 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57034 - "GET /assets/brand/internal-premium.css?v=enterprise-1 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57046 - "GET /assets/brand/framatex-app.css HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57048 - "GET /assets/brand/dossier.css?v=document-workspace-1 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57026 - "GET /assets/brand/email-messaging.css?v=email-1 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57028 - "GET /assets/app.js?v=reliability-1 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57034 - "GET /assets/boot-guard.js?v=runtime-final-1 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57040 - "GET /assets/quality.js?v=document-workspace-1 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57046 - "GET /assets/workflow.js HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57026 - "GET /assets/paper.js HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57048 - "GET /assets/intake.js?v=document-workspace-1 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57028 - "GET /assets/spec.js HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57040 - "GET /assets/mail.js HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57026 - "GET /assets/workspace.js HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57046 - "GET /assets/impact_sim.js HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57048 - "GET /assets/email-messaging.js?v=email-1 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57034 - "GET /assets/assistant.js HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57028 - "GET /assets/orli.js HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57046 - "GET /assets/approvals.js HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57040 - "GET /assets/materials.js HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57026 - "GET /assets/sharing.js HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57048 - "GET /assets/access.js HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57028 - "GET /assets/pilot.js HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57034 - "GET /assets/brand/fonts/dm-sans-latin-400-normal.woff2 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57040 - "GET /assets/internal.js?v=document-workspace-1 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57046 - "GET /assets/dossier.js?v=reliability-2 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57026 - "GET /assets/client-workflow-internal.js?v=document-workspace-1 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57048 - "GET /assets/document-upload.js?v=reliability-2 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57034 - "GET /assets/premium.js?v=ux-premium-1 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57028 - "GET /assets/dashboard.js?v=document-workspace-1 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57046 - "GET /assets/business-memory.js?v=proactive-1 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57040 - "GET /assets/runtime-navigation.js?v=runtime-final-1 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57034 - "GET /assets/internal-premium.js?v=premium-1 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57048 - "GET /assets/access-admin.js?v=reliability-1 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57026 - "GET /assets/order-sheet.js?v=sheet-3 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57028 - "GET /assets/document-viewer.js?v=viewer-1 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57040 - "GET /assets/trash.js?v=purge-1 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57046 - "GET /assets/history.js?v=reliability-2 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57034 - "GET /assets/tech-search.js?v=ts-1 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57046 - "GET /assets/brand/fonts/open-sans-latin-var-normal.woff2 HTTP/1.1" 200 OK
+{"request_id": "0e0e53acf1b30d2e", "method": "GET", "route": "/api/auth/me", "status": 401, "ms": 1.6, "pid": 209906}
+INFO:     127.0.0.1:57034 - "GET /api/auth/me HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:57034 - "GET /assets/landing/fabric3d.js?v=cinematic-3d-1 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57040 - "GET /assets/landing/logo-framatex.jpg HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57046 - "GET /assets/landing/redesign/espace-framatex.webp HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57046 - "GET /assets/landing/vendor/three.module.min.js HTTP/1.1" 200 OK
+{"request_id": "955da206ef6ac437", "method": "GET", "route": "/api/notifications", "status": 200, "ms": 7.1, "pid": 209906}
+INFO:     127.0.0.1:57056 - "GET /api/notifications HTTP/1.1" 200 OK
+{"request_id": "3e0af6f7d4f412bd", "method": "POST", "route": "/api/auth/login", "status": 200, "ms": 149.0, "pid": 209906}
+INFO:     127.0.0.1:57046 - "POST /api/auth/login HTTP/1.1" 200 OK
+{"request_id": "b2b7bd1bd5212703", "method": "GET", "route": "/api/auth/me", "status": 200, "ms": 42.2, "pid": 209906}
+INFO:     127.0.0.1:57046 - "GET /api/auth/me HTTP/1.1" 200 OK
+{"request_id": "c6092215500392fa", "method": "GET", "route": "/api/workspace/launches", "status": 403, "ms": 10.9, "pid": 209906}
+INFO:     127.0.0.1:57072 - "GET /api/workspace/launches HTTP/1.1" 403 Forbidden
+{"request_id": "50e6dcf8bb309da1", "method": "GET", "route": "/api/notifications", "status": 200, "ms": 6.4, "pid": 209906}
+INFO:     127.0.0.1:33402 - "GET /api/notifications HTTP/1.1" 200 OK
+{"request_id": "f1b2413f36b79ace", "method": "POST", "route": "/api/account/password", "status": 200, "ms": 272.8, "pid": 209906}
+INFO:     127.0.0.1:57046 - "POST /api/account/password HTTP/1.1" 200 OK
+{"request_id": "6aaf9f2072b047ba", "method": "GET", "route": "/api/auth/me", "status": 200, "ms": 10.6, "pid": 209906}
+INFO:     127.0.0.1:57046 - "GET /api/auth/me HTTP/1.1" 200 OK
+{"request_id": "bb5d5d8f6d8906c6", "method": "GET", "route": "/api/notifications", "status": 200, "ms": 16.9, "pid": 209906}
+INFO:     127.0.0.1:33426 - "GET /api/notifications HTTP/1.1" 200 OK
+{"request_id": "9c45c0cdd19e91bd", "method": "GET", "route": "/api/account", "status": 200, "ms": 25.2, "pid": 209906}
+INFO:     127.0.0.1:33410 - "GET /api/account HTTP/1.1" 200 OK
+{"request_id": "759ad833e4a442f4", "method": "GET", "route": "/api/workspace/dashboard", "status": 200, "ms": 41.7, "pid": 209906}
+INFO:     127.0.0.1:57046 - "GET /api/workspace/dashboard HTTP/1.1" 200 OK
+{"request_id": "e97328c7affb5cc7", "method": "GET", "route": "/api/workspace/launches", "status": 200, "ms": 57.2, "pid": 209906}
+INFO:     127.0.0.1:33436 - "GET /api/workspace/launches?with_alert=false&limit=51 HTTP/1.1" 200 OK
+{"request_id": "8f4bd346682274a4", "method": "GET", "route": "/api/workspace/launches", "status": 200, "ms": 21.6, "pid": 209906}
+INFO:     127.0.0.1:33436 - "GET /api/workspace/launches?q=CMD-001&with_alert=false&limit=51 HTTP/1.1" 200 OK
+{"request_id": "564a745eccd6a82e", "method": "GET", "route": "/api/auth/me", "status": 200, "ms": 54.3, "pid": 209906}
+INFO:     127.0.0.1:33436 - "GET /api/auth/me HTTP/1.1" 200 OK
+{"request_id": "d7a3bb628ea50285", "method": "GET", "route": "/api/launches/{launch_id}/experience-notes", "status": 200, "ms": 68.4, "pid": 209906}
+INFO:     127.0.0.1:33450 - "GET /api/launches/8e8fb55c-408f-4e02-84d5-625edcde903a/experience-notes HTTP/1.1" 200 OK
+{"request_id": "677831ec5fc82617", "method": "GET", "route": "/api/launches/{launch_id}/duplicates", "status": 200, "ms": 85.7, "pid": 209906}
+INFO:     127.0.0.1:33446 - "GET /api/launches/8e8fb55c-408f-4e02-84d5-625edcde903a/duplicates HTTP/1.1" 200 OK
+{"request_id": "7338755e677a8070", "method": "GET", "route": "/api/launches/{launch_id}/operations", "status": 200, "ms": 86.6, "pid": 209906}
+INFO:     127.0.0.1:33442 - "GET /api/launches/8e8fb55c-408f-4e02-84d5-625edcde903a/operations HTTP/1.1" 200 OK
+{"request_id": "9bc6b3720f947239", "method": "GET", "route": "/api/workspace/activity", "status": 200, "ms": 92.3, "pid": 209906}
+INFO:     127.0.0.1:33460 - "GET /api/workspace/activity?launch_id=8e8fb55c-408f-4e02-84d5-625edcde903a&limit=40 HTTP/1.1" 200 OK
+{"request_id": "93c0505fc5cab32e", "method": "GET", "route": "/api/launches/{launch_id}/completeness", "status": 200, "ms": 52.6, "pid": 209906}
+INFO:     127.0.0.1:33464 - "GET /api/launches/8e8fb55c-408f-4e02-84d5-625edcde903a/completeness HTTP/1.1" 200 OK
+{"request_id": "589f2d88a9bcdf36", "method": "GET", "route": "/api/launches/{launch_id}/partners", "status": 200, "ms": 31.2, "pid": 209906}
+INFO:     127.0.0.1:33460 - "GET /api/launches/8e8fb55c-408f-4e02-84d5-625edcde903a/partners?include_memory=true HTTP/1.1" 200 OK
+{"request_id": "f7e4ccff54d9af86", "method": "GET", "route": "/api/launches/{launch_id}", "status": 200, "ms": 75.8, "pid": 209906}
+INFO:     127.0.0.1:33436 - "GET /api/launches/8e8fb55c-408f-4e02-84d5-625edcde903a HTTP/1.1" 200 OK
+{"request_id": "9eda414e58433cc3", "method": "GET", "route": "/api/launches/{launch_id}/reviews", "status": 200, "ms": 72.4, "pid": 209906}
+INFO:     127.0.0.1:33450 - "GET /api/launches/8e8fb55c-408f-4e02-84d5-625edcde903a/reviews HTTP/1.1" 200 OK
+{"request_id": "43c3fd05ea0ee1b6", "method": "GET", "route": "/api/workspace/business-memory/options", "status": 200, "ms": 6.6, "pid": 209906}
+INFO:     127.0.0.1:33450 - "GET /api/workspace/business-memory/options HTTP/1.1" 200 OK
+{"request_id": "6a23d2f7d0989c23", "method": "GET", "route": "/api/launches/{launch_id}/sheet", "status": 200, "ms": 19.3, "pid": 209906}
+INFO:     127.0.0.1:33450 - "GET /api/launches/8e8fb55c-408f-4e02-84d5-625edcde903a/sheet HTTP/1.1" 200 OK
+INFO:     127.0.0.1:33450 - "GET /assets/brand/fonts/open-sans-latin-var-italic.woff2 HTTP/1.1" 200 OK
+{"request_id": "35c014f914f32422", "method": "GET", "route": "/api/notifications", "status": 200, "ms": 10.4, "pid": 209906}
+INFO:     127.0.0.1:33470 - "GET /api/notifications HTTP/1.1" 200 OK
+{"request_id": "d69688f42c451d0c", "method": "GET", "route": "/api/workspace/business-memory/options", "status": 200, "ms": 9.0, "pid": 209906}
+INFO:     127.0.0.1:33450 - "GET /api/workspace/business-memory/options HTTP/1.1" 200 OK
+{"request_id": "134cce370cf04742", "method": "GET", "route": "/api/launches/{launch_id}/sheet", "status": 200, "ms": 13.9, "pid": 209906}
+INFO:     127.0.0.1:33450 - "GET /api/launches/8e8fb55c-408f-4e02-84d5-625edcde903a/sheet HTTP/1.1" 200 OK
+{"request_id": "66ef77b99f6d28ce", "method": "GET", "route": "/api/admin/launches/{launch_id}/assignments", "status": 200, "ms": 23.4, "pid": 209906}
+INFO:     127.0.0.1:33450 - "GET /api/admin/launches/8e8fb55c-408f-4e02-84d5-625edcde903a/assignments HTTP/1.1" 200 OK
+{"request_id": "c77ec0614a342733", "method": "GET", "route": "/api/workspace/launches", "status": 200, "ms": 63.5, "pid": 209906}
+INFO:     127.0.0.1:33436 - "GET /api/workspace/launches HTTP/1.1" 200 OK
+{"request_id": "ef1c5c1cf3b6e662", "method": "PUT", "route": "/api/admin/launches/{launch_id}/assignments", "status": 200, "ms": 51.5, "pid": 209906}
+INFO:     127.0.0.1:33436 - "PUT /api/admin/launches/8e8fb55c-408f-4e02-84d5-625edcde903a/assignments HTTP/1.1" 200 OK
+{"request_id": "8f10ff14fb581ce0", "method": "GET", "route": "/api/auth/me", "status": 200, "ms": 19.0, "pid": 209906}
+INFO:     127.0.0.1:33436 - "GET /api/auth/me HTTP/1.1" 200 OK
+{"request_id": "c08badcd35331de5", "method": "GET", "route": "/api/launches/{launch_id}/experience-notes", "status": 200, "ms": 47.3, "pid": 209906}
+INFO:     127.0.0.1:33464 - "GET /api/launches/8e8fb55c-408f-4e02-84d5-625edcde903a/experience-notes HTTP/1.1" 200 OK
+{"request_id": "c99db61f24716acd", "method": "GET", "route": "/api/launches/{launch_id}/duplicates", "status": 200, "ms": 63.1, "pid": 209906}
+INFO:     127.0.0.1:33460 - "GET /api/launches/8e8fb55c-408f-4e02-84d5-625edcde903a/duplicates HTTP/1.1" 200 OK
+{"request_id": "e35165004be4635a", "method": "GET", "route": "/api/workspace/activity", "status": 200, "ms": 78.3, "pid": 209906}
+INFO:     127.0.0.1:33442 - "GET /api/workspace/activity?launch_id=8e8fb55c-408f-4e02-84d5-625edcde903a&limit=40 HTTP/1.1" 200 OK
+{"request_id": "d271b37de5da6127", "method": "GET", "route": "/api/launches/{launch_id}/operations", "status": 200, "ms": 90.4, "pid": 209906}
+INFO:     127.0.0.1:33450 - "GET /api/launches/8e8fb55c-408f-4e02-84d5-625edcde903a/operations HTTP/1.1" 200 OK
+{"request_id": "1c4f9be9e9f0d24d", "method": "GET", "route": "/api/launches/{launch_id}/completeness", "status": 200, "ms": 67.8, "pid": 209906}
+INFO:     127.0.0.1:33446 - "GET /api/launches/8e8fb55c-408f-4e02-84d5-625edcde903a/completeness HTTP/1.1" 200 OK
+{"request_id": "84d7c1504d11566d", "method": "GET", "route": "/api/launches/{launch_id}", "status": 200, "ms": 79.8, "pid": 209906}
+INFO:     127.0.0.1:33436 - "GET /api/launches/8e8fb55c-408f-4e02-84d5-625edcde903a HTTP/1.1" 200 OK
+{"request_id": "0fb381164d8c2153", "method": "GET", "route": "/api/launches/{launch_id}/partners", "status": 200, "ms": 27.3, "pid": 209906}
+INFO:     127.0.0.1:33450 - "GET /api/launches/8e8fb55c-408f-4e02-84d5-625edcde903a/partners?include_memory=true HTTP/1.1" 200 OK
+{"request_id": "6237e8e00b6631b3", "method": "GET", "route": "/api/launches/{launch_id}/reviews", "status": 200, "ms": 74.0, "pid": 209906}
+INFO:     127.0.0.1:33464 - "GET /api/launches/8e8fb55c-408f-4e02-84d5-625edcde903a/reviews HTTP/1.1" 200 OK
+{"request_id": "12b3305248f90bab", "method": "PUT", "route": "/api/admin/collaborators/{user_id}/assignments/{launch_id}", "status": 200, "ms": 92.9, "pid": 209906}
+INFO:     127.0.0.1:33480 - "PUT /api/admin/collaborators/e27a71e9-f686-4c98-82b5-f5dc7fc3bf34/assignments/efc9955a-3d03-4833-bd17-70fa00489a5e HTTP/1.1" 200 OK
+{"request_id": "f71f6414ed92cac5", "method": "GET", "route": "/api/workspace/business-memory/options", "status": 200, "ms": 13.0, "pid": 209906}
+INFO:     127.0.0.1:33464 - "GET /api/workspace/business-memory/options HTTP/1.1" 200 OK
+{"request_id": "037bfb6afe067523", "method": "GET", "route": "/api/launches/{launch_id}/sheet", "status": 200, "ms": 27.0, "pid": 209906}
+INFO:     127.0.0.1:33450 - "GET /api/launches/8e8fb55c-408f-4e02-84d5-625edcde903a/sheet HTTP/1.1" 200 OK
+{"request_id": "76a6a2dfebdcca93", "method": "PUT", "route": "/api/admin/collaborators/{user_id}/assignments/{launch_id}", "status": 200, "ms": 48.5, "pid": 209906}
+INFO:     127.0.0.1:33480 - "PUT /api/admin/collaborators/c67b3d9b-5fde-448f-82d2-a9c141a1b950/assignments/77c635f4-d052-4870-8917-8d80ca2e347e HTTP/1.1" 200 OK
+INFO:     127.0.0.1:33470 - "GET /espace-framatex HTTP/1.1" 200 OK
+INFO:     127.0.0.1:33494 - "GET /assets/design-019.css HTTP/1.1" 200 OK
+INFO:     127.0.0.1:33500 - "GET /assets/internal.css HTTP/1.1" 200 OK
+INFO:     127.0.0.1:33470 - "GET /assets/brand/tokens.css HTTP/1.1" 200 OK
+INFO:     127.0.0.1:33502 - "GET /assets/brand/framatex-app.css HTTP/1.1" 200 OK
+INFO:     127.0.0.1:33508 - "GET /assets/brand/dossier.css?v=document-workspace-1 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:33482 - "GET /assets/styles.css HTTP/1.1" 200 OK
+INFO:     127.0.0.1:33494 - "GET /assets/brand/premium.css?v=ux-premium-1 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:33470 - "GET /assets/brand/access.css?v=access-2 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:33502 - "GET /assets/brand/business-memory.css?v=proactive-1 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:33482 - "GET /assets/brand/email-messaging.css?v=email-1 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:33508 - "GET /assets/boot-guard.js?v=runtime-final-1 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:33500 - "GET /assets/brand/internal-premium.css?v=enterprise-1 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:33494 - "GET /assets/app.js?v=reliability-1 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:33482 - "GET /assets/spec.js HTTP/1.1" 200 OK
+INFO:     127.0.0.1:33502 - "GET /assets/paper.js HTTP/1.1" 200 OK
+INFO:     127.0.0.1:33508 - "GET /assets/intake.js?v=document-workspace-1 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:33494 - "GET /assets/quality.js?v=document-workspace-1 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:33470 - "GET /assets/workflow.js HTTP/1.1" 200 OK
+INFO:     127.0.0.1:33482 - "GET /assets/mail.js HTTP/1.1" 200 OK
+INFO:     127.0.0.1:33502 - "GET /assets/email-messaging.js?v=email-1 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:33494 - "GET /assets/assistant.js HTTP/1.1" 200 OK
+INFO:     127.0.0.1:33500 - "GET /assets/orli.js HTTP/1.1" 200 OK
+INFO:     127.0.0.1:33470 - "GET /assets/impact_sim.js HTTP/1.1" 200 OK
+INFO:     127.0.0.1:33508 - "GET /assets/workspace.js HTTP/1.1" 200 OK
+INFO:     127.0.0.1:33482 - "GET /assets/materials.js HTTP/1.1" 200 OK
+INFO:     127.0.0.1:33502 - "GET /assets/approvals.js HTTP/1.1" 200 OK
+INFO:     127.0.0.1:33494 - "GET /assets/access.js HTTP/1.1" 200 OK
+INFO:     127.0.0.1:33508 - "GET /assets/pilot.js HTTP/1.1" 200 OK
+INFO:     127.0.0.1:33500 - "GET /assets/sharing.js HTTP/1.1" 200 OK
+INFO:     127.0.0.1:33482 - "GET /assets/internal.js?v=document-workspace-1 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:33470 - "GET /assets/client-workflow-internal.js?v=document-workspace-1 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:33500 - "GET /assets/dossier.js?v=reliability-2 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:33502 - "GET /assets/runtime-navigation.js?v=runtime-final-1 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:33508 - "GET /assets/dashboard.js?v=document-workspace-1 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:33494 - "GET /assets/document-upload.js?v=reliability-2 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:33482 - "GET /assets/premium.js?v=ux-premium-1 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:33482 - "GET /assets/internal-premium.js?v=premium-1 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:33502 - "GET /assets/order-sheet.js?v=sheet-3 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:33470 - "GET /assets/business-memory.js?v=proactive-1 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:33494 - "GET /assets/access-admin.js?v=reliability-1 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:33500 - "GET /assets/document-viewer.js?v=viewer-1 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:33482 - "GET /assets/trash.js?v=purge-1 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:33470 - "GET /assets/tech-search.js?v=ts-1 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:33508 - "GET /assets/history.js?v=reliability-2 HTTP/1.1" 200 OK
+{"request_id": "de79798d279a410e", "method": "GET", "route": "/api/auth/me", "status": 200, "ms": 12.9, "pid": 209906}
+INFO:     127.0.0.1:33508 - "GET /api/auth/me HTTP/1.1" 200 OK
+{"request_id": "ac5d3c04526e47fc", "method": "GET", "route": "/api/account", "status": 200, "ms": 24.3, "pid": 209906}
+INFO:     127.0.0.1:33482 - "GET /api/account HTTP/1.1" 200 OK
+{"request_id": "01e9e5d6a9478837", "method": "GET", "route": "/api/notifications", "status": 200, "ms": 30.5, "pid": 209906}
+INFO:     127.0.0.1:33500 - "GET /api/notifications HTTP/1.1" 200 OK
+{"request_id": "db267d7bd4d08232", "method": "GET", "route": "/api/workspace/dashboard", "status": 200, "ms": 79.4, "pid": 209906}
+INFO:     127.0.0.1:33508 - "GET /api/workspace/dashboard HTTP/1.1" 200 OK
+{"request_id": "37f74f769fefb103", "method": "GET", "route": "/api/workspace/business-memory", "status": 200, "ms": 13.4, "pid": 209906}
+INFO:     127.0.0.1:33508 - "GET /api/workspace/business-memory HTTP/1.1" 200 OK
+{"request_id": "4bec4832fed2d0cf", "method": "GET", "route": "/api/workspace/launches", "status": 200, "ms": 35.2, "pid": 209906}
+INFO:     127.0.0.1:33480 - "GET /api/workspace/launches HTTP/1.1" 200 OK
+{"request_id": "7a2e15c24b719880", "method": "GET", "route": "/api/workspace/launches", "status": 200, "ms": 37.6, "pid": 209906}
+INFO:     127.0.0.1:33508 - "GET /api/workspace/launches?with_alert=false&limit=51 HTTP/1.1" 200 OK
+{"request_id": "b9a21cffc00e08fd", "method": "GET", "route": "/api/workspace/launches", "status": 200, "ms": 27.2, "pid": 209906}
+INFO:     127.0.0.1:33508 - "GET /api/workspace/launches?q=CMD-001&with_alert=false&limit=51 HTTP/1.1" 200 OK
+{"request_id": "4c5e8a8658f28eb1", "method": "GET", "route": "/api/auth/me", "status": 200, "ms": 22.2, "pid": 209906}
+INFO:     127.0.0.1:33508 - "GET /api/auth/me HTTP/1.1" 200 OK
+{"request_id": "66646e99e84bb5fe", "method": "GET", "route": "/api/launches/{launch_id}/experience-notes", "status": 200, "ms": 47.4, "pid": 209906}
+INFO:     127.0.0.1:33470 - "GET /api/launches/8e8fb55c-408f-4e02-84d5-625edcde903a/experience-notes HTTP/1.1" 200 OK
+{"request_id": "35692439c6df5c53", "method": "GET", "route": "/api/launches/{launch_id}/duplicates", "status": 200, "ms": 68.9, "pid": 209906}
+INFO:     127.0.0.1:33482 - "GET /api/launches/8e8fb55c-408f-4e02-84d5-625edcde903a/duplicates HTTP/1.1" 200 OK
+{"request_id": "457a5d4e6d47c53a", "method": "GET", "route": "/api/launches/{launch_id}/operations", "status": 200, "ms": 77.1, "pid": 209906}
+INFO:     127.0.0.1:33500 - "GET /api/launches/8e8fb55c-408f-4e02-84d5-625edcde903a/operations HTTP/1.1" 200 OK
+{"request_id": "a7d04085342a2ebc", "method": "GET", "route": "/api/launches/{launch_id}/completeness", "status": 200, "ms": 58.9, "pid": 209906}
+INFO:     127.0.0.1:33502 - "GET /api/launches/8e8fb55c-408f-4e02-84d5-625edcde903a/completeness HTTP/1.1" 200 OK
+{"request_id": "b10fcee744e3619a", "method": "GET", "route": "/api/launches/{launch_id}/reviews", "status": 200, "ms": 65.1, "pid": 209906}
+INFO:     127.0.0.1:33494 - "GET /api/launches/8e8fb55c-408f-4e02-84d5-625edcde903a/reviews HTTP/1.1" 200 OK
+{"request_id": "e8cd4e187899b704", "method": "GET", "route": "/api/launches/{launch_id}", "status": 200, "ms": 76.9, "pid": 209906}
+INFO:     127.0.0.1:33508 - "GET /api/launches/8e8fb55c-408f-4e02-84d5-625edcde903a HTTP/1.1" 200 OK
+{"request_id": "42b7a0ac5c4ec06c", "method": "GET", "route": "/api/launches/{launch_id}/partners", "status": 200, "ms": 32.6, "pid": 209906}
+INFO:     127.0.0.1:33500 - "GET /api/launches/8e8fb55c-408f-4e02-84d5-625edcde903a/partners?include_memory=true HTTP/1.1" 200 OK
+{"request_id": "5704f2354483bc5d", "method": "GET", "route": "/api/workspace/business-memory/options", "status": 200, "ms": 13.0, "pid": 209906}
+INFO:     127.0.0.1:33500 - "GET /api/workspace/business-memory/options HTTP/1.1" 200 OK
+{"request_id": "088fcce1356b5f2d", "method": "GET", "route": "/api/launches/{launch_id}/sheet", "status": 200, "ms": 14.7, "pid": 209906}
+INFO:     127.0.0.1:33500 - "GET /api/launches/8e8fb55c-408f-4e02-84d5-625edcde903a/sheet HTTP/1.1" 200 OK
+INFO:     127.0.0.1:33500 - "GET /assets/brand/fonts/open-sans-latin-var-italic.woff2 HTTP/1.1" 200 OK
+{"request_id": "8c18cffc8d1e1811", "method": "GET", "route": "/api/workspace/business-memory/options", "status": 200, "ms": 13.0, "pid": 209906}
+INFO:     127.0.0.1:33500 - "GET /api/workspace/business-memory/options HTTP/1.1" 200 OK
+{"request_id": "f2e3bcd5c9c4cefc", "method": "GET", "route": "/api/launches/{launch_id}/sheet", "status": 200, "ms": 26.4, "pid": 209906}
+INFO:     127.0.0.1:33508 - "GET /api/launches/8e8fb55c-408f-4e02-84d5-625edcde903a/sheet HTTP/1.1" 200 OK
+{"request_id": "4705171f428a61ce", "method": "GET", "route": "/api/workspace/business-memory/options", "status": 200, "ms": 30.4, "pid": 209906}
+INFO:     127.0.0.1:33508 - "GET /api/workspace/business-memory/options HTTP/1.1" 200 OK
+{"request_id": "808fed759266a902", "method": "GET", "route": "/api/launches/{launch_id}/sheet", "status": 200, "ms": 23.6, "pid": 209906}
+INFO:     127.0.0.1:33500 - "GET /api/launches/8e8fb55c-408f-4e02-84d5-625edcde903a/sheet HTTP/1.1" 200 OK
+{"request_id": "35c3c216415e4457", "method": "GET", "route": "autre", "status": 404, "ms": 5.2, "pid": 209906}
+INFO:     127.0.0.1:33480 - "GET /api/launches/77c635f4-d052-4870-8917-8d80ca2e347e HTTP/1.1" 404 Not Found
+{"request_id": "2ae4d56ac4392ebe", "method": "GET", "route": "/api/account", "status": 200, "ms": 9.1, "pid": 209906}
+INFO:     127.0.0.1:33500 - "GET /api/account HTTP/1.1" 200 OK
+{"request_id": "c5ea5b2d5e534c4f", "method": "GET", "route": "/api/notifications", "status": 200, "ms": 7.3, "pid": 209906}
+INFO:     127.0.0.1:58056 - "GET /api/notifications HTTP/1.1" 200 OK
+{"request_id": "f23ac34735c2fcf0", "method": "GET", "route": "/api/admin/access/overview", "status": 200, "ms": 28.4, "pid": 209906}
+INFO:     127.0.0.1:33480 - "GET /api/admin/access/overview HTTP/1.1" 200 OK
+{"request_id": "3f5bfb2ab0496079", "method": "GET", "route": "/api/admin/collaborators", "status": 200, "ms": 29.2, "pid": 209906}
+INFO:     127.0.0.1:33450 - "GET /api/admin/collaborators HTTP/1.1" 200 OK
+{"request_id": "5b21f4b34e36ef86", "method": "GET", "route": "/api/admin/collaborators", "status": 200, "ms": 45.1, "pid": 209906}
+INFO:     127.0.0.1:33464 - "GET /api/admin/collaborators HTTP/1.1" 200 OK
+{"request_id": "61e9cd4af85b07d4", "method": "GET", "route": "/api/admin/access/overview", "status": 200, "ms": 59.4, "pid": 209906}
+INFO:     127.0.0.1:33450 - "GET /api/admin/access/overview?launch_id=&user_id=&folder= HTTP/1.1" 200 OK
+{"request_id": "9004d5c31c69039e", "method": "POST", "route": "/api/launches/{launch_id}/documents", "status": 201, "ms": 70.6, "pid": 209906}
+INFO:     127.0.0.1:33480 - "POST /api/launches/8e8fb55c-408f-4e02-84d5-625edcde903a/documents HTTP/1.1" 201 Created
+{"request_id": "dba5e4bca974186e", "method": "GET", "route": "/api/launches/{launch_id}/completeness", "status": 200, "ms": 16.6, "pid": 209906}
+INFO:     127.0.0.1:33480 - "GET /api/launches/8e8fb55c-408f-4e02-84d5-625edcde903a/completeness HTTP/1.1" 200 OK
+{"request_id": "5111f13dd89c5262", "method": "POST", "route": "/api/launches/{launch_id}/completeness/rules/{rule_id}/validate", "status": 403, "ms": 11.2, "pid": 209906}
+INFO:     127.0.0.1:33480 - "POST /api/launches/8e8fb55c-408f-4e02-84d5-625edcde903a/completeness/rules/c5c9a428-55cb-4a94-8ec2-feb8f65a261f/validate HTTP/1.1" 403 Forbidden
+{"request_id": "61a7eb90ca90defc", "method": "PUT", "route": "/api/admin/collaborators/{user_id}/assignments/{launch_id}", "status": 200, "ms": 13.0, "pid": 209906}
+INFO:     127.0.0.1:33480 - "PUT /api/admin/collaborators/e27a71e9-f686-4c98-82b5-f5dc7fc3bf34/assignments/efc9955a-3d03-4833-bd17-70fa00489a5e HTTP/1.1" 200 OK
+{"request_id": "6470e735ce4087fd", "method": "GET", "route": "autre", "status": 404, "ms": 3.6, "pid": 209906}
+INFO:     127.0.0.1:33480 - "GET /api/launches/efc9955a-3d03-4833-bd17-70fa00489a5e HTTP/1.1" 404 Not Found
+{"request_id": "364921e4f3de78e1", "method": "GET", "route": "/api/launches/{launch_id}", "status": 200, "ms": 11.3, "pid": 209906}
+INFO:     127.0.0.1:33480 - "GET /api/launches/8e8fb55c-408f-4e02-84d5-625edcde903a HTTP/1.1" 200 OK
+{"request_id": "b35963d8cf5c8161", "method": "GET", "route": "autre", "status": 404, "ms": 3.7, "pid": 209906}
+INFO:     127.0.0.1:33480 - "GET /api/launches/8e8fb55c-408f-4e02-84d5-625edcde903a HTTP/1.1" 404 Not Found
+{"request_id": "24e0edc490905f70", "method": "GET", "route": "autre", "status": 404, "ms": 4.8, "pid": 209906}
+INFO:     127.0.0.1:33480 - "GET /api/documents/d8a7bc19-5008-4ff1-b2e1-e41da0e8c36a/versions/1/download HTTP/1.1" 404 Not Found
+{"request_id": "0451394547a88ce8", "method": "GET", "route": "autre", "status": 404, "ms": 8.0, "pid": 209906}
+INFO:     127.0.0.1:33480 - "GET /api/document-versions/b27a62ff-e64c-4c87-bc03-e2202ca81ce3/passport HTTP/1.1" 404 Not Found
+{"request_id": "58adb6b43b1e1cc1", "method": "GET", "route": "autre", "status": 404, "ms": 3.5, "pid": 209906}
+INFO:     127.0.0.1:33480 - "GET /api/launches/8e8fb55c-408f-4e02-84d5-625edcde903a/paper-link HTTP/1.1" 404 Not Found
+{"request_id": "7c776ec1fe3118b4", "method": "GET", "route": "/api/notifications", "status": 200, "ms": 6.1, "pid": 209906}
+INFO:     127.0.0.1:33450 - "GET /api/notifications HTTP/1.1" 200 OK
+{"request_id": "5bf40bc81b8e9fa1", "method": "GET", "route": "/api/workspace/search", "status": 200, "ms": 16.3, "pid": 209906}
+INFO:     127.0.0.1:33480 - "GET /api/workspace/search?q=DOUANE-BLEU-001 HTTP/1.1" 200 OK
+{"request_id": "aacce8cd15c80e82", "method": "GET", "route": "/api/workspace/search", "status": 200, "ms": 14.3, "pid": 209906}
+INFO:     127.0.0.1:33480 - "GET /api/workspace/search?q=FICHE-JAUNE-001 HTTP/1.1" 200 OK
+{"request_id": "dc0eab4afada9f4f", "method": "PATCH", "route": "/api/admin/collaborators/{user_id}", "status": 200, "ms": 13.1, "pid": 209906}
+INFO:     127.0.0.1:33480 - "PATCH /api/admin/collaborators/c67b3d9b-5fde-448f-82d2-a9c141a1b950 HTTP/1.1" 200 OK
+{"request_id": "1c91f65a9b81199a", "method": "GET", "route": "/api/workspace/launches", "status": 401, "ms": 3.2, "pid": 209906}
+INFO:     127.0.0.1:33480 - "GET /api/workspace/launches HTTP/1.1" 401 Unauthorized
+{"request_id": "8af9a300573e6510", "method": "GET", "route": "/api/account", "status": 200, "ms": 8.2, "pid": 209906}
+INFO:     127.0.0.1:33500 - "GET /api/account HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58058 - "GET /espace-framatex HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58058 - "GET /assets/brand/tokens.css HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58064 - "GET /assets/styles.css HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58066 - "GET /assets/design-019.css HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58072 - "GET /assets/brand/framatex-app.css HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58058 - "GET /assets/brand/premium.css?v=ux-premium-1 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58078 - "GET /assets/brand/dossier.css?v=document-workspace-1 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58070 - "GET /assets/internal.css HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58064 - "GET /assets/brand/access.css?v=access-2 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58066 - "GET /assets/brand/business-memory.css?v=proactive-1 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58070 - "GET /assets/app.js?v=reliability-1 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58058 - "GET /assets/brand/internal-premium.css?v=enterprise-1 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58072 - "GET /assets/boot-guard.js?v=runtime-final-1 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58078 - "GET /assets/brand/email-messaging.css?v=email-1 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58064 - "GET /assets/workflow.js HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58066 - "GET /assets/quality.js?v=document-workspace-1 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58072 - "GET /assets/paper.js HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58078 - "GET /assets/intake.js?v=document-workspace-1 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58070 - "GET /assets/spec.js HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58058 - "GET /assets/mail.js HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58064 - "GET /assets/email-messaging.js?v=email-1 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58066 - "GET /assets/workspace.js HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58072 - "GET /assets/impact_sim.js HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58070 - "GET /assets/assistant.js HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58078 - "GET /assets/orli.js HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58058 - "GET /assets/materials.js HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58064 - "GET /assets/approvals.js HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58066 - "GET /assets/sharing.js HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58072 - "GET /assets/access.js HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58078 - "GET /assets/client-workflow-internal.js?v=document-workspace-1 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58070 - "GET /assets/pilot.js HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58058 - "GET /assets/internal.js?v=document-workspace-1 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58064 - "GET /assets/document-upload.js?v=reliability-2 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58066 - "GET /assets/dossier.js?v=reliability-2 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58078 - "GET /assets/dashboard.js?v=document-workspace-1 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58072 - "GET /assets/premium.js?v=ux-premium-1 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58058 - "GET /assets/brand/fonts/dm-sans-latin-400-normal.woff2 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58070 - "GET /assets/runtime-navigation.js?v=runtime-final-1 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58064 - "GET /assets/order-sheet.js?v=sheet-3 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58066 - "GET /assets/internal-premium.js?v=premium-1 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58078 - "GET /assets/access-admin.js?v=reliability-1 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58072 - "GET /assets/business-memory.js?v=proactive-1 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58058 - "GET /assets/history.js?v=reliability-2 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58070 - "GET /assets/document-viewer.js?v=viewer-1 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58072 - "GET /assets/tech-search.js?v=ts-1 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58078 - "GET /assets/trash.js?v=purge-1 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58072 - "GET /assets/brand/fonts/open-sans-latin-var-normal.woff2 HTTP/1.1" 200 OK
+{"request_id": "5e36ab197a876dc9", "method": "GET", "route": "/api/auth/me", "status": 401, "ms": 2.5, "pid": 209906}
+INFO:     127.0.0.1:58078 - "GET /api/auth/me HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:58072 - "GET /assets/landing/logo-framatex.jpg HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58078 - "GET /assets/landing/redesign/espace-framatex.webp HTTP/1.1" 200 OK
+{"request_id": "fb7f8ed938ada10f", "method": "POST", "route": "/api/auth/login", "status": 200, "ms": 86.0, "pid": 209906}
+INFO:     127.0.0.1:58078 - "POST /api/auth/login HTTP/1.1" 200 OK
+{"request_id": "7d9a5efbe1f329f7", "method": "GET", "route": "/api/auth/me", "status": 200, "ms": 10.0, "pid": 209906}
+INFO:     127.0.0.1:58078 - "GET /api/auth/me HTTP/1.1" 200 OK
+{"request_id": "612b35da2a87821a", "method": "GET", "route": "/api/notifications", "status": 200, "ms": 12.9, "pid": 209906}
+INFO:     127.0.0.1:58072 - "GET /api/notifications HTTP/1.1" 200 OK
+{"request_id": "ba6777f3b85d23e7", "method": "GET", "route": "/api/admin/client-order-requests", "status": 200, "ms": 16.3, "pid": 209906}
+INFO:     127.0.0.1:58070 - "GET /api/admin/client-order-requests HTTP/1.1" 200 OK
+{"request_id": "f453df5084897925", "method": "GET", "route": "/api/workspace/dashboard", "status": 200, "ms": 74.0, "pid": 209906}
+INFO:     127.0.0.1:58078 - "GET /api/workspace/dashboard HTTP/1.1" 200 OK
+{"request_id": "bb491b8ebfbb5249", "method": "GET", "route": "/api/admin/access/catalog", "status": 200, "ms": 8.6, "pid": 209906}
+INFO:     127.0.0.1:58078 - "GET /api/admin/access/catalog HTTP/1.1" 200 OK
+{"request_id": "c45db3a39cd660d2", "method": "GET", "route": "/api/admin/collaborators", "status": 200, "ms": 17.0, "pid": 209906}
+INFO:     127.0.0.1:58078 - "GET /api/admin/collaborators HTTP/1.1" 200 OK
+{"request_id": "06edcc8927fa24ce", "method": "GET", "route": "/api/notifications", "status": 401, "ms": 6.9, "pid": 209906}
+INFO:     127.0.0.1:58092 - "GET /api/notifications HTTP/1.1" 401 Unauthorized
+{"request_id": "065ff211f0e86de5", "method": "GET", "route": "/api/workspace/launches", "status": 200, "ms": 120.3, "pid": 209906}
+INFO:     127.0.0.1:58078 - "GET /api/workspace/launches?with_alert=false&limit=51 HTTP/1.1" 200 OK
+{"request_id": "61185270c47d29dd", "method": "GET", "route": "/api/workspace/launches", "status": 200, "ms": 50.8, "pid": 209906}
+INFO:     127.0.0.1:58078 - "GET /api/workspace/launches?q=CMD-001&with_alert=false&limit=51 HTTP/1.1" 200 OK
+{"request_id": "9a59d2ceb5db886e", "method": "GET", "route": "/api/auth/me", "status": 200, "ms": 35.7, "pid": 209906}
+INFO:     127.0.0.1:58078 - "GET /api/auth/me HTTP/1.1" 200 OK
+{"request_id": "fd88f4988482a68f", "method": "GET", "route": "/api/launches/{launch_id}/duplicates", "status": 200, "ms": 90.6, "pid": 209906}
+INFO:     127.0.0.1:58072 - "GET /api/launches/8e8fb55c-408f-4e02-84d5-625edcde903a/duplicates HTTP/1.1" 200 OK
+{"request_id": "f594594d06a16647", "method": "GET", "route": "/api/launches/{launch_id}/experience-notes", "status": 200, "ms": 96.1, "pid": 209906}
+INFO:     127.0.0.1:58058 - "GET /api/launches/8e8fb55c-408f-4e02-84d5-625edcde903a/experience-notes HTTP/1.1" 200 OK
+{"request_id": "51269c08425e2f1f", "method": "GET", "route": "/api/workspace/activity", "status": 200, "ms": 121.0, "pid": 209906}
+INFO:     127.0.0.1:58066 - "GET /api/workspace/activity?launch_id=8e8fb55c-408f-4e02-84d5-625edcde903a&limit=40 HTTP/1.1" 200 OK
+{"request_id": "da182736fc65d15a", "method": "GET", "route": "/api/launches/{launch_id}/operations", "status": 200, "ms": 147.8, "pid": 209906}
+INFO:     127.0.0.1:58070 - "GET /api/launches/8e8fb55c-408f-4e02-84d5-625edcde903a/operations HTTP/1.1" 200 OK
+{"request_id": "c84a20e279dd0288", "method": "GET", "route": "/api/launches/{launch_id}/completeness", "status": 200, "ms": 142.5, "pid": 209906}
+INFO:     127.0.0.1:58064 - "GET /api/launches/8e8fb55c-408f-4e02-84d5-625edcde903a/completeness HTTP/1.1" 200 OK
+{"request_id": "6851f8daecf14ff2", "method": "GET", "route": "/api/launches/{launch_id}", "status": 200, "ms": 152.0, "pid": 209906}
+INFO:     127.0.0.1:58078 - "GET /api/launches/8e8fb55c-408f-4e02-84d5-625edcde903a HTTP/1.1" 200 OK
+{"request_id": "e9968028437ad05a", "method": "GET", "route": "/api/launches/{launch_id}/reviews", "status": 200, "ms": 111.1, "pid": 209906}
+INFO:     127.0.0.1:58072 - "GET /api/launches/8e8fb55c-408f-4e02-84d5-625edcde903a/reviews HTTP/1.1" 200 OK
+{"request_id": "a40f4c6d77739ad9", "method": "GET", "route": "/api/launches/{launch_id}/partners", "status": 200, "ms": 24.6, "pid": 209906}
+INFO:     127.0.0.1:58070 - "GET /api/launches/8e8fb55c-408f-4e02-84d5-625edcde903a/partners?include_memory=true HTTP/1.1" 200 OK
+{"request_id": "753141f7527b73b3", "method": "GET", "route": "/api/workspace/business-memory/options", "status": 200, "ms": 10.9, "pid": 209906}
+INFO:     127.0.0.1:58070 - "GET /api/workspace/business-memory/options HTTP/1.1" 200 OK
+{"request_id": "e9905417e435ea4c", "method": "GET", "route": "/api/launches/{launch_id}/sheet", "status": 200, "ms": 31.4, "pid": 209906}
+INFO:     127.0.0.1:58070 - "GET /api/launches/8e8fb55c-408f-4e02-84d5-625edcde903a/sheet HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58070 - "GET /assets/brand/fonts/open-sans-latin-var-italic.woff2 HTTP/1.1" 200 OK
+{"request_id": "254f520512f6171f", "method": "GET", "route": "/api/workspace/business-memory/options", "status": 200, "ms": 18.2, "pid": 209906}
+INFO:     127.0.0.1:58070 - "GET /api/workspace/business-memory/options HTTP/1.1" 200 OK
+{"request_id": "594604f6e575829c", "method": "GET", "route": "/api/launches/{launch_id}/sheet", "status": 200, "ms": 54.7, "pid": 209906}
+INFO:     127.0.0.1:58070 - "GET /api/launches/8e8fb55c-408f-4e02-84d5-625edcde903a/sheet HTTP/1.1" 200 OK
+{"request_id": "e4426f2976b20c4e", "method": "GET", "route": "/api/admin/launches/{launch_id}/assignments", "status": 200, "ms": 69.9, "pid": 209906}
+INFO:     127.0.0.1:58070 - "GET /api/admin/launches/8e8fb55c-408f-4e02-84d5-625edcde903a/assignments HTTP/1.1" 200 OK
+{"request_id": "e5303cd4999fecb9", "method": "GET", "route": "/api/workspace/launches", "status": 200, "ms": 153.2, "pid": 209906}
+INFO:     127.0.0.1:58072 - "GET /api/workspace/launches HTTP/1.1" 200 OK
+INFO:     Shutting down
+INFO:     Waiting for application shutdown.
+INFO:     Application shutdown complete.
+INFO:     Finished server process [209906]
+INFO:     Started server process [210585]
+INFO:     Waiting for application startup.
+INFO:     Application startup complete.
+INFO:     Uvicorn running on http://127.0.0.1:45073 (Press CTRL+C to quit)
+{"request_id": "eb879977b0bdc070", "method": "GET", "route": "/api/health", "status": 200, "ms": 2.1, "pid": 210585}
+INFO:     127.0.0.1:52648 - "GET /api/health HTTP/1.1" 200 OK
+{"request_id": "63c41a3e17f2dc53", "method": "POST", "route": "/api/auth/login", "status": 200, "ms": 52.3, "pid": 210585}
+INFO:     127.0.0.1:52650 - "POST /api/auth/login HTTP/1.1" 200 OK
+{"request_id": "8b4efe24fb59a3df", "method": "GET", "route": "/api/workspace/launches", "status": 200, "ms": 99.9, "pid": 210585}
+INFO:     127.0.0.1:52650 - "GET /api/workspace/launches HTTP/1.1" 200 OK
+{"request_id": "9778efb335be0536", "method": "GET", "route": "/api/launches/{launch_id}", "status": 200, "ms": 15.8, "pid": 210585}
+INFO:     127.0.0.1:52650 - "GET /api/launches/8e8fb55c-408f-4e02-84d5-625edcde903a HTTP/1.1" 200 OK
+{"request_id": "a86bbfcdd49b72e1", "method": "GET", "route": "autre", "status": 404, "ms": 3.6, "pid": 210585}
+INFO:     127.0.0.1:52650 - "GET /api/launches/efc9955a-3d03-4833-bd17-70fa00489a5e HTTP/1.1" 404 Not Found
+INFO:     Shutting down
+INFO:     Waiting for application shutdown.
+INFO:     Application shutdown complete.
+INFO:     Finished server process [210585]

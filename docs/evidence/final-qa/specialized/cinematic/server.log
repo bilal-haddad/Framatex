@@ -1,0 +1,53 @@
+INFO:     Started server process [212660]
+INFO:     Waiting for application startup.
+INFO:     Application startup complete.
+INFO:     Uvicorn running on http://127.0.0.1:45893 (Press CTRL+C to quit)
+{"request_id": "e79efc53126965eb", "method": "GET", "route": "/api/health", "status": 200, "ms": 2.1, "pid": 212660}
+INFO:     127.0.0.1:39840 - "GET /api/health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:39842 - "GET / HTTP/1.1" 200 OK
+INFO:     127.0.0.1:39842 - "GET /assets/landing/landing-redirect.js HTTP/1.1" 200 OK
+INFO:     127.0.0.1:39850 - "GET /assets/brand/tokens.css HTTP/1.1" 200 OK
+INFO:     127.0.0.1:39864 - "GET /assets/landing/landing.css?v=landing-premium-1 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:39890 - "GET /assets/landing/hero-textile-woman.avif HTTP/1.1" 200 OK
+INFO:     127.0.0.1:39878 - "GET /assets/landing/motion.css?v=landing-premium-1 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:39904 - "GET /assets/landing/logo-framatex.jpg HTTP/1.1" 200 OK
+INFO:     127.0.0.1:39904 - "GET /assets/landing/landing.js?v=landing-premium-1 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:39878 - "GET /assets/landing/fabric3d-loader.js?v=cinematic-3d-1 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:39850 - "GET /assets/landing/folder3d-loader.js?v=cinematic-3d-1 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:39890 - "GET /assets/landing/partnership-carousel.js?v=cinematic-1 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:39890 - "GET /assets/brand/fonts/open-sans-latin-var-normal.woff2 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:39878 - "GET /assets/landing/notre-solution-equipe-640.avif HTTP/1.1" 200 OK
+INFO:     127.0.0.1:39878 - "GET /assets/landing/redesign/espace-client.avif HTTP/1.1" 200 OK
+INFO:     127.0.0.1:39890 - "GET /assets/landing/folder3d.js?v=cinematic-3d-1 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:39890 - "GET /assets/landing/vendor/three.module.min.js HTTP/1.1" 200 OK
+INFO:     127.0.0.1:39890 - "GET /assets/landing/plateforme-accueil.webp HTTP/1.1" 200 OK
+INFO:     127.0.0.1:39890 - "GET /assets/landing/redesign/espace-framatex.avif HTTP/1.1" 200 OK
+INFO:     127.0.0.1:39842 - "GET /assets/landing/value-chain/delivery.png HTTP/1.1" 200 OK
+INFO:     127.0.0.1:39864 - "GET /assets/landing/partenariat-2.avif HTTP/1.1" 200 OK
+INFO:     127.0.0.1:39878 - "GET /assets/landing/value-chain/collectionning.png HTTP/1.1" 200 OK
+INFO:     127.0.0.1:39890 - "GET /assets/landing/value-chain/study-needs.png HTTP/1.1" 200 OK
+INFO:     127.0.0.1:39904 - "GET /assets/landing/value-chain/sourcing.png HTTP/1.1" 200 OK
+INFO:     127.0.0.1:39850 - "GET /assets/landing/value-chain/production.png HTTP/1.1" 200 OK
+INFO:     127.0.0.1:39842 - "GET /assets/landing/partenariat-1.avif HTTP/1.1" 200 OK
+INFO:     127.0.0.1:39864 - "GET /assets/landing/partenariat-3.avif HTTP/1.1" 200 OK
+INFO:     127.0.0.1:39864 - "GET /assets/landing/fabric3d.js?v=cinematic-3d-1 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:36652 - "GET / HTTP/1.1" 200 OK
+INFO:     127.0.0.1:36652 - "GET /assets/landing/landing-redirect.js HTTP/1.1" 200 OK
+INFO:     127.0.0.1:36678 - "GET /assets/landing/landing.css?v=landing-premium-1 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:36684 - "GET /assets/landing/motion.css?v=landing-premium-1 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:36690 - "GET /assets/landing/hero-textile-woman.avif HTTP/1.1" 200 OK
+INFO:     127.0.0.1:36662 - "GET /assets/brand/tokens.css HTTP/1.1" 200 OK
+INFO:     127.0.0.1:36700 - "GET /assets/landing/logo-framatex.jpg HTTP/1.1" 200 OK
+INFO:     127.0.0.1:36700 - "GET /assets/landing/landing.js?v=landing-premium-1 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:36662 - "GET /assets/landing/partnership-carousel.js?v=cinematic-1 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:36700 - "GET /assets/landing/folder3d-loader.js?v=cinematic-3d-1 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:36678 - "GET /assets/landing/fabric3d-loader.js?v=cinematic-3d-1 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:36700 - "GET /assets/brand/fonts/open-sans-latin-var-normal.woff2 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:36678 - "GET /assets/landing/notre-solution-equipe-640.avif HTTP/1.1" 200 OK
+INFO:     127.0.0.1:36678 - "GET /assets/landing/redesign/espace-client.avif HTTP/1.1" 200 OK
+INFO:     127.0.0.1:36700 - "GET /assets/landing/plateforme-accueil.jpg HTTP/1.1" 200 OK
+INFO:     127.0.0.1:36662 - "GET /assets/landing/redesign/espace-framatex.avif HTTP/1.1" 200 OK
+INFO:     Shutting down
+INFO:     Waiting for application shutdown.
+INFO:     Application shutdown complete.
+INFO:     Finished server process [212660]

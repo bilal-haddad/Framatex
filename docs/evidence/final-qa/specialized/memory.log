@@ -1,0 +1,15 @@
+OK  [Base] Base vierge : toutes les migrations appliquées
+OK  [Mémoire navigateur] Page et bouton Ajouter un retour
+OK  [Mémoire navigateur] Trois retours et fiche unique
+OK  [Mémoire navigateur] Recherche normalisée sans fusion de noms proches
+OK  [Mémoire navigateur] Reconnaissance pendant la saisie et partenaires multiples
+OK  [Document navigateur] QR réel et téléchargement
+OK  [Mémoire navigateur] Mention dans un commentaire sans association automatique
+OK  [Mémoire navigateur] Historique Client présenté avant traitement de la demande
+OK  [Mémoire navigateur] Cinq largeurs sans débordement
+OK  [Mémoire navigateur] Aucune erreur JavaScript ou réseau
+OK  [Mémoire navigateur] Persistance après redémarrage réel du serveur
+OK  [Base] PostgreSQL rempli : migration Alembic rejouable sans erreur
+OK  [Base] PostgreSQL rempli : aucune perte de données
+
+13/13 vérifications réussies.

@@ -1,0 +1,25 @@
+{
+  "status": "passed",
+  "checks": [
+    "Dépôt réel d’un faux « facture.pdf » contenant un bon de livraison d’une autre commande : alerte de case et de référence, preuves affichées, aucun déplacement automatique",
+    "Même PDF déposé en Jaune puis en Rose (clics) : « Doublon détecté » et compteur 1, sans actualisation",
+    "Suppression du Jaune : alerte, compteur de la commande et tableau de bord général à 0 immédiatement",
+    "Restauration depuis la corbeille : le doublon réapparaît (compteur 1)",
+    "Suppression des deux pièces puis dépôt en Bleu : aucun faux doublon",
+    "Nouvelle version par « Déposer une nouvelle version » puis suppression de la V2 : la copie identique n’est plus un doublon",
+    "Dépôt « Fiche d’emploi » puis « Valider » : « En validation » puis « Présent et conforme », compteurs présents/à valider égaux au serveur, sans F5",
+    "Dépôt concurrent d’un autre compte : visible au retour sur l’onglet, sans F5 ni changement d’écran",
+    "Clic « Tous les sous-dossiers » pendant une actualisation : pris en compte, non écrasé par la réponse plus ancienne",
+    "Rose : section permanente, case créée puis deux documents déposés ; case vide « Échange atelier » ; compteur de pièces manquantes inchangé",
+    "Case renommée puis supprimée (vide) ; une case contenant des documents ne propose pas la suppression",
+    "Document complémentaire : visionneuse, versions et actions de tout document",
+    "Persistance après redémarrage du serveur : cases et documents complémentaires conservés",
+    "Mes commandes : recherche par atelier (casse ignorée), aucun résultat sur une pièce ou une commande non autorisée, filtre « Sous-dossier vert » sans texte, réinitialisation",
+    "Résultat avec sous-dossier sélectionné : ouverture directe du sous-dossier bleu autorisé",
+    "Technicien : case du bleu en lecture seule, aucune case du rose non attribué, création possible dans le jaune (dépôt autorisé)",
+    "Mes sous-dossiers : recherche par couleur, ouverture d’un sous-dossier réellement accessible",
+    "Mobile 390 px : sous-dossier ouvert depuis la recherche (checklist, documents complémentaires) sans débordement horizontal",
+    "Commande non attribuée : refusée par l’API (aucun contournement par l’URL)",
+    "Aucune erreur JavaScript ni requête en échec inattendue (0 refus de droits attendus, détaillés dans refus-http.json)"
+  ]
+}

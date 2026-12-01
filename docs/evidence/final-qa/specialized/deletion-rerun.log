@@ -1,0 +1,6 @@
+OK  Document : un seul DELETE (double clic neutralisé), fenêtre fermée, « Document supprimé avec succès », retiré du sous-dossier sans actualisation
+OK  Version : V2 supprimée, version précédente active, sous-dossier actualisé
+OK  Corbeille : document et motif listés ; restauration par clic, document de retour dans le sous-dossier
+OK  Erreur API réelle affichée telle quelle, bouton réactivé, fenêtre conservée
+OK  Aucune erreur JavaScript
+5 vérifications réussies.

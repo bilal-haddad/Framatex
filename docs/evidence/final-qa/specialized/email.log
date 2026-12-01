@@ -1,0 +1,13 @@
+OK  [Base] Base vierge : toutes les migrations appliquées
+OK  [Messagerie Chromium] Rédaction, aperçu et brouillon par clics réels
+OK  [Messagerie Chromium] Modification, mise en file et traitement simulé
+OK  [Messagerie Chromium] Dossier Jaune : Contacter le client préremplit Client, adresse et commande
+OK  [Messagerie Chromium] Client : demande créée par saisies et clic réel
+OK  [Messagerie Chromium] Événement Client → email automatique unique simulé, puis règle désactivée
+OK  [Messagerie Chromium] Paramètres masqués et suspension réversible
+OK  [Messagerie Chromium] Interface 390 px sans débordement horizontal
+OK  [Messagerie Chromium] Aucune erreur JavaScript ou requête interrompue
+OK  [Base] PostgreSQL rempli : migration Alembic rejouable sans erreur
+OK  [Base] PostgreSQL rempli : aucune perte de données
+
+11/11 vérifications réussies.

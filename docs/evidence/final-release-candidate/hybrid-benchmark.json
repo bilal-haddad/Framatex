@@ -1,0 +1,28 @@
+{
+  "fixture": "docs/evidence/final-release-candidate/hybrid-fixture.png",
+  "expected": "Bon de livraison\nClient : Atlas Textile\nQuantite : 1800 pieces\nMontant total : 42500 MAD",
+  "tesseract": {
+    "seconds": 0.982,
+    "token_exact": 1.0,
+    "word_count": 16,
+    "text": "Bon de livraison\n\nClient : Atlas Textile\nQuantite : 1800 pieces\nMontant total : 42500 MAD",
+    "fields": [
+      "client",
+      "quantite",
+      "montant_total",
+      "devise"
+    ]
+  },
+  "paddle": {
+    "init_seconds": 7.782,
+    "seconds": 2.708,
+    "rss_mib": 971.992,
+    "token_exact": 1.0,
+    "word_count": 16,
+    "text": "Bon de livraison\nClient : Atlas Textile\nQuantite : 1800 pieces\nMontant total : 42500 MAD"
+  },
+  "structure": {
+    "tested": false,
+    "status": "not_requested"
+  }
+}

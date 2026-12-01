@@ -1,0 +1,13 @@
+'use strict';
+const fs=require('fs'),assert=require('assert');
+const ui=fs.readFileSync('static/email-messaging.js','utf8');
+const app=fs.readFileSync('static/app.js','utf8');
+const html=fs.readFileSync('static/index.html','utf8');
+assert(ui.includes("Idempotency-Key"));
+assert(ui.includes("Pièces jointes explicitement publiées"));
+assert(ui.includes("Accepté par le serveur SMTP"));
+assert(ui.includes("data-email-tab"));
+assert(ui.includes("/api/email/config/test-connection"));
+assert(app.includes("['messaging','mail','Messagerie']"));
+assert(html.includes('/assets/email-messaging.js'));
+console.log('email frontend: OK');

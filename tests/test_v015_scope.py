@@ -9,7 +9,7 @@ from sqlalchemy import select
 from app.core import Base, engine, SessionLocal, hash_password
 from app.main import app
 from app.models import User, Role, RolePermission
-from app.approval_models import InternalNotification
+from app.notification_models import UnifiedNotification
 
 H={'X-Framatex-Request':'1'}
 PASSWORD='ScopeTests2026!'
@@ -33,7 +33,9 @@ def test_restrictions_cover_listing_indirect_objects_and_legacy_permissions():
         d=c.post(f'/api/launches/{a}/documents',data={'folder':'rose','title':'Bon de livraison'},files={'file':('bl.txt',b'secret alpha','text/plain')},headers=H).json()
         did=d['id'];vid=d['latest']['id']
         with SessionLocal() as db:
-            db.add(InternalNotification(recipient_id=worker_id,event_key='scope-example',kind='approval',title='Note confidentielle alpha',message='Contenu sensible',launch_id=a,folder_slug='rose'))
+            db.add(UnifiedNotification(recipient_type='internal',recipient_id=worker_id,
+                event_key='scope-example',kind='approval',title='Note confidentielle alpha',
+                message='Contenu sensible',launch_id=a,folder_slug='rose'))
             db.commit()
         assert c.put(f'/api/launches/{a}/access',json={'restricted':True},headers=H).status_code==200
         assert c.get(f'/api/launches/{a}/access').json()['restricted'] is True

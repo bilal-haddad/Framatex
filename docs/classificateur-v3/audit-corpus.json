@@ -1,0 +1,577 @@
+{
+  "partial": true,
+  "files": [
+    {
+      "repo": "AyoubChLin/Company-document-dataset-v2",
+      "revision": "0e9f5198e7e09f858834e544f96ec12436fdbb5e",
+      "path": "data/invoice/train-00001.parquet",
+      "size": 91665106,
+      "status": "not_selected"
+    },
+    {
+      "repo": "AyoubChLin/Company-document-dataset-v2",
+      "revision": "0e9f5198e7e09f858834e544f96ec12436fdbb5e",
+      "path": "data/invoice/train-00002.parquet",
+      "size": 92210104,
+      "status": "not_selected"
+    },
+    {
+      "repo": "AyoubChLin/Company-document-dataset-v2",
+      "revision": "0e9f5198e7e09f858834e544f96ec12436fdbb5e",
+      "path": "data/invoice/train-00003.parquet",
+      "size": 92214818,
+      "status": "not_selected"
+    },
+    {
+      "repo": "AyoubChLin/Company-document-dataset-v2",
+      "revision": "0e9f5198e7e09f858834e544f96ec12436fdbb5e",
+      "path": "data/invoice/train-00000.parquet",
+      "size": 92498254,
+      "status": "not_selected"
+    },
+    {
+      "repo": "AyoubChLin/Company-document-dataset-v2",
+      "revision": "0e9f5198e7e09f858834e544f96ec12436fdbb5e",
+      "path": "data/invoice/train-00004.parquet",
+      "size": 97140072,
+      "status": "not_selected"
+    },
+    {
+      "repo": "AyoubChLin/Company-document-dataset-v2",
+      "revision": "0e9f5198e7e09f858834e544f96ec12436fdbb5e",
+      "path": "data/invoice/train-00006.parquet",
+      "size": 107056248,
+      "status": "not_selected"
+    },
+    {
+      "repo": "AyoubChLin/Company-document-dataset-v2",
+      "revision": "0e9f5198e7e09f858834e544f96ec12436fdbb5e",
+      "path": "data/invoice/train-00005.parquet",
+      "size": 107232450,
+      "status": "not_selected"
+    },
+    {
+      "repo": "AyoubChLin/Company-document-dataset-v2",
+      "revision": "0e9f5198e7e09f858834e544f96ec12436fdbb5e",
+      "path": "data/invoice/validation-00000.parquet",
+      "size": 77504208,
+      "status": "not_selected"
+    },
+    {
+      "repo": "AyoubChLin/Company-document-dataset-v2",
+      "revision": "0e9f5198e7e09f858834e544f96ec12436fdbb5e",
+      "path": "data/invoice/test-00000.parquet",
+      "size": 89451992,
+      "status": "not_selected"
+    },
+    {
+      "repo": "AyoubChLin/Company-document-dataset-v2",
+      "revision": "0e9f5198e7e09f858834e544f96ec12436fdbb5e",
+      "path": "data/credit_note/train-00006.parquet",
+      "size": 83552935,
+      "status": "not_selected"
+    },
+    {
+      "repo": "AyoubChLin/Company-document-dataset-v2",
+      "revision": "0e9f5198e7e09f858834e544f96ec12436fdbb5e",
+      "path": "data/credit_note/train-00005.parquet",
+      "size": 83574565,
+      "status": "not_selected"
+    },
+    {
+      "repo": "AyoubChLin/Company-document-dataset-v2",
+      "revision": "0e9f5198e7e09f858834e544f96ec12436fdbb5e",
+      "path": "data/credit_note/train-00004.parquet",
+      "size": 85248821,
+      "status": "not_selected"
+    },
+    {
+      "repo": "AyoubChLin/Company-document-dataset-v2",
+      "revision": "0e9f5198e7e09f858834e544f96ec12436fdbb5e",
+      "path": "data/credit_note/train-00002.parquet",
+      "size": 86310980,
+      "status": "not_selected"
+    },
+    {
+      "repo": "AyoubChLin/Company-document-dataset-v2",
+      "revision": "0e9f5198e7e09f858834e544f96ec12436fdbb5e",
+      "path": "data/credit_note/train-00000.parquet",
+      "size": 86313953,
+      "status": "not_selected"
+    },
+    {
+      "repo": "AyoubChLin/Company-document-dataset-v2",
+      "revision": "0e9f5198e7e09f858834e544f96ec12436fdbb5e",
+      "path": "data/credit_note/train-00001.parquet",
+      "size": 86431951,
+      "status": "not_selected"
+    },
+    {
+      "repo": "AyoubChLin/Company-document-dataset-v2",
+      "revision": "0e9f5198e7e09f858834e544f96ec12436fdbb5e",
+      "path": "data/credit_note/train-00003.parquet",
+      "size": 86511475,
+      "status": "not_selected"
+    },
+    {
+      "repo": "AyoubChLin/Company-document-dataset-v2",
+      "revision": "0e9f5198e7e09f858834e544f96ec12436fdbb5e",
+      "path": "data/credit_note/validation-00000.parquet",
+      "size": 72365597,
+      "status": "not_selected"
+    },
+    {
+      "repo": "AyoubChLin/Company-document-dataset-v2",
+      "revision": "0e9f5198e7e09f858834e544f96ec12436fdbb5e",
+      "path": "data/credit_note/test-00000.parquet",
+      "size": 80096281,
+      "status": "not_selected"
+    },
+    {
+      "repo": "AyoubChLin/Company-document-dataset-v2",
+      "revision": "0e9f5198e7e09f858834e544f96ec12436fdbb5e",
+      "path": "data/purchase_order/train-00004.parquet",
+      "size": 86030074,
+      "status": "not_selected"
+    },
+    {
+      "repo": "AyoubChLin/Company-document-dataset-v2",
+      "revision": "0e9f5198e7e09f858834e544f96ec12436fdbb5e",
+      "path": "data/purchase_order/train-00006.parquet",
+      "size": 86057772,
+      "status": "not_selected"
+    },
+    {
+      "repo": "AyoubChLin/Company-document-dataset-v2",
+      "revision": "0e9f5198e7e09f858834e544f96ec12436fdbb5e",
+      "path": "data/purchase_order/train-00000.parquet",
+      "size": 86071015,
+      "status": "not_selected"
+    },
+    {
+      "repo": "AyoubChLin/Company-document-dataset-v2",
+      "revision": "0e9f5198e7e09f858834e544f96ec12436fdbb5e",
+      "path": "data/purchase_order/train-00002.parquet",
+      "size": 86074867,
+      "status": "not_selected"
+    },
+    {
+      "repo": "AyoubChLin/Company-document-dataset-v2",
+      "revision": "0e9f5198e7e09f858834e544f96ec12436fdbb5e",
+      "path": "data/purchase_order/train-00001.parquet",
+      "size": 86108861,
+      "status": "not_selected"
+    },
+    {
+      "repo": "AyoubChLin/Company-document-dataset-v2",
+      "revision": "0e9f5198e7e09f858834e544f96ec12436fdbb5e",
+      "path": "data/purchase_order/train-00005.parquet",
+      "size": 86133269,
+      "status": "not_selected"
+    },
+    {
+      "repo": "AyoubChLin/Company-document-dataset-v2",
+      "revision": "0e9f5198e7e09f858834e544f96ec12436fdbb5e",
+      "path": "data/purchase_order/train-00003.parquet",
+      "size": 86178079,
+      "status": "not_selected"
+    },
+    {
+      "repo": "AyoubChLin/Company-document-dataset-v2",
+      "revision": "0e9f5198e7e09f858834e544f96ec12436fdbb5e",
+      "path": "data/purchase_order/validation-00000.parquet",
+      "size": 78314868,
+      "status": "not_selected"
+    },
+    {
+      "repo": "AyoubChLin/Company-document-dataset-v2",
+      "revision": "0e9f5198e7e09f858834e544f96ec12436fdbb5e",
+      "path": "data/purchase_order/test-00000.parquet",
+      "size": 78163323,
+      "status": "not_selected"
+    },
+    {
+      "repo": "AyoubChLin/Company-document-dataset-v2",
+      "revision": "0e9f5198e7e09f858834e544f96ec12436fdbb5e",
+      "path": "data/invoice/train-00007.parquet",
+      "size": 7468809,
+      "status": "read",
+      "eligible": 342
+    },
+    {
+      "repo": "AyoubChLin/Company-document-dataset-v2",
+      "revision": "0e9f5198e7e09f858834e544f96ec12436fdbb5e",
+      "path": "data/invoice/validation-00001.parquet",
+      "size": 29320818,
+      "status": "read",
+      "eligible": 1446
+    },
+    {
+      "repo": "AyoubChLin/Company-document-dataset-v2",
+      "revision": "0e9f5198e7e09f858834e544f96ec12436fdbb5e",
+      "path": "data/invoice/test-00001.parquet",
+      "size": 27354736,
+      "status": "read",
+      "eligible": 1370
+    },
+    {
+      "repo": "AyoubChLin/Company-document-dataset-v2",
+      "revision": "0e9f5198e7e09f858834e544f96ec12436fdbb5e",
+      "path": "data/credit_note/train-00007.parquet",
+      "size": 1828921,
+      "status": "read",
+      "eligible": 107
+    },
+    {
+      "repo": "AyoubChLin/Company-document-dataset-v2",
+      "revision": "0e9f5198e7e09f858834e544f96ec12436fdbb5e",
+      "path": "data/credit_note/validation-00001.parquet",
+      "size": 20929121,
+      "status": "read",
+      "eligible": 1337
+    },
+    {
+      "repo": "AyoubChLin/Company-document-dataset-v2",
+      "revision": "0e9f5198e7e09f858834e544f96ec12436fdbb5e",
+      "path": "data/credit_note/test-00001.parquet",
+      "size": 20239805,
+      "status": "read",
+      "eligible": 1303
+    },
+    {
+      "repo": "AyoubChLin/Company-document-dataset-v2",
+      "revision": "0e9f5198e7e09f858834e544f96ec12436fdbb5e",
+      "path": "data/purchase_order/train-00007.parquet",
+      "size": 32971893,
+      "status": "read",
+      "eligible": 1908
+    },
+    {
+      "repo": "AyoubChLin/Company-document-dataset-v2",
+      "revision": "0e9f5198e7e09f858834e544f96ec12436fdbb5e",
+      "path": "data/purchase_order/validation-00001.parquet",
+      "size": 25560665,
+      "status": "read",
+      "eligible": 1598
+    },
+    {
+      "repo": "AyoubChLin/Company-document-dataset-v2",
+      "revision": "0e9f5198e7e09f858834e544f96ec12436fdbb5e",
+      "path": "data/purchase_order/test-00001.parquet",
+      "size": 28581152,
+      "status": "read",
+      "eligible": 1807
+    },
+    {
+      "repo": "AyoubChLin/Company-document-dataset-v2",
+      "revision": "0e9f5198e7e09f858834e544f96ec12436fdbb5e",
+      "path": "data/goods_received_note/train-00000.parquet",
+      "size": 41903463,
+      "status": "read",
+      "eligible": 2667
+    },
+    {
+      "repo": "AyoubChLin/Company-document-dataset-v2",
+      "revision": "0e9f5198e7e09f858834e544f96ec12436fdbb5e",
+      "path": "data/goods_received_note/validation-00000.parquet",
+      "size": 6124348,
+      "status": "read",
+      "eligible": 512
+    },
+    {
+      "repo": "AyoubChLin/Company-document-dataset-v2",
+      "revision": "0e9f5198e7e09f858834e544f96ec12436fdbb5e",
+      "path": "data/goods_received_note/test-00000.parquet",
+      "size": 7260592,
+      "status": "read",
+      "eligible": 510
+    },
+    {
+      "repo": "sinabis-group/sinabis-1m-synthetic-pdf",
+      "revision": "92c46bb9a008cfb77cbfc9382fbf2ecfd434ded8",
+      "path": "data/train-00000-of-00011.parquet",
+      "size": 45693275,
+      "status": "read",
+      "eligible": 10264
+    },
+    {
+      "repo": "sinabis-group/sinabis-1m-synthetic-pdf",
+      "revision": "92c46bb9a008cfb77cbfc9382fbf2ecfd434ded8",
+      "path": "data/train-00001-of-00011.parquet",
+      "size": 45662014,
+      "status": "read",
+      "eligible": 10111
+    },
+    {
+      "repo": "sinabis-group/sinabis-1m-synthetic-pdf",
+      "revision": "92c46bb9a008cfb77cbfc9382fbf2ecfd434ded8",
+      "path": "data/train-00002-of-00011.parquet",
+      "size": 45352821,
+      "status": "read",
+      "eligible": 10335
+    },
+    {
+      "repo": "sinabis-group/sinabis-1m-synthetic-pdf",
+      "revision": "92c46bb9a008cfb77cbfc9382fbf2ecfd434ded8",
+      "path": "data/train-00003-of-00011.parquet",
+      "size": 45536471,
+      "status": "read",
+      "eligible": 10241
+    },
+    {
+      "repo": "sinabis-group/sinabis-1m-synthetic-pdf",
+      "revision": "92c46bb9a008cfb77cbfc9382fbf2ecfd434ded8",
+      "path": "data/train-00004-of-00011.parquet",
+      "size": 45566606,
+      "status": "read",
+      "eligible": 10377
+    },
+    {
+      "repo": "sinabis-group/sinabis-1m-synthetic-pdf",
+      "revision": "92c46bb9a008cfb77cbfc9382fbf2ecfd434ded8",
+      "path": "data/train-00005-of-00011.parquet",
+      "size": 45485375,
+      "status": "read",
+      "eligible": 10328
+    },
+    {
+      "repo": "sinabis-group/sinabis-1m-synthetic-pdf",
+      "revision": "92c46bb9a008cfb77cbfc9382fbf2ecfd434ded8",
+      "path": "data/train-00006-of-00011.parquet",
+      "size": 45593243,
+      "status": "read",
+      "eligible": 10277
+    },
+    {
+      "repo": "sinabis-group/sinabis-1m-synthetic-pdf",
+      "revision": "92c46bb9a008cfb77cbfc9382fbf2ecfd434ded8",
+      "path": "data/train-00007-of-00011.parquet",
+      "size": 45616502,
+      "status": "read",
+      "eligible": 10244
+    },
+    {
+      "repo": "sinabis-group/sinabis-1m-synthetic-pdf",
+      "revision": "92c46bb9a008cfb77cbfc9382fbf2ecfd434ded8",
+      "path": "data/train-00008-of-00011.parquet",
+      "size": 45447909,
+      "status": "read",
+      "eligible": 10405
+    },
+    {
+      "repo": "sinabis-group/sinabis-1m-synthetic-pdf",
+      "revision": "92c46bb9a008cfb77cbfc9382fbf2ecfd434ded8",
+      "path": "data/train-00009-of-00011.parquet",
+      "size": 45333794,
+      "status": "read",
+      "eligible": 10218
+    },
+    {
+      "repo": "sinabis-group/sinabis-1m-synthetic-pdf",
+      "revision": "92c46bb9a008cfb77cbfc9382fbf2ecfd434ded8",
+      "path": "data/train-00010-of-00011.parquet",
+      "size": 2768614,
+      "status": "read",
+      "eligible": 617
+    }
+  ],
+  "excluded": {
+    "sinabis-group/sinabis-1m-synthetic-pdf": 902583,
+    "issuer_layout_conflict": 244,
+    "sampling_cap": 103064
+  },
+  "counts": [
+    [
+      "calibration",
+      "Avoir / correction de facture",
+      "en",
+      19
+    ],
+    [
+      "calibration",
+      "Avoir / correction de facture",
+      "fr",
+      210
+    ],
+    [
+      "calibration",
+      "Bon de livraison",
+      "en",
+      1000
+    ],
+    [
+      "calibration",
+      "Commande client",
+      "en",
+      342
+    ],
+    [
+      "calibration",
+      "Commande client",
+      "fr",
+      370
+    ],
+    [
+      "calibration",
+      "Document transport",
+      "en",
+      911
+    ],
+    [
+      "calibration",
+      "Facture",
+      "en",
+      66
+    ],
+    [
+      "calibration",
+      "Facture",
+      "fr",
+      230
+    ],
+    [
+      "calibration",
+      "Type à vérifier",
+      "en",
+      1000
+    ],
+    [
+      "calibration",
+      "Type à vérifier",
+      "fr",
+      613
+    ],
+    [
+      "test",
+      "Avoir / correction de facture",
+      "en",
+      24
+    ],
+    [
+      "test",
+      "Avoir / correction de facture",
+      "fr",
+      408
+    ],
+    [
+      "test",
+      "Bon de livraison",
+      "en",
+      1000
+    ],
+    [
+      "test",
+      "Bon de livraison",
+      "fr",
+      6
+    ],
+    [
+      "test",
+      "Commande client",
+      "en",
+      332
+    ],
+    [
+      "test",
+      "Commande client",
+      "fr",
+      600
+    ],
+    [
+      "test",
+      "Document transport",
+      "en",
+      687
+    ],
+    [
+      "test",
+      "Facture",
+      "en",
+      68
+    ],
+    [
+      "test",
+      "Facture",
+      "fr",
+      424
+    ],
+    [
+      "test",
+      "Type à vérifier",
+      "en",
+      1000
+    ],
+    [
+      "test",
+      "Type à vérifier",
+      "fr",
+      432
+    ],
+    [
+      "train",
+      "Avoir / correction de facture",
+      "en",
+      229
+    ],
+    [
+      "train",
+      "Avoir / correction de facture",
+      "fr",
+      17
+    ],
+    [
+      "train",
+      "Bon de livraison",
+      "en",
+      1000
+    ],
+    [
+      "train",
+      "Commande client",
+      "en",
+      685
+    ],
+    [
+      "train",
+      "Commande client",
+      "fr",
+      370
+    ],
+    [
+      "train",
+      "Document transport",
+      "en",
+      1000
+    ],
+    [
+      "train",
+      "Document transport",
+      "fr",
+      63
+    ],
+    [
+      "train",
+      "Facture",
+      "en",
+      277
+    ],
+    [
+      "train",
+      "Facture",
+      "fr",
+      77
+    ],
+    [
+      "train",
+      "Type à vérifier",
+      "en",
+      1000
+    ],
+    [
+      "train",
+      "Type à vérifier",
+      "fr",
+      556
+    ]
+  ]
+}

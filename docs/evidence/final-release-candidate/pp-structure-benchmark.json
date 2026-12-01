@@ -1,0 +1,11 @@
+{
+  "engine": "PP-StructureV3",
+  "paddlepaddle": "3.3.1",
+  "paddlex": "3.4.3",
+  "device": "cpu",
+  "fixture": "hybrid-fixture.png",
+  "initialization": "success",
+  "inference": "blocked",
+  "error": "NotImplementedError: ConvertPirAttribute2RuntimeAttribute not support pir::ArrayAttribute<pir::DoubleAttribute>",
+  "interpretation": "The full table/structure pipeline is not enabled in the web or OCR worker. Re-test with a compatible PaddlePaddle/oneDNN build before any production use."
+}
