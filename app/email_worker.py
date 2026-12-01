@@ -25,6 +25,7 @@ from .core import SessionLocal, utcnow
 from .email_models import (EmailAutomationRule, EmailDeliveryAttempt, EmailSystemState,
                            OutgoingEmail, OutgoingEmailAttachment)
 from .email_service import attachment_share_effective, email_settings, ensure_email_defaults, retry_delay, validate_recipients
+from .gmail_api import GmailApiError
 from .models import Document, DocumentVersion, Launch, User
 from .notification_service import emit_admins, resolve_event
 
@@ -214,7 +215,7 @@ def _record_result(email_id: str, worker_id: str, *, outcome: str, code: str = "
             emit_admins(db, event_key=f"email-incident:{code}", kind="email_failure",
                 title="Intervention messagerie requise", message=detail[:500], priority="urgent",
                 action_required=True, action_label="Ouvrir la messagerie", target_kind="email_message", target_id=row.id)
-            if code in {"smtp_authentication", "smtp_tls"}:
+            if code in {"smtp_authentication", "smtp_tls", "gmail_not_configured", "gmail_token_authorization", "gmail_authorization"}:
                 state = db.get(EmailSystemState, "global") or EmailSystemState(id="global")
                 db.add(state); state.suspended = True; state.suspension_reason = detail[:1000]
                 state.last_error = detail[:2000]
@@ -236,9 +237,21 @@ def process_one(email_id: str, worker_id: str):
             attachments = _attachment_rows(db, row)
             mime = _mime(row, attachments)
             recipients = to + cc + bcc
-            snapshot = {"mode": row.mode, "from": row.from_address, "recipients": recipients}
+            snapshot = {"mode": row.mode, "from": row.from_address, "recipients": recipients,
+                        "provider": row.provider or settings.provider}
         if snapshot["mode"] == "simulation":
             _record_result(email_id, worker_id, outcome="simulation", accepted=recipients); return
+        if snapshot["provider"] == "gmail_api":
+            if not settings.gmail_configured:
+                _record_result(email_id, worker_id, outcome="suspended", code="gmail_not_configured",
+                               detail="Gmail API non configurée : autorisez OAuth 2.0 avec la permission gmail.send.")
+                return
+            from . import gmail_api
+            transmission_started = True
+            message_id = gmail_api.send(mime, settings)
+            _record_result(email_id, worker_id, outcome="accepted_smtp", code="gmail_api_accepted",
+                           detail="Accepté par Gmail API ; ceci ne prouve ni la livraison ni la lecture.", accepted=recipients)
+            return
         if not settings.smtp_configured:
             _record_result(email_id, worker_id, outcome="suspended", code="smtp_not_configured",
                            detail="Configuration SMTP incomplète ; aucun envoi effectué."); return
@@ -266,6 +279,15 @@ def process_one(email_id: str, worker_id: str):
     except smtplib.SMTPAuthenticationError:
         _record_result(email_id, worker_id, outcome="suspended", code="smtp_authentication",
                        detail="Authentification SMTP refusée. Vérifiez le mot de passe d'application local.")
+    except GmailApiError as exc:
+        if exc.code in {"gmail_retryable", "gmail_token_network"}:
+            _record_result(email_id, worker_id, outcome="retry", code=exc.code, detail="Gmail API temporairement indisponible.")
+        elif exc.code == "gmail_network":
+            _record_result(email_id, worker_id, outcome="uncertain", code=exc.code,
+                           detail="Connexion Gmail interrompue ; réexpédition manuelle requise pour éviter un double envoi.")
+        else:
+            _record_result(email_id, worker_id, outcome="suspended", code=exc.code,
+                           detail="Autorisation Gmail API refusée ou absente ; renouvelez OAuth 2.0.")
     except ssl.SSLError:
         _record_result(email_id, worker_id, outcome="suspended", code="smtp_tls",
                        detail="Échec de validation TLS ; la vérification des certificats reste activée.")

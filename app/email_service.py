@@ -50,10 +50,18 @@ class EmailSettings:
     max_attachment_bytes: int
     smtp_timeout: int
     batch_size: int
+    gmail_client_id: str
+    gmail_client_secret: str
+    gmail_refresh_token: str
 
     @property
     def smtp_configured(self) -> bool:
         return bool(self.host and self.port and self.username and self.password and self.from_address)
+
+    @property
+    def gmail_configured(self) -> bool:
+        from .gmail_api import configured
+        return configured(self)
 
 
 def _flag(name: str, default: bool = False) -> bool:
@@ -83,6 +91,9 @@ def email_settings() -> EmailSettings:
         max_attachment_bytes=max(1024, int(os.getenv("FRAMATEX_EMAIL_MAX_ATTACHMENT_BYTES", "10485760"))),
         smtp_timeout=max(3, int(os.getenv("FRAMATEX_SMTP_TIMEOUT_SECONDS", "20"))),
         batch_size=max(1, min(50, int(os.getenv("FRAMATEX_EMAIL_BATCH_SIZE", "10")))),
+        gmail_client_id=os.getenv("FRAMATEX_GMAIL_CLIENT_ID", "").strip(),
+        gmail_client_secret=os.getenv("FRAMATEX_GMAIL_CLIENT_SECRET", ""),
+        gmail_refresh_token=os.getenv("FRAMATEX_GMAIL_REFRESH_TOKEN", ""),
     )
 
 

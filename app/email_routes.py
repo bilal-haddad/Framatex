@@ -23,6 +23,7 @@ from .internal_models import LaunchOperations
 from .models import Document, DocumentVersion, Launch, User
 from .sharing_models import ClientPublication
 from .client_workflow_models import ClientSharedDocument
+from .gmail_api import GmailApiError
 
 router = APIRouter(tags=["Messagerie sortante"])
 
@@ -304,6 +305,7 @@ def config(user: User = Depends(get_current_user), db: Session = Depends(get_db)
     return {"mode":settings.mode,"provider":settings.provider,"from_address":settings.from_address or settings.username,
         "smtp_host":settings.host,"smtp_port":settings.port,"starttls":settings.starttls,
         "smtp_configured":settings.smtp_configured,"password_configured":bool(settings.password),
+        "gmail_configured":settings.gmail_configured,
         "automation_enabled":settings.automation_enabled,"worker_enabled":settings.worker_enabled,
         "allowed_test_recipient_count":len(settings.allowed_test_recipients),"daily_limit":settings.daily_recipient_limit,
         "messages_per_minute":settings.messages_per_minute,"quota_24h":quota,"counts":counts,
@@ -324,6 +326,15 @@ def suspend(payload: SuspendIn, user: User = Depends(get_current_user), db: Sess
 def test_connection(user: User = Depends(get_current_user), db: Session = Depends(get_db)):
     admin(user); settings=email_settings(); state=db.get(EmailSystemState,"global") or EmailSystemState(id="global"); db.add(state)
     state.last_smtp_test_at=utcnow()
+    if settings.provider == "gmail_api":
+        from . import gmail_api
+        try:
+            gmail_api.check(settings)
+            state.last_smtp_test_ok=True; state.last_error=""; db.commit()
+            return {"ok":True,"detail":"Jeton OAuth Gmail valide ; aucun email envoyé"}
+        except GmailApiError as exc:
+            state.last_smtp_test_ok=False; state.last_error="Gmail API indisponible (" + exc.code + ")"; db.commit()
+            return {"ok":False,"detail":state.last_error}
     if settings.mode=="simulation" or not settings.smtp_configured:
         state.last_smtp_test_ok=False; state.last_error="SMTP non configuré ou mode simulation"; db.commit()
         return {"ok":False,"detail":state.last_error}

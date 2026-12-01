@@ -39,7 +39,7 @@ async function emailCompose(seed={}){
  <div class="field"><label>Signature</label><textarea id="email-signature" maxlength="5000" rows="3">${e(seed.signature||'')}</textarea></div>
  <fieldset id="email-attachments"><legend>Pièces jointes explicitement publiées au Client</legend><p class="muted small">Sélectionnez d’abord un Client et une commande associés. Les droits sont revérifiés par le worker juste avant l’envoi.</p></fieldset>
  <div class="modal-actions"><button class="secondary" type="button" id="email-preview">Aperçu</button><button class="secondary" type="submit" data-action="draft">Enregistrer le brouillon</button><button class="primary" type="submit" data-action="send">Mettre en file</button></div></form></section>`);
- api('/api/email/config').then(c=>{const b=app.querySelector('#email-mode-badge');if(b)b.textContent=`Mode ${c.mode}${c.smtp_configured?' · SMTP configuré':' · SMTP non configuré'}`}).catch(()=>{});
+ api('/api/email/config').then(c=>{const b=app.querySelector('#email-mode-badge');if(b){const configured=c.provider==='gmail_api'?c.gmail_configured:c.smtp_configured;b.textContent=`Mode ${c.mode}${configured?' · '+(c.provider==='gmail_api'?'Gmail API configuré':'SMTP configuré'):' · fournisseur non configuré'}`}}).catch(()=>{});
  const clientSelect=app.querySelector('#email-client'), launchSelect=app.querySelector('#email-launch'), userSelect=app.querySelector('#email-user');
  const addRecipient=value=>{if(!value)return;const input=app.querySelector('#email-to'),all=emailSplit(input.value);if(!all.includes(value))all.push(value);input.value=all.join('; ')};
  clientSelect.onchange=()=>{const option=clientSelect.selectedOptions[0];addRecipient(option?.dataset.email);emailLoadAttachments()};
