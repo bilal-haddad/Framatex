@@ -325,6 +325,20 @@ def test_separate_guide_and_business_chat(demo, monkeypatch):
         assert "Guide local" not in result["answer"]
 
 
+def test_free_form_navigation_uses_only_verified_destination(demo, monkeypatch):
+    monkeypatch.setattr(assistant_gemini, "enabled", lambda: True)
+    monkeypatch.setattr(assistant_gemini, "navigate", lambda question: assistant_gemini.NavigationIntent(
+        area="documents", folder="rose", explanation="Recherche d'une pièce"))
+    with TestClient(app) as client:
+        login(client, "admin")
+        response = client.post("/api/assistant/guide", headers=HEADERS,
+                               json={"question": "Je ne sais plus où retrouver le justificatif logistique"})
+        assert response.status_code == 200
+        assert response.json()["destination"] == "launches"
+        assert response.json()["folder"] == "rose"
+        assert "Gemini" in response.json()["source"]
+
+
 def test_followup_filters_previous_order_list(demo, monkeypatch):
     monkeypatch.setattr(assistant_gemini, "enabled", lambda: False)
     with TestClient(app) as client:

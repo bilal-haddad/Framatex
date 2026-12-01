@@ -99,6 +99,21 @@ def priorities(user: User = Depends(get_current_user), db: Session = Depends(get
     return build_priorities(user, db)
 
 
+@router.get("/api/assistant/status")
+def assistant_status(user: User = Depends(get_current_user), db: Session = Depends(get_db)):
+    """État explicite des assistants : aucune simulation n'est présentée comme Gemini."""
+    deps()[0](user, "launch.read")
+    from . import assistant_gemini
+    active = assistant_gemini.enabled()
+    return {
+        "chatbot": {"provider": "gemini" if active else "local", "status": "active" if active else "fallback_local"},
+        "navigation": {"provider": "gemini" if active else "local", "status": "active" if active else "fallback_local"},
+        "document_review": {"provider": "gemini_multimodal" if assistant_gemini.document_enabled() else "local",
+                            "status": "active" if assistant_gemini.document_enabled() else "fallback_local"},
+        "notice": "Les résultats locaux restent disponibles et les données sont filtrées par habilitation.",
+    }
+
+
 def build_priorities(user, db, launch=None, cache=None, quality_cache=None, launches=None, prefetch=None):
     """Liste consolidée, seulement des éléments dont les sources sont lisibles.
 
@@ -233,7 +248,7 @@ GUIDES = (
 
 @router.post("/api/assistant/guide")
 def guide(payload: GuideRequest, user: User = Depends(get_current_user), db: Session = Depends(get_db)):
-    """Réponses prévalidées, sans IA et sans lecture du contenu des documents."""
+    """Guide local vérifié, avec classification Gemini facultative et bornée."""
     must, permitted = deps()
     must(user, "launch.read")
     launch = None
@@ -254,12 +269,33 @@ def guide(payload: GuideRequest, user: User = Depends(get_current_user), db: Ses
         return can(u, action, folder) or bool(folder) and any(can(u, action, folder, lid) for lid in assigned_ids)
 
     phrase = _normalize(payload.question)
+    navigation_folder = None
+    navigation_source = "Guide de navigation intégré · règles locales"
     if "memoire metier" in phrase and can(user, "launch.read"):
         return {"title": "Mémoire métier",
                 "answer": "Ouvrez Mémoire métier pour consulter les retours d’expérience et les fiches partenaires. Filtrez par commande pour retrouver les notes et leurs justificatifs.",
                 "destination": "experience", "launch_id": None, "area": None,
                 "folder": None, "requires_human_action": True, "source": "Guide de navigation intégré · règles locales"}
     hits = [g for g in GUIDES if any(term in phrase for term in g[1])]
+    if not hits:
+        # Gemini ne fabrique jamais une destination : il ne peut sélectionner
+        # qu'une rubrique déjà décrite dans GUIDES. Le guide local reste le
+        # repli si la clé est absente ou si le fournisseur échoue.
+        try:
+            from . import assistant_gemini
+            if assistant_gemini.enabled():
+                db.commit()
+                intent = assistant_gemini.navigate(payload.question)
+                if intent.area == "memory" and can(user, "launch.read"):
+                    return {"title": "Mémoire métier", "answer": "Ouvrez Mémoire métier pour consulter les retours d’expérience et les fiches partenaires.",
+                            "destination": "experience", "launch_id": None, "area": None, "folder": None,
+                            "requires_human_action": True, "source": "Guide de navigation · Gemini + route vérifiée"}
+                hits = [g for g in GUIDES if g[0] == intent.area]
+                navigation_folder = intent.folder
+                navigation_source = "Guide de navigation · Gemini + route vérifiée"
+        except Exception:
+            # L'indisponibilité d'un fournisseur ne doit pas dégrader l'aide locale.
+            hits = []
     for area, _, title, answer, permission, folder in hits:
         if permission == "admin":
             from .main import is_admin
@@ -286,12 +322,14 @@ def guide(payload: GuideRequest, user: User = Depends(get_current_user), db: Ses
                 folder = "rose"
             elif not any(permitted(user,"document.read",slug) for slug in ("jaune","rose","bleu","vert")):
                 continue
+            elif navigation_folder and permitted(user, "document.read", navigation_folder):
+                folder = navigation_folder
         destination = ("home" if area == "priorities" else area if area in ("launches","admin") else "detail" if launch else "launches")
         return {"title":title, "answer":answer, "destination":destination,
                 "launch_id":launch.id if launch and destination == "detail" else None,
                 "area":area if destination == "detail" else None,
                 "folder":folder if folder and permitted(user,"document.read",folder) else None,
-                "requires_human_action":True,"source":"Guide de navigation intégré · règles locales"}
+                "requires_human_action":True,"source":navigation_source}
     return {"title":"Question à préciser", "answer":"Je n'ai pas de procédure vérifiée pour cette question ou vous n'avez pas accès à la rubrique. Reformulez votre demande ou contactez l'administrateur.",
             "destination":None,"launch_id":None,"area":None,"folder":None,
             "requires_human_action":True,"source":"Guide de navigation intégré · aucune recherche dans vos documents"}
