@@ -8,6 +8,7 @@ from fastapi.testclient import TestClient
 from sqlalchemy import func, select
 
 from app.core import SessionLocal, hash_password
+from app.client_models import ClientAccount
 from app.email_models import EmailAutomationRule, EmailDeliveryAttempt, OutgoingEmail
 from app.email_service import create_message
 from app.email_worker import run_once
@@ -145,6 +146,23 @@ def test_recipient_permission_is_rechecked_before_worker(actors):
     with SessionLocal() as db:
         row = db.get(OutgoingEmail, message_id)
         assert row.status == "suspended" and row.last_error_code == "permission_revoked"
+
+
+def test_plain_external_message_keeps_working_after_client_address_is_replaced(actors):
+    _, _, suffix = actors
+    with SessionLocal() as db:
+        client = ClientAccount(client_code=f"EXT{suffix[:8]}", raison_sociale="Client associé",
+            nom_contact="Contact", email=f"registered-{suffix}@example.test", telephone="0600000000",
+            adresse="Adresse", pays="Maroc", password_hash="not-used", status="active")
+        db.add(client); db.flush()
+        row = create_message(db, idempotency_key="external-replaced-" + uuid.uuid4().hex,
+            to=[f"external-{suffix}@example.test"], cc=[], bcc=[], subject="Contact simple",
+            text_body="Aucun document confidentiel.", status="pending", client_id=client.id)
+        db.commit(); message_id = row.id
+    assert run_once("external-replaced-worker") >= 1
+    with SessionLocal() as db:
+        row = db.get(OutgoingEmail, message_id)
+        assert row.status == "simulation"
 
 
 def test_uncertain_message_requires_explicit_human_decision(actors):

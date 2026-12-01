@@ -131,11 +131,28 @@ def _attachment_rows(db, row):
             launch = db.get(Launch, row.launch_id)
             if not launch or not accessible(db, recipient, launch):
                 raise PermissionError("L'accès du destinataire à la commande a été retiré")
-    if row.client_id:
+    # A client association is contextual metadata for a plain email. It is a
+    # recipient authorization requirement only when protected documents are
+    # actually attached; replacing a suggested address must not suspend a
+    # simple external message.
+    if row.client_id and attachments:
         client = db.get(ClientAccount, row.client_id)
         recipients = set(_json(row.to_json, []) + _json(row.cc_json, []) + _json(row.bcc_json, []))
-        if not client or client.email.lower() not in recipients:
-            raise PermissionError("Le destinataire Client ne correspond plus au compte autorisé")
+        if not client:
+            raise PermissionError("Le Client associé n'existe plus")
+        from .main import is_admin
+        from .access import accessible
+        launch = db.get(Launch, row.launch_id) if row.launch_id else None
+        client_email = client.email.lower()
+        for address in recipients:
+            if address.lower() == client_email:
+                continue
+            internal = db.scalar(select(User).where(func.lower(User.email) == address.lower(), User.active.is_(True)))
+            if internal and (is_admin(internal) or (launch is not None and accessible(db, internal, launch))):
+                continue
+            raise PermissionError(f"Le destinataire {address} n'est pas autorisé à recevoir les pièces jointes protégées")
+    elif attachments:
+        raise PermissionError("Un Client autorisé est requis pour partager une pièce jointe")
     result, total = [], 0
     settings = email_settings()
     for item in attachments:
@@ -178,7 +195,7 @@ def _mime(row, attachments):
 
 
 def _record_result(email_id: str, worker_id: str, *, outcome: str, code: str = "", detail: str = "",
-                   accepted=None, rejected=None):
+                   accepted=None, rejected=None, provider_message_id: str | None = None):
     now = utcnow()
     with SessionLocal() as db:
         row = db.get(OutgoingEmail, email_id)
@@ -187,6 +204,8 @@ def _record_result(email_id: str, worker_id: str, *, outcome: str, code: str = "
             outcome=outcome, error_code=code or None, detail=detail[:2000], started_at=row.locked_at or now, finished_at=now)
         db.add(attempt)
         row.locked_by = None; row.lease_expires_at = None; row.updated_at = now
+        if provider_message_id:
+            row.smtp_message_id = provider_message_id
         if outcome in {"simulation", "accepted_smtp"}:
             row.status = outcome; row.accepted_at = now
             row.accepted_recipients_json = json.dumps(accepted or _json(row.to_json, []) + _json(row.cc_json, []) + _json(row.bcc_json, []))
@@ -250,7 +269,8 @@ def process_one(email_id: str, worker_id: str):
             transmission_started = True
             message_id = gmail_api.send(mime, settings)
             _record_result(email_id, worker_id, outcome="accepted_smtp", code="gmail_api_accepted",
-                           detail="Accepté par Gmail API ; ceci ne prouve ni la livraison ni la lecture.", accepted=recipients)
+                           detail="Accepté par Gmail API ; ceci ne prouve ni la livraison ni la lecture.",
+                           accepted=recipients, provider_message_id=message_id)
             return
         if not settings.smtp_configured:
             _record_result(email_id, worker_id, outcome="suspended", code="smtp_not_configured",

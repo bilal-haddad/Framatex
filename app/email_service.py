@@ -265,8 +265,11 @@ def render_template(template: EmailTemplate, context: dict) -> tuple[str, str, s
 
 
 def message_out(row: OutgoingEmail, attachments: list[OutgoingEmailAttachment] | None = None) -> dict:
+    provider_status = "accepted_gmail_api" if row.status == "accepted_smtp" and row.provider == "gmail_api" else row.status
     return {"id": row.id, "status": row.status, "origin": row.origin, "mode": row.mode,
+        "provider_status": provider_status,
         "provider": row.provider, "event_key": row.event_key, "from_address": row.from_address,
+        "provider_message_id": row.smtp_message_id,
         "from_name": row.from_name, "to": json.loads(row.to_json), "cc": json.loads(row.cc_json),
         "bcc": json.loads(row.bcc_json), "subject": row.subject, "text_body": row.text_body,
         "html_body": row.html_body, "signature": row.signature, "client_id": row.client_id,

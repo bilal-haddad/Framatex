@@ -96,6 +96,33 @@ def _attachments(db: Session, ids: list[str], *, launch_id: str | None, client_i
     return versions
 
 
+def _validate_attachment_recipients(db: Session, addresses: list[str], *, launch_id: str | None,
+                                    client_id: str | None) -> None:
+    """Every To/CC/BCC recipient must be allowed when documents are attached.
+
+    The registered client may receive its published documents. Internal active
+    users may also receive them when they are administrators or can access the
+    associated order. A free external address never inherits the client's
+    authorization merely because it appears beside an authorized recipient.
+    """
+    if not client_id:
+        return
+    client = db.get(ClientAccount, client_id)
+    if not client:
+        raise HTTPException(422, "Client associé introuvable")
+    allowed_client = validate_address(client.email)
+    launch = db.get(Launch, launch_id) if launch_id else None
+    from .main import is_admin
+    from .access import accessible
+    for address in {validate_address(x) for x in addresses}:
+        if address == allowed_client:
+            continue
+        internal = db.scalar(select(User).where(func.lower(User.email) == address, User.active.is_(True)))
+        if internal and (is_admin(internal) or (launch is not None and accessible(db, internal, launch))):
+            continue
+        raise HTTPException(403, f"Le destinataire {address} n'est pas autorisé à recevoir les pièces jointes protégées")
+
+
 def _resolve_recipients(db: Session, payload: ComposeIn):
     to = list(payload.to)
     clients = db.scalars(select(ClientAccount).where(ClientAccount.id.in_(payload.client_ids))).all() if payload.client_ids else []
@@ -161,6 +188,8 @@ def compose(payload: ComposeIn, idempotency_key: str | None = Header(default=Non
     admin(user)
     to, cc, bcc = _resolve_recipients(db, payload)
     versions = _attachments(db, payload.attachment_version_ids, launch_id=payload.launch_id, client_id=payload.client_id)
+    if versions:
+        _validate_attachment_recipients(db, to + cc + bcc, launch_id=payload.launch_id, client_id=payload.client_id)
     key = (idempotency_key or f"manual:{user.id}:{uuid.uuid4()}")[:180]
     row = create_message(db, idempotency_key=key, to=to, cc=cc, bcc=bcc, subject=payload.subject,
         text_body=payload.body, signature=payload.signature, status="pending" if payload.send else "draft",
@@ -177,6 +206,9 @@ def update_draft(message_id: str, payload: DraftPatch, user: User = Depends(get_
     admin(user); row = db.get(OutgoingEmail, message_id)
     if not row or row.status != "draft": raise HTTPException(409, "Seul un brouillon peut être modifié")
     to, cc, bcc = _resolve_recipients(db, payload)
+    versions = _attachments(db, payload.attachment_version_ids, launch_id=payload.launch_id, client_id=payload.client_id)
+    if versions:
+        _validate_attachment_recipients(db, to + cc + bcc, launch_id=payload.launch_id, client_id=payload.client_id)
     # Valide le contenu avec le même constructeur, sans conserver la ligne temporaire.
     temp = create_message(db, idempotency_key=f"validate:{uuid.uuid4()}", to=to, cc=cc, bcc=bcc,
         subject=payload.subject, text_body=payload.body, signature=payload.signature, status="draft",
@@ -185,7 +217,7 @@ def update_draft(message_id: str, payload: DraftPatch, user: User = Depends(get_
     row.subject=temp.subject; row.text_body=temp.text_body; row.html_body=temp.html_body; row.signature=temp.signature
     row.client_id=payload.client_id; row.launch_id=payload.launch_id; db.delete(temp); db.flush()
     db.query(OutgoingEmailAttachment).filter(OutgoingEmailAttachment.email_id == row.id).delete()
-    for version in _attachments(db, payload.attachment_version_ids, launch_id=payload.launch_id, client_id=payload.client_id):
+    for version in versions:
         db.add(OutgoingEmailAttachment(email_id=row.id, document_version_id=version.id, filename=version.original_name,
             content_type=version.content_type, size=version.size, sha256=version.sha256))
     db.commit(); return _message(db, row)
@@ -299,6 +331,8 @@ def simulate_rule(event_name: str, payload: SimulationIn, user: User = Depends(g
 def config(user: User = Depends(get_current_user), db: Session = Depends(get_db)):
     admin(user); ensure_email_defaults(db); db.commit(); settings=email_settings(); state=db.get(EmailSystemState,"global")
     counts=dict(db.execute(select(OutgoingEmail.status,func.count()).group_by(OutgoingEmail.status)).all())
+    accepted_by_provider=dict(db.execute(select(OutgoingEmail.provider, func.count()).where(
+        OutgoingEmail.status == "accepted_smtp").group_by(OutgoingEmail.provider)).all())
     since=utcnow()-timedelta(hours=24)
     quota=db.scalar(select(func.coalesce(func.sum(OutgoingEmail.recipient_count),0)).where(
         OutgoingEmail.mode != "simulation",OutgoingEmail.status=="accepted_smtp",OutgoingEmail.accepted_at>=since)) or 0
@@ -309,6 +343,7 @@ def config(user: User = Depends(get_current_user), db: Session = Depends(get_db)
         "automation_enabled":settings.automation_enabled,"worker_enabled":settings.worker_enabled,
         "allowed_test_recipient_count":len(settings.allowed_test_recipients),"daily_limit":settings.daily_recipient_limit,
         "messages_per_minute":settings.messages_per_minute,"quota_24h":quota,"counts":counts,
+        "accepted_by_provider":accepted_by_provider,
         "suspended":state.suspended,"suspension_reason":state.suspension_reason,
         "worker_id":state.worker_id,"worker_heartbeat_at":state.worker_heartbeat_at.isoformat() if state.worker_heartbeat_at else None,
         "last_smtp_test_at":state.last_smtp_test_at.isoformat() if state.last_smtp_test_at else None,
