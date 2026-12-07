@@ -27,7 +27,11 @@ import time
 from datetime import datetime, timezone
 
 ROOT = Path(__file__).resolve().parents[1]
-HOST = '127.0.0.1'
+# Secure loopback remains the default. start_mobile_test.ps1 is the only
+# supported opt-in which sets 0.0.0.0 for one foreground local-LAN session.
+HOST = os.getenv('FRAMATEX_RUNTIME_HOST', '127.0.0.1').strip()
+if HOST not in {'127.0.0.1', '0.0.0.0'}:
+    raise RuntimeError('FRAMATEX_RUNTIME_HOST doit être 127.0.0.1 ou 0.0.0.0')
 CHECKPOINTS = (0, 2, 10, 30, 60)
 HEADERS = {'X-Framatex-Request': '1'}
 SCRIPT = Path(__file__).resolve()
@@ -549,10 +553,14 @@ def supervise(port=8000, demo_email=None, no_browser=False, check_only=False):
             'before': [], 'after_cleanup': [], 'stopped_pids': [], 'windows_inventory_not_applicable': True}
         report['processes'] = cleanup
         port, reserved = select_port(port, cleanup['after_cleanup'])
-        base = f'http://{HOST}:{port}'
-        emit(f'PORT CHOISI : {port} — URL UNIQUE : {base}/')
+        # Probes always use loopback, even when the optional LAN listener is
+        # enabled; PostgreSQL itself is never exposed by this runtime.
+        base = f'http://127.0.0.1:{port}'
+        display_base = os.getenv('FRAMATEX_PUBLIC_BASE_URL', base).rstrip('/')
+        emit(f'PORT CHOISI : {port} — URL LOCALE : {base}/')
+        if HOST == '0.0.0.0': emit(f'RECETTE MOBILE PRIVÉE : {display_base}/ (Ctrl+C ferme l’accès réseau)')
         server, job, worker_pid, out, err = start_worker(reserved, runtime_id, logs)
-        report.update(host=HOST, port=port, url=base + '/', pid=worker_pid, supervisor_pid=os.getpid(), process_pid=server.pid,
+        report.update(host=HOST, port=port, url=display_base + '/', probe_url=base + '/', pid=worker_pid, supervisor_pid=os.getpid(), process_pid=server.pid,
                       stdout=str(out), stderr=str(err))
         deadline = time.monotonic() + 90
         with httpx.Client(timeout=3, trust_env=False) as client:

@@ -51,7 +51,7 @@ def test_qr_is_scannable_label_not_authentication(client):
     lid=launch(client)
     result=client.get(f'/api/launches/{lid}/paper-link')
     assert result.status_code==200
-    assert result.json()['url']==f'http://127.0.0.1:8000/#/launch/{lid}'
+    assert result.json()['url']==f'http://127.0.0.1:8000/espace-framatex#/passport/{lid}'
     assert result.json()['requires_authentication'] and not result.json()['is_access_token']
     pic=client.get(f'/api/launches/{lid}/paper-qr.png')
     assert pic.status_code==200 and pic.content.startswith(b'\x89PNG\r\n\x1a\n')
@@ -62,6 +62,17 @@ def test_qr_is_scannable_label_not_authentication(client):
     client.post('/api/auth/logout',headers=H)
     assert client.get(f'/api/launches/{lid}/paper-qr.png').status_code==401
     assert client.get(f'/api/launches/{lid}/paper-label').status_code==401
+
+
+def test_order_passport_is_fresh_and_requires_launch_access(client):
+    lid=launch(client)
+    response=client.get(f'/api/launches/{lid}/order-passport')
+    assert response.status_code==200
+    data=response.json()
+    assert data['launch_id']==lid and data['sheet']['values']['name']=='Lancement sans ORLI'
+    assert len(data['folders'])==4 and data['full_folder_url']==f'#/launch/{lid}'
+    client.post('/api/auth/logout',headers=H)
+    assert client.get(f'/api/launches/{lid}/order-passport').status_code==401
 
 
 def test_qr_ignores_untrusted_request_host_and_checks_configuration(client,monkeypatch):
