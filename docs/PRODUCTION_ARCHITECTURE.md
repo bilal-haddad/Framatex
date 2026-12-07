@@ -181,7 +181,7 @@ La configuration A ne doit pas être étendue au-delà de la capacité réelleme
 | Variable | Défaut | Rôle |
 |---|---|---|
 | `FRAMATEX_ENV` | (vide) | `production` : documentation d'API masquée |
-| `FRAMATEX_API_DOCS` | `1` (`0` en production) | Forcer l'affichage de `/docs` |
+| `FRAMATEX_API_DOCS` | `0` | `1` pour ouvrir `/docs`, `/redoc` et `/openapi.json` (développement seulement) |
 | `FRAMATEX_COOKIE_SECURE` | `0` | `1` derrière HTTPS : cookie `Secure` + HSTS |
 | `FRAMATEX_SQLITE_WAL` | `0` | `1` : journal WAL (plusieurs processus) ; sauvegarde par `backup_framatex.py` uniquement |
 | `FRAMATEX_SQLITE_FOREIGN_KEYS` | `0` | `1` : clés étrangères appliquées (après `foreign_key_check` sans violation) |

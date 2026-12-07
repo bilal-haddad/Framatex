@@ -1,0 +1,69 @@
+name: Recettes navigateur FRAMATEX
+# Recettes Chromium de bout en bout (vrai serveur, PostgreSQL de service, données fictives).
+# Ressources gratuites uniquement : runner GitHub standard, Chrome préinstallé, paquets Ubuntu.
+# Aucun secret, aucun service externe : emails en simulation, Gemini désactivé.
+# Déclenchement limité (minutes Actions) : branches fix/** et integration/**, pull requests, ou à la main.
+on:
+  push:
+    branches: ['fix/**', 'integration/**']
+  pull_request:
+  workflow_dispatch:
+concurrency:
+  group: ui-recettes-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  chromium:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    permissions:
+      contents: read
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: framatex
+          POSTGRES_PASSWORD: framatex_ci_password
+          POSTGRES_DB: framatex
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U framatex -d framatex"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 12
+    env:
+      # Chaque recette crée puis supprime sa propre base à partir de cette connexion.
+      FRAMATEX_RECETTE_DATABASE_URL: postgresql+psycopg://framatex:framatex_ci_password@127.0.0.1:5432/framatex
+      FRAMATEX_EMAIL_MODE: simulation
+      FRAMATEX_ASSIST_GEMINI_ENABLED: '0'
+      FRAMATEX_DOCUMENT_GEMINI_ENABLED: '0'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Dépendances (Python, OCR local)
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -y -q tesseract-ocr tesseract-ocr-fra
+          python -m pip install --upgrade pip
+          python -m pip install -r requirements-dev.txt
+          which google-chrome || which chromium
+      - name: Passeport QR mobile (vrai backend)
+        run: python scripts/validate_mobile_qr_passport.py --output data/ci/mobile-qr-passport
+      - name: Espace Client (demande, documents, isolation)
+        run: python scripts/validate_client_workflow_ui.py --output data/ci/client-workflow
+      - name: Habilitations et parcours collaborateur
+        run: python scripts/validate_access_ui.py --output data/ci/access
+      - name: Messagerie en simulation
+        run: python scripts/validate_email_ui.py --output data/ci/email
+      - name: Revue fonctionnelle complète (admin, technicien, client)
+        run: python scripts/qa_platform_review.py --output data/ci/qa-platform
+      - name: Captures et rapports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: recettes-chromium
+          path: data/ci
+          retention-days: 7
+          if-no-files-found: ignore

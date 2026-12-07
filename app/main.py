@@ -95,7 +95,9 @@ async def lifespan(app: FastAPI):
 
 # Profil de production (FRAMATEX_ENV=production) : documentation d'API non publiée, sauf demande explicite.
 PRODUCTION = os.getenv("FRAMATEX_ENV", "").lower() == "production"
-API_DOCS = os.getenv("FRAMATEX_API_DOCS", "0" if PRODUCTION else "1") == "1"
+# Documentation interactive de l'API (/docs, /redoc, /openapi.json) : fermée par défaut, car elle
+# expose toutes les routes à quiconque atteint le serveur. Activer explicitement pour le développement.
+API_DOCS = os.getenv("FRAMATEX_API_DOCS", "0") == "1"
 app = FastAPI(title="Framatex · Dossier jaune", version="0.17.0", lifespan=lifespan,
               docs_url="/docs" if API_DOCS else None, redoc_url="/redoc" if API_DOCS else None,
               openapi_url="/openapi.json" if API_DOCS else None)
@@ -313,7 +315,9 @@ def me(user: User = Depends(get_current_user)):
             if actions:
                 launches.add(row.launch_id)
                 assigned.setdefault(row.folder_slug, set()).update(actions)
-    return {**user_out(user), "permissions": perms, "access_mode": mode,
+    # Outils de recette (retours du pilote) masqués en mode normal ; FRAMATEX_PILOT_FEEDBACK=1 les affiche.
+    features = {"pilot_feedback": os.getenv("FRAMATEX_PILOT_FEEDBACK", "0") == "1"}
+    return {**user_out(user), "permissions": perms, "access_mode": mode, "features": features,
             "job_title": profile.job_title if profile else "",
             "must_change_password": bool(profile and profile.must_change_password),
             "assigned_actions": {slug: sorted(actions) for slug, actions in assigned.items()},
