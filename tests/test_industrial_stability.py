@@ -58,3 +58,34 @@ def test_history_module_is_loaded_last_and_never_grants_access():
     module = open('static/history-navigation.js', encoding='utf-8').read()
     # Le module ne fait que rejouer les écrans existants : aucun appel d'API ni décision de droit.
     assert 'api(' not in module and 'fetch(' not in module
+
+
+def test_backup_status_file_and_readiness_summary(admin, tmp_path):
+    import importlib.util
+    import json
+    from app.main import DATA_DIR
+    spec = importlib.util.spec_from_file_location('backup_framatex', 'scripts/backup_framatex.py')
+    backup = importlib.util.module_from_spec(spec); spec.loader.exec_module(backup)
+    assert backup.same_device(tmp_path, tmp_path) is True
+    backup.write_status(DATA_DIR, tmp_path, {'status': 'ok', 'archive': 'framatex-backup-x.zip', 'same_disk': True})
+    saved = json.loads((tmp_path / 'last-backup.json').read_text(encoding='utf-8'))
+    assert saved['status'] == 'ok' and saved['finished_at'] and 'password' not in json.dumps(saved).lower()
+    summary = admin.get('/api/health/ready').json()['checks']['last_backup']
+    assert summary['status'] == 'ok' and summary['age_hours'] < 1 and summary['same_disk'] is True
+    (DATA_DIR / 'last-backup.json').unlink()
+    assert admin.get('/api/health/ready').json()['checks']['last_backup'] == {'status': 'aucune sauvegarde enregistrée'}
+
+
+def test_backup_refuses_non_local_storage_and_scheduling_is_opt_in(monkeypatch, tmp_path):
+    import subprocess
+    import sys
+    env = {**os.environ, 'FRAMATEX_STORAGE_BACKEND': 'supabase', 'DATABASE_URL': os.environ.get('DATABASE_URL', 'postgresql+psycopg://x@127.0.0.1/x')}
+    run = subprocess.run([sys.executable, 'scripts/backup_framatex.py', 'backup', '--data-dir', str(tmp_path), '--dest', str(tmp_path / 'b')],
+                         env=env, capture_output=True, text=True)
+    assert run.returncode != 0 and 'stockage local' in run.stderr and not (tmp_path / 'b').exists()
+    schedule = open('scripts/schedule_backup_windows.ps1', encoding='utf-8-sig').read()
+    # Désactivée par défaut : sans -Enable, le script ne fait qu'afficher l'état.
+    assert "if (-not $Enable) {" in schedule and schedule.index('if (-not $Enable)') < schedule.index('Register-ScheduledTask')
+    assert '-LogonType Interactive' in schedule and 'Password' not in schedule      # aucun mot de passe stocké
+    assert 'Unregister-ScheduledTask' in schedule and 'backup_postgresql_windows.ps1' in schedule
+    assert 'même disque' in schedule
