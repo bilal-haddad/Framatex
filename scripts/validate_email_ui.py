@@ -76,7 +76,8 @@ def run(qa,browser,server,captures):
         expect(page.locator('#email-rows')).to_contain_text('Recette Chromium modifiée et simulée',timeout=15000)
         expect(page.locator('#email-rows')).to_contain_text('Simulé')
         page.locator('[data-email-open]').first.click()
-        expect(page.locator('.modal')).to_contain_text('aucune connexion SMTP')
+        # Libellé actuel du mode simulation (le message ne quitte jamais le poste).
+        expect(page.locator('.modal')).to_contain_text('Traitement simulé : aucun email envoyé')
         expect(page.locator('.modal')).to_contain_text('confirmation-email.txt')
         page.locator('#email-detail-close').click()
         page.screenshot(path=str(captures/'1440-email-simulated.png'),full_page=True)

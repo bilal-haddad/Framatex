@@ -924,10 +924,15 @@ def run_checks(qa, base, password, ids, tmp):
 
     # ------------------------------------------------------------- QR
     def qr():
+        # Format actuel : passeport mobile ; la portée de l'adresse est signalée (locale sur ce poste de recette).
         link = admin.get(f'/api/launches/{B}/paper-link').json()
-        assert link['url'].endswith(f'/#/launch/{B}'), link
+        assert link['url'].endswith(f'/espace-framatex#/passport/{B}'), link
+        assert link['scope'] in ('local', 'network') and (link['scope'] == 'network' or link['warning']), link
         assert admin.get(f'/api/launches/{B}/paper-qr.png').headers['content-type'] == 'image/png'
-    qa.run('QR', 'Étiquette QR : lien /#/launch/<id> et image PNG générés', qr)
+        # Les étiquettes déjà imprimées (ancien format /#/launch/<id>) restent redirigées vers l'Espace FRAMATEX.
+        landing = admin.get('/assets/landing/landing-redirect.js').text
+        assert '/espace-framatex' in landing and 'launch' in landing, 'redirection des anciennes étiquettes absente'
+    qa.run('QR', 'Étiquette QR : passeport /espace-framatex#/passport/<id>, portée de l’adresse, image PNG, anciennes étiquettes redirigées', qr)
 
 
 if __name__ == '__main__':

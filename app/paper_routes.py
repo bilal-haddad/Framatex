@@ -44,6 +44,14 @@ def _public_base_url() -> str:
     return value
 
 
+def _origin_scope(base: str) -> str:
+    """« local » si l'origine encodée n'est joignable que depuis le serveur lui-même."""
+    host = (urlsplit(base).hostname or "").lower()
+    if host in {"localhost", "::1"} or host.startswith("127.") or host == "0.0.0.0":
+        return "local"
+    return "network"
+
+
 def _qr_png(value: str) -> bytes:
     qr = qrcode.QRCode(error_correction=qrcode.constants.ERROR_CORRECT_M, box_size=8, border=4)
     qr.add_data(value)
@@ -63,6 +71,11 @@ def paper_link(launch_id: str, user: User = Depends(get_current_user), db: Sessi
     must_access(db, user, launch_id)
     from .internal_models import LaunchOperations
     operations = db.get(LaunchOperations, launch_id)
+    base = _public_base_url()
+    scope = _origin_scope(base)
+    warning = ("Ce QR ne fonctionne que sur l'ordinateur qui héberge FRAMATEX. Pour un téléphone, démarrez "
+               "la recette mobile (scripts\\start_mobile_test.cmd) ou définissez FRAMATEX_PUBLIC_BASE_URL "
+               "avec l'adresse du réseau privé, puis réimprimez l'étiquette.") if scope == "local" else None
     return {
         "launch_id": launch.id,
         "launch_name": launch.name,
@@ -71,7 +84,11 @@ def paper_link(launch_id: str, user: User = Depends(get_current_user), db: Sessi
         "article": operations.article if operations else None,
         # UUID only: the QR is stable but remains useless without an authenticated
         # session and the normal per-launch/folder authorization checks.
-        "url": f"{_public_base_url()}/espace-framatex#/passport/{launch.id}",
+        "url": f"{base}/espace-framatex#/passport/{launch.id}",
+        "origin": base,
+        # « local » : l'adresse ne fonctionne que sur le poste qui héberge FRAMATEX (127.0.0.1/localhost).
+        "scope": scope,
+        "warning": warning,
         "requires_authentication": True,
         "is_access_token": False,
         "notice": "Le QR ne donne aucun droit. Connexion et habilitations restent obligatoires.",
@@ -79,7 +96,7 @@ def paper_link(launch_id: str, user: User = Depends(get_current_user), db: Sessi
 
 
 @router.get("/api/launches/{launch_id}/order-passport")
-def order_passport(launch_id: str, user: User = Depends(get_current_user), db: Session = Depends(get_db)):
+def order_passport(launch_id: str, response: Response, user: User = Depends(get_current_user), db: Session = Depends(get_db)):
     """Fresh, permission-filtered mobile identity card for one Dossier Jaune."""
     _, audit, get_launch, _, must, permitted = _context()
     must(user, "launch.read")
@@ -118,6 +135,7 @@ def order_passport(launch_id: str, user: User = Depends(get_current_user), db: S
         related = [{"id": item.id, "name": item.name, "status": item.status, "orli_ref": item.orli_ref}
                    for item in visible(db, user, db.scalars(select(Launch).where(
                        Launch.order_ref == launch.order_ref, Launch.id != launch.id)).all())]
+    response.headers["Cache-Control"] = "no-store"
     audit(db, user, "launch.order_passport.read", "launch", launch.id, {"mobile": True})
     db.commit()
     return {"launch_id": launch.id, "sheet": sheet, "partners": partners, "folders": folders,
@@ -144,6 +162,8 @@ def paper_label(launch_id: str, user: User = Depends(get_current_user), db: Sess
     name = escape(data["launch_name"])
     identifier = escape(data["launch_id"])
     url = escape(data["url"], quote=True)
+    warning = (f'<p class="note" style="color:#8a4b06;font-weight:bold">Adresse locale : {escape(data["warning"])}</p>'
+               if data.get("scope") == "local" else "")
     html = f'''<!doctype html><html lang="fr"><head><meta charset="utf-8"><title>Étiquette de dossier jaune</title>
 <style>body{{font:16px Arial,sans-serif;color:#202d27;max-width:550px;margin:60px auto}}
 .label{{border:2px solid #26392c;border-radius:14px;padding:32px;text-align:center}}
@@ -153,7 +173,7 @@ code{{word-break:break-all;font-size:12px}}p.note{{font-size:13px;color:#52625a}
 <div class="controls"><button onclick="window.print()">Imprimer l'étiquette</button></div>
 <div class="label"><h1>FRAMATEX · DOSSIER JAUNE</h1><h2>{name}</h2><img alt="QR code du lancement" src="data:image/png;base64,{b64}">
 <p><strong>Identifiant interne</strong></p><code>{identifier}</code><p class="note">Scanner puis se connecter pour déposer ou consulter une pièce.</p>
-<p class="note">Le QR code n'est pas un droit d'accès.</p><small>{url}</small></div></body></html>'''
+<p class="note">Le QR code n'est pas un droit d'accès.</p>{warning}<small>{url}</small></div></body></html>'''
     return HTMLResponse(html, headers={"Cache-Control": "private, no-store", "Content-Security-Policy": "default-src 'none'; img-src data:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; frame-ancestors 'none'", "X-Content-Type-Options": "nosniff"})
 
 

@@ -9,3 +9,6 @@ data/
 *.env.bak
 *.env.backup
 .coverage
+
+# Sorties de recettes (captures, rapports) : jamais versionnées
+artifacts/

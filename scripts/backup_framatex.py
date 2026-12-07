@@ -12,8 +12,13 @@ FRAMATEX_PG_BIN. L'import historique SQLite utilise `postgresql_cutover.py backu
     python scripts/backup_framatex.py verify  D:/Sauvegardes/framatex-backup-20261126T020000Z.zip
     python scripts/backup_framatex.py restore D:/Sauvegardes/framatex-backup-….zip --to D:/Restauration-test
 
-- La base est copiée par l'API de sauvegarde en ligne de SQLite (cohérente même pendant l'utilisation),
-  puis contrôlée (`PRAGMA integrity_check`).
+- La base est exportée par `pg_dump` (instantané cohérent même pendant l'utilisation), puis
+  contrôlée par une restauration d'essai dans une base temporaire.
+- Le résultat de chaque sauvegarde (réussie ou non) est écrit dans `last-backup.json` (dossier de
+  données et destination) et résumé par /api/ready pour le poste serveur. Un avertissement est émis
+  si la destination est sur le même disque que les données (sauvegarde non protégée contre une panne
+  disque). Stockage documentaire non local (S3…) : refusé, à sauvegarder avec l'outil du stockage.
+- Planification quotidienne facultative et désactivée par défaut : scripts/schedule_backup_windows.cmd.
 - Chaque fichier est accompagné de son empreinte SHA-256 dans `manifest.json` ; la vérification
   contrôle l'archive, la base restaurée et la présence, avec la bonne empreinte, de chaque version
   documentaire référencée en base.
@@ -237,6 +242,25 @@ def verify_postgres(archive: Path, target: Path, manifest: dict, database: str |
     return report
 
 
+def same_device(a: Path, b: Path) -> bool:
+    """Vrai si deux dossiers sont sur le même disque (une panne détruirait données et sauvegardes)."""
+    try:
+        return os.stat(a).st_dev == os.stat(b).st_dev
+    except OSError:
+        return False
+
+
+def write_status(data_dir: Path, dest: Path, status: dict):
+    """État de la dernière sauvegarde, lu par /api/health/ready (poste serveur) et par l'administrateur.
+    Écrit à côté des données et dans le dossier des sauvegardes ; ne contient ni secret ni donnée métier."""
+    status = {"finished_at": datetime.now(timezone.utc).isoformat(timespec="seconds"), "destination": str(dest), **status}
+    for folder in (data_dir, dest):
+        try:
+            (folder / "last-backup.json").write_text(json.dumps(status, ensure_ascii=False, indent=1), encoding="utf-8")
+        except OSError:
+            pass
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = parser.add_subparsers(dest="command", required=True)
@@ -249,8 +273,24 @@ def main():
     if args.command == "backup":
         if not postgres_url():
             sys.exit("DATABASE_URL PostgreSQL est obligatoire : aucun repli vers une sauvegarde SQLite courante.")
-        archive = backup_postgres(args.data_dir.resolve(), args.dest.resolve(), args.keep)
-        report = verify(archive)
+        if os.getenv("FRAMATEX_STORAGE_BACKEND", "local").strip().lower() != "local":
+            sys.exit("Documents hébergés hors de ce poste (FRAMATEX_STORAGE_BACKEND) : ce script ne sauvegarde que le "
+                     "stockage local. Aucune archive incomplète n'est produite.")
+        data_dir, dest = args.data_dir.resolve(), args.dest.resolve()
+        dest.mkdir(parents=True, exist_ok=True)
+        same_disk = same_device(data_dir, dest)
+        if same_disk:
+            print("ATTENTION : la destination est sur le même disque que les données. Une panne de ce disque "
+                  "détruirait aussi les sauvegardes : copiez régulièrement le dossier sur un autre support.")
+        try:
+            archive = backup_postgres(data_dir, dest, args.keep)
+            report = verify(archive)
+        except BaseException as exc:
+            write_status(data_dir, dest, {"status": "failed", "error": exc.__class__.__name__, "same_disk": same_disk})
+            raise
+        write_status(data_dir, dest, {"status": "ok" if report["status"] == "ok" else "verification_failed",
+                                      "archive": archive.name, "size_bytes": archive.stat().st_size,
+                                      "verified": report["status"], "same_disk": same_disk})
     elif args.command == "verify":
         report = verify(args.archive)
     else:

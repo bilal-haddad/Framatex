@@ -1,5 +1,8 @@
 # FRAMATEX — plateforme unifiée du Dossier Jaune
 
+> **Index de la documentation :** [docs/README.md](docs/README.md) désigne les documents de référence
+> (installation, sauvegarde/restauration, recette mobile QR, nom local facultatif) parmi les rapports historiques.
+
 > **Branche finale unifiée.** Cette version réunit le socle documentaire, la mémoire métier proactive,
 > les notifications et l’outbox email de Bilal avec le chatbot borné, les citations et le worker OCR
 > de Rudolf. PostgreSQL 17 reste obligatoire; Gemini, PaddleOCR et Supabase sont facultatifs.

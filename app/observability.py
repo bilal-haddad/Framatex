@@ -72,8 +72,21 @@ async def request_observability(request: Request, call_next):
                                         "status": status, "ms": round(elapsed * 1000, 1), "pid": os.getpid()}))
 
 
+def _last_backup(data_dir) -> dict:
+    """Résumé de data/last-backup.json (écrit par scripts/backup_framatex.py) ; n'influence pas l'état prêt."""
+    import json
+    from datetime import datetime, timezone
+    try:
+        status = json.loads((data_dir / "last-backup.json").read_text(encoding="utf-8"))
+        finished = datetime.fromisoformat(status["finished_at"])
+        age = round((datetime.now(timezone.utc) - finished).total_seconds() / 3600, 1)
+        return {"status": status.get("status"), "age_hours": age, "same_disk": bool(status.get("same_disk"))}
+    except (OSError, ValueError, KeyError, TypeError):
+        return {"status": "aucune sauvegarde enregistrée"}
+
+
 @router.get("/api/health/ready")
-def ready():
+def ready(request: Request):
     """Prêt à servir : sans chemin, ni secret, ni donnée métier."""
     from sqlalchemy import text
     from .core import SessionLocal
@@ -101,6 +114,11 @@ def ready():
     checks["disk_free_percent"] = round(100 * usage.free / usage.total, 1)
     ok = ok and checks["storage_writable"] and checks["disk_free_percent"] >= 5
     checks["ocr"] = "ok" if shutil.which("tesseract") else "indisponible (lecture des PDF texte seulement)"
+    checks["last_backup"] = _last_backup(STORAGE.parent)
+    # Détail (moteur, disque, OCR, file de purge) réservé au poste serveur ; le réseau ne voit que l'état.
+    client = (request.client.host if request.client else "") or ""
+    if not (client.startswith("127.") or client in {"::1", "localhost", "testclient"}):
+        return JSONResponse({"status": "ready" if ok else "degraded"}, status_code=200 if ok else 503)
     return JSONResponse({"status": "ready" if ok else "degraded", "checks": checks}, status_code=200 if ok else 503)
 
 
