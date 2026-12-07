@@ -63,7 +63,9 @@ def _same_partner(left: str | None, right: str | None) -> bool:
     if left_tokens == right_tokens:
         return True
     shared = left_tokens & right_tokens
-    return len(shared) >= 2 or any(len(item) >= 6 for item in shared)
+    # One shared generic token (for example ``Textile``) is not enough to
+    # establish that two legal entities are identical.
+    return len(shared) >= 2
 
 
 def _decimal(value: str | None) -> Decimal | None:

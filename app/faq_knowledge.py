@@ -34,7 +34,7 @@ FAQ_ENTRIES: tuple[FAQEntry, ...] = (
              "Depuis Dossiers jaunes, créez un lancement. Les quatre sous-dossiers sont préparés automatiquement et les champs non renseignés restent vides.",
              ("Ouvrez Dossiers jaunes.", "Cliquez sur Nouveau dossier.", "Renseignez les champs connus puis enregistrez."), "launches"),
     FAQEntry("orders-edit", "commandes", "Commandes et lancements", "Comment modifier une commande ?",
-             ("modifier commande", "changer dossier", "editer lancement", "corriger commande"),
+             ("modifier commande", "changer dossier", "editer lancement", "corriger commande", "corriger un dossier"),
              "Ouvrez la commande concernée puis utilisez sa fiche de commande. La modification est enregistrée dans l’historique.",
              ("Ouvrez Dossiers jaunes.", "Sélectionnez la commande.", "Modifiez la fiche puis cliquez sur Enregistrer."), "detail", "workflow"),
     FAQEntry("orders-status", "commandes", "Commandes et lancements", "Où voir le statut d’une commande ?",
@@ -165,6 +165,10 @@ FAQ_ENTRIES: tuple[FAQEntry, ...] = (
              ("filtrer recherche", "recherche par commande", "recherche par sous dossier", "plein texte document"),
              "La recherche plein texte combine les métadonnées, le contenu indexé et les droits de lecture de la commande et du sous-dossier.",
              ("Ouvrez Recherche documentaire.", "Saisissez la référence ou les termes.", "Filtrez la commande puis ouvrez uniquement un résultat autorisé."), "search", "documents"),
+    FAQEntry("comments", "collaboration", "Collaboration et commentaires", "Comment ajouter un commentaire interne ?",
+             ("commentaire interne", "commenter document", "note equipe", "commentaire commande"),
+             "Un commentaire interne reste dans le périmètre FRAMATEX et respecte les droits de lecture de la commande et du sous-dossier.",
+             ("Ouvrez la version ou l’élément concerné.", "Choisissez Ajouter un commentaire.", "Rédigez le commentaire puis enregistrez."), "detail", "workflow"),
 )
 
 
