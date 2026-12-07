@@ -121,6 +121,11 @@ def test_port_8000_preferred_and_reservation_kept():
     assert runtime.select_port(8000, [], lambda port: marker) == (8000, marker)
 
 
+def test_mobile_public_base_uses_actual_reserved_port():
+    assert runtime.public_base_for_port('http://192.168.1.20:8000', 8001) == 'http://192.168.1.20:8001'
+    assert runtime.public_base_for_port('https://[fe80::20]:8000', 8002) == 'https://[fe80::20]:8002'
+
+
 def test_foreign_program_preserved_and_next_port_reserved():
     calls = []
     def reserve(port):

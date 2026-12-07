@@ -53,11 +53,22 @@ async function paperPassport(id){
 }
 // La route du QR ne contient qu'un UUID ; ne jamais utiliser cet UUID comme permission.
 function paperTargetFromHash(hash){
- const match=/^#\/launch\/([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})$/i.exec(hash||'');
+ const match=/^#\/(?:launch|passport)\/([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})$/i.exec(hash||'');
  return match ? match[1] : null;
+}
+function passportValue(value){return value===null||value===undefined||value===''?'Non renseigné':e(String(value))}
+async function paperOrderPassport(id){
+ const p=await api(`/api/launches/${encodeURIComponent(id)}/order-passport`),v=p.sheet.values,labels=p.sheet.labels;
+ const fields=Object.entries(labels).filter(([key])=>key!=='client_account_id').map(([key,label])=>`<div class="passport-field"><small>${e(label)}</small><strong>${passportValue(v[key])}</strong></div>`).join('');
+ const client=v.client_account?`${e(v.client_account.client_code)} · ${e(v.client_account.raison_sociale)}`:'Non renseigné';
+ const folders=p.folders.map(f=>`<details class="passport-folder" ${f.can_read?'open':''}><summary><span class="folder-dot ${e(f.slug)}"></span>${e(f.label)}${f.can_read?`<small>${f.documents||0} document(s)</small>`:'<small>Accès non autorisé</small>'}</summary>${f.can_read?`<p>${e(f.completion?.label||'Complétude non configurée')} · ${f.pending_validation||0} validation(s) en attente · ${f.alerts||0} alerte(s)</p>`:''}</details>`).join('');
+ const list=(rows,empty)=>rows.length?`<ul>${rows.map(x=>`<li>${e(x.folder||'Commande')} · ${e(x.title||x.name||'Alerte')}</li>`).join('')}</ul>`:`<p class="passport-muted">${e(empty)}</p>`;
+ mount(`<main class="mobile-passport"><header><img src="/assets/brand/logo-framatex-plaque-240.webp" alt="FRAMATEX"><span>PASSEPORT NUMÉRIQUE</span></header><section class="passport-hero"><p>Dossier Jaune</p><h1>${passportValue(v.order_ref||v.name)}</h1><span>${passportValue(v.client_name)}</span><button class="secondary" id="passport-refresh">Actualiser</button></section><section class="passport-card"><h2>Fiche commande</h2><div class="passport-grid"><div class="passport-field"><small>N° client</small><strong>${client}</strong></div>${fields}</div></section><section class="passport-card"><h2>Partenaires associés</h2>${p.partners.length?`<ul>${p.partners.map(x=>`<li><strong>${e(x.type)}</strong> · ${e(x.name)}${x.reference?` · ${e(x.reference)}`:''}</li>`).join('')}</ul>`:'<p class="passport-muted">Aucun partenaire renseigné.</p>'}</section><section class="passport-card"><h2>Documents</h2><p class="passport-completion">${e(p.completion?.label||'Complétude non configurée')}</p>${folders}</section><section class="passport-card"><h2>Actions à traiter</h2><h3>Pièces manquantes</h3>${list(p.missing_documents,'Aucune pièce manquante accessible.')}<h3>En attente de validation</h3>${list(p.pending_validation,'Aucune validation en attente accessible.')}<h3>Alertes</h3>${list(p.alerts,'Aucune alerte accessible.')}</section><section class="passport-card"><h2>Lancements associés</h2>${list(p.related_launches,'Aucun autre lancement accessible pour cette commande.')}</section><footer>Dernière mise à jour : ${niceDate(p.last_modified)}<br>${e(p.notice)}<br><button class="primary" id="passport-open">Ouvrir le dossier complet</button></footer></main>`,'Passeport numérique');
+ app.querySelector('#passport-refresh').onclick=()=>paperOrderPassport(id);
+ app.querySelector('#passport-open').onclick=()=>{window.location.hash=p.full_folder_url;openLaunch(id,'jaune')};
 }
 async function paperOpenDeepLink(){
  const id=paperTargetFromHash(window.location.hash);
  if(!id)return false;
- try{await openLaunch(id,'jaune');return true}catch(err){showErr(err);return false}
+ try{if(/^#\/passport\//i.test(window.location.hash))await paperOrderPassport(id);else await openLaunch(id,'jaune');return true}catch(err){showErr(err);return false}
 }

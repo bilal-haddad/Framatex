@@ -25,9 +25,14 @@ import tempfile
 import threading
 import time
 from datetime import datetime, timezone
+from urllib.parse import urlsplit, urlunsplit
 
 ROOT = Path(__file__).resolve().parents[1]
-HOST = '127.0.0.1'
+# Secure loopback remains the default. start_mobile_test.ps1 is the only
+# supported opt-in which sets 0.0.0.0 for one foreground local-LAN session.
+HOST = os.getenv('FRAMATEX_RUNTIME_HOST', '127.0.0.1').strip()
+if HOST not in {'127.0.0.1', '0.0.0.0'}:
+    raise RuntimeError('FRAMATEX_RUNTIME_HOST doit être 127.0.0.1 ou 0.0.0.0')
 CHECKPOINTS = (0, 2, 10, 30, 60)
 HEADERS = {'X-Framatex-Request': '1'}
 SCRIPT = Path(__file__).resolve()
@@ -237,6 +242,17 @@ def select_port(requested, listeners, reserve=reserve_port):
         except OSError as exc:
             emit(f'Port {port} non réservable exclusivement : {exc}')
     raise RuntimeError(f'Aucun port réservable entre {requested} et {min(requested + 20, 65535)}.')
+
+
+def public_base_for_port(base, port):
+    """Align a displayed/QR origin with the socket actually reserved."""
+    parsed = urlsplit((base or '').rstrip('/'))
+    if parsed.scheme not in {'http', 'https'} or not parsed.hostname:
+        return base
+    host = parsed.hostname
+    if ':' in host and not host.startswith('['):
+        host = f'[{host}]'
+    return urlunsplit((parsed.scheme, f'{host}:{port}', parsed.path, parsed.query, parsed.fragment)).rstrip('/')
 
 
 class WindowsJob:
@@ -549,10 +565,19 @@ def supervise(port=8000, demo_email=None, no_browser=False, check_only=False):
             'before': [], 'after_cleanup': [], 'stopped_pids': [], 'windows_inventory_not_applicable': True}
         report['processes'] = cleanup
         port, reserved = select_port(port, cleanup['after_cleanup'])
-        base = f'http://{HOST}:{port}'
-        emit(f'PORT CHOISI : {port} — URL UNIQUE : {base}/')
+        # Probes always use loopback, even when the optional LAN listener is
+        # enabled; PostgreSQL itself is never exposed by this runtime.
+        base = f'http://127.0.0.1:{port}'
+        display_base = os.getenv('FRAMATEX_PUBLIC_BASE_URL', base).rstrip('/')
+        if HOST == '0.0.0.0' and os.getenv('FRAMATEX_PUBLIC_BASE_URL'):
+            # select_port may advance when the requested port is occupied. The
+            # worker and QR generation must inherit the port actually reserved.
+            display_base = public_base_for_port(display_base, port)
+            os.environ['FRAMATEX_PUBLIC_BASE_URL'] = display_base
+        emit(f'PORT CHOISI : {port} — URL LOCALE : {base}/')
+        if HOST == '0.0.0.0': emit(f'RECETTE MOBILE PRIVÉE : {display_base}/ (Ctrl+C ferme l’accès réseau)')
         server, job, worker_pid, out, err = start_worker(reserved, runtime_id, logs)
-        report.update(host=HOST, port=port, url=base + '/', pid=worker_pid, supervisor_pid=os.getpid(), process_pid=server.pid,
+        report.update(host=HOST, port=port, url=display_base + '/', probe_url=base + '/', pid=worker_pid, supervisor_pid=os.getpid(), process_pid=server.pid,
                       stdout=str(out), stderr=str(err))
         deadline = time.monotonic() + 90
         with httpx.Client(timeout=3, trust_env=False) as client:

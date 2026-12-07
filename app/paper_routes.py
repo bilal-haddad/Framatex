@@ -69,11 +69,65 @@ def paper_link(launch_id: str, user: User = Depends(get_current_user), db: Sessi
         "order_ref": launch.order_ref,
         "client_name": launch.client_name,
         "article": operations.article if operations else None,
-        "url": f"{_public_base_url()}/#/launch/{launch.id}",
+        # UUID only: the QR is stable but remains useless without an authenticated
+        # session and the normal per-launch/folder authorization checks.
+        "url": f"{_public_base_url()}/espace-framatex#/passport/{launch.id}",
         "requires_authentication": True,
         "is_access_token": False,
         "notice": "Le QR ne donne aucun droit. Connexion et habilitations restent obligatoires.",
     }
+
+
+@router.get("/api/launches/{launch_id}/order-passport")
+def order_passport(launch_id: str, user: User = Depends(get_current_user), db: Session = Depends(get_db)):
+    """Fresh, permission-filtered mobile identity card for one Dossier Jaune."""
+    _, audit, get_launch, _, must, permitted = _context()
+    must(user, "launch.read")
+    from .access import must_access, visible
+    from .internal_models import BusinessPartner, LaunchOperations, LaunchPartner
+    from .internal_service import launch_summary
+    from .order_sheet import sheet_out
+    launch = get_launch(db, launch_id)
+    must_access(db, user, launch_id)
+    summary = launch_summary(db, user, launch)
+    sheet = sheet_out(db, user, launch)
+    ops = db.get(LaunchOperations, launch.id)
+    partners = []
+    if ops:
+        partners = [{"type": partner.party_type, "name": partner.name, "reference": partner.business_reference}
+                    for partner in db.scalars(select(BusinessPartner).join(LaunchPartner).where(
+                        LaunchPartner.launch_id == launch.id).order_by(BusinessPartner.party_type, BusinessPartner.name))]
+    folders = []
+    missing, pending, alerts = [], [], []
+    for folder in summary["folders"]:
+        item = {key: folder.get(key) for key in ("slug", "label", "can_read", "documents", "completion", "pending_validation", "alerts")}
+        folders.append(item)
+        if not folder.get("can_read"):
+            continue
+        for requirement in folder.get("requirements", []):
+            target = {"folder": folder["label"], "title": requirement["title"], "document_type": requirement["document_type"]}
+            if requirement["status"] == "missing": missing.append(target)
+            if requirement["status"] == "pending_validation": pending.append(target)
+        if folder.get("alerts"):
+            alerts.append({"folder": folder["label"], "count": folder["alerts"]})
+    # Related launches are only a convenience view; filter each with the same
+    # central access decision to avoid turning a shared order reference into a leak.
+    related = []
+    if launch.order_ref:
+        from .models import Launch
+        related = [{"id": item.id, "name": item.name, "status": item.status, "orli_ref": item.orli_ref}
+                   for item in visible(db, user, db.scalars(select(Launch).where(
+                       Launch.order_ref == launch.order_ref, Launch.id != launch.id)).all())]
+    audit(db, user, "launch.order_passport.read", "launch", launch.id, {"mobile": True})
+    db.commit()
+    return {"launch_id": launch.id, "sheet": sheet, "partners": partners, "folders": folders,
+            "completion": summary["completion"], "missing_documents": missing,
+            "pending_validation": pending, "alerts": alerts,
+            "inconsistencies": [{"name": row.get("name"), "status": row.get("status")}
+                                for row in summary.get("inconsistencies", [])],
+            "related_launches": related, "last_modified": summary.get("last_activity"),
+            "full_folder_url": f"#/launch/{launch.id}",
+            "notice": "Données actualisées depuis FRAMATEX. Le QR ne confère aucun droit d'accès."}
 
 
 @router.get("/api/launches/{launch_id}/paper-qr.png")
