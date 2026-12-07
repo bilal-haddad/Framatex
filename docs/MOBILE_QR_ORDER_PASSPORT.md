@@ -5,12 +5,12 @@ Le QR contient seulement une URL stable vers `/espace-framatex#/passport/<UUID>`
 ## Recette Windows locale sur téléphone
 
 1. Connecter le PC et le téléphone au même Wi-Fi privé.
-2. Depuis PowerShell à la racine du dépôt : `./scripts/start_mobile_test.cmd -Demo`.
+2. Depuis PowerShell à la racine du dépôt : `.\scripts\start_mobile_test.cmd -Demo` (`-Demo` est obligatoire et utilise `FRAMATEX_PG_DEMO_DATABASE` / `FRAMATEX_DEMO_DATA_DIR`).
 3. Accepter, si Windows l'affiche, l'autorisation **Python sur réseaux privés uniquement** ; ne jamais autoriser les réseaux publics.
 4. Ouvrir l'adresse affichée sur le téléphone, se connecter, puis scanner le QR depuis le Dossier Jaune.
 5. `Ctrl+C` ferme le serveur et l'accès LAN. PostgreSQL reste en écoute locale ; `.env` n'est jamais modifié.
 
-Le lanceur force les emails en simulation et désactive les automatisations/Gemini pour sa seule session. Il ne désactive pas le pare-feu, ne crée aucun tunnel public et ne modifie pas les données existantes. Pour une recette strictement isolée, utiliser une base PostgreSQL de recette configurée avant le lancement.
+Le lanceur sélectionne uniquement une IPv4 d'interface active classée **Privé** et reliée à une passerelle. Il force les emails en simulation, désactive les automatisations, Gemini conversationnel et Gemini documentaire pour sa seule session, même si `.env` contient d'autres valeurs. Il ne désactive pas le pare-feu, ne crée aucun tunnel public et ne modifie pas les données existantes. Si le port demandé est occupé, le runtime choisit le suivant et réécrit l'origine publique avant de lancer le worker : le port affiché et celui encodé dans les QR restent donc identiques au port réellement ouvert.
 
 ## Limites de validation
 

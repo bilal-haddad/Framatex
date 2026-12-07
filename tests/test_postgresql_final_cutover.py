@@ -58,6 +58,22 @@ def test_windows_launchers_are_postgresql_only_and_keep_typed_options():
     assert "docker" not in backup.lower()
 
 
+def test_mobile_launcher_reapplies_safe_overrides_after_env_import():
+    mobile = (ROOT / "scripts/start_mobile_test.ps1").read_text(encoding="utf-8")
+    wrapper = (ROOT / "scripts/start_postgresql_windows.ps1").read_text(encoding="utf-8-sig")
+    assert "if (-not $Demo)" in mobile
+    assert "-MobileTest" in mobile and "-MobilePublicBaseUrl" in mobile
+    assert "FRAMATEX_DOCUMENT_GEMINI_ENABLED" in mobile
+    assert "FRAMATEX_DOCUMENT_GEMINI_ALLOW_TRANSMISSION" in mobile
+    import_position = wrapper.index("$values = Import-FramatexEnv -DatabaseOverride $database -DataDirOverride $dataDir")
+    mobile_position = wrapper.index("if ($MobileTest)")
+    assert mobile_position > import_position
+    for value in ("simulation", "FRAMATEX_EMAIL_AUTOMATION_ENABLED = '0'",
+                  "FRAMATEX_ASSIST_GEMINI_ENABLED = '0'",
+                  "FRAMATEX_DOCUMENT_GEMINI_ENABLED = '0'"):
+        assert value in wrapper
+
+
 def test_migrator_has_no_destructive_replace_option():
     migrator = (ROOT / "scripts/migrate_sqlite_to_postgresql.py").read_text(encoding="utf-8")
     launcher = (ROOT / "scripts/migrate_to_postgresql_windows.ps1").read_text(encoding="utf-8-sig")

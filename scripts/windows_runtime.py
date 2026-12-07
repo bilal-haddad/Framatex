@@ -25,6 +25,7 @@ import tempfile
 import threading
 import time
 from datetime import datetime, timezone
+from urllib.parse import urlsplit, urlunsplit
 
 ROOT = Path(__file__).resolve().parents[1]
 # Secure loopback remains the default. start_mobile_test.ps1 is the only
@@ -241,6 +242,17 @@ def select_port(requested, listeners, reserve=reserve_port):
         except OSError as exc:
             emit(f'Port {port} non réservable exclusivement : {exc}')
     raise RuntimeError(f'Aucun port réservable entre {requested} et {min(requested + 20, 65535)}.')
+
+
+def public_base_for_port(base, port):
+    """Align a displayed/QR origin with the socket actually reserved."""
+    parsed = urlsplit((base or '').rstrip('/'))
+    if parsed.scheme not in {'http', 'https'} or not parsed.hostname:
+        return base
+    host = parsed.hostname
+    if ':' in host and not host.startswith('['):
+        host = f'[{host}]'
+    return urlunsplit((parsed.scheme, f'{host}:{port}', parsed.path, parsed.query, parsed.fragment)).rstrip('/')
 
 
 class WindowsJob:
@@ -557,6 +569,11 @@ def supervise(port=8000, demo_email=None, no_browser=False, check_only=False):
         # enabled; PostgreSQL itself is never exposed by this runtime.
         base = f'http://127.0.0.1:{port}'
         display_base = os.getenv('FRAMATEX_PUBLIC_BASE_URL', base).rstrip('/')
+        if HOST == '0.0.0.0' and os.getenv('FRAMATEX_PUBLIC_BASE_URL'):
+            # select_port may advance when the requested port is occupied. The
+            # worker and QR generation must inherit the port actually reserved.
+            display_base = public_base_for_port(display_base, port)
+            os.environ['FRAMATEX_PUBLIC_BASE_URL'] = display_base
         emit(f'PORT CHOISI : {port} — URL LOCALE : {base}/')
         if HOST == '0.0.0.0': emit(f'RECETTE MOBILE PRIVÉE : {display_base}/ (Ctrl+C ferme l’accès réseau)')
         server, job, worker_pid, out, err = start_worker(reserved, runtime_id, logs)

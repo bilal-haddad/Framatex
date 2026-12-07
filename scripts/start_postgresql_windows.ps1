@@ -3,7 +3,10 @@
 [CmdletBinding()]
 param(
     [ValidateRange(1,65535)][int]$Port = 8000,
-    [switch]$Demo, [switch]$NoBrowser, [switch]$CheckOnly, [switch]$Reload
+    [switch]$Demo, [switch]$NoBrowser, [switch]$CheckOnly, [switch]$Reload,
+    [switch]$MobileTest,
+    [ValidateSet('127.0.0.1','0.0.0.0')][string]$MobileRuntimeHost = '',
+    [string]$MobilePublicBaseUrl = ''
 )
 . (Join-Path $PSScriptRoot 'postgresql_windows_common.ps1')
 $configured = Import-FramatexEnv
@@ -20,6 +23,29 @@ if ($Demo) {
     }
 }
 $values = Import-FramatexEnv -DatabaseOverride $database -DataDirOverride $dataDir
+
+if ($MobileTest) {
+    if (-not $Demo) {
+        throw '-MobileTest exige -Demo afin de ne jamais démarrer sur la base ou le stockage définitifs.'
+    }
+    if ($MobileRuntimeHost -ne '0.0.0.0' -or -not $MobilePublicBaseUrl) {
+        throw '-MobileTest exige une adresse d''écoute et une URL publique temporaires.'
+    }
+    $public = [Uri]$MobilePublicBaseUrl
+    if ($public.Scheme -ne 'http' -or -not $public.Host -or $public.Port -ne $Port) {
+        throw "L''URL mobile doit être une origine HTTP dont le port ($($public.Port)) correspond à -Port ($Port)."
+    }
+    # Import-FramatexEnv applique volontairement tout le .env. Ces valeurs de
+    # recette sont donc réappliquées ici, après le dernier import, avant le
+    # lancement du superviseur et de ses workers enfants.
+    $env:FRAMATEX_RUNTIME_HOST = $MobileRuntimeHost
+    $env:FRAMATEX_PUBLIC_BASE_URL = $MobilePublicBaseUrl.TrimEnd('/')
+    $env:FRAMATEX_EMAIL_MODE = 'simulation'
+    $env:FRAMATEX_EMAIL_AUTOMATION_ENABLED = '0'
+    $env:FRAMATEX_ASSIST_GEMINI_ENABLED = '0'
+    $env:FRAMATEX_DOCUMENT_GEMINI_ENABLED = '0'
+    $env:FRAMATEX_DOCUMENT_GEMINI_ALLOW_TRANSMISSION = '0'
+}
 $python = Get-FramatexPython
 Start-FramatexPostgres $values
 Wait-FramatexPostgres $python
