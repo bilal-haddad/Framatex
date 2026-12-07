@@ -159,6 +159,18 @@ def main():
             folders = page.locator('.passport-folder').all_inner_texts()
             checks.append(('390px collaborateur', 'dossier autorisé : sous-dossiers interdits signalés « Accès non autorisé »',
                            any('Accès non autorisé' in f for f in folders) and any('document' in f for f in folders), folders))
+            # Déconnexion puis connexion d'un autre compte sur le même téléphone : l'écran du compte
+            # précédent n'est pas rouvert (l'ancre est effacée à la déconnexion).
+            page.locator('#passport-open').click()
+            page.wait_for_url(lambda url: '#/launch/' in url, timeout=10000)
+            page.locator('#logout').dispatch_event('click')
+            page.wait_for_selector('#login-form', timeout=10000)
+            cleared = page.evaluate('location.hash')
+            page.fill('input[type=email]', 'admin.qr@example.test'); page.fill('input[type=password]', password)
+            page.keyboard.press('Enter'); page.wait_for_selector('#fx-welcome-title', timeout=15000)
+            checks.append(('390px changement de compte', 'déconnexion : ancre effacée, le compte suivant arrive sur son tableau de bord',
+                           cleared == '' and page.locator('.mobile-passport').count() == 0 and '#/launch/' not in page.url,
+                           {'ancre après déconnexion': cleared, 'url': page.url}))
             context.close()
         finally:
             browser.close()
