@@ -64,7 +64,7 @@ function openGuideDrawer(){
    const form=wrapper.querySelector('#guide-form');const field=wrapper.querySelector('#guide-question');
    field.disabled=true;form.querySelector('button[type=submit]').disabled=true;
    try{
-     const response=await api('/api/assistant/guide',{method:'POST',body:JSON.stringify({question:q,launch_id:current})});
+     const response=await api('/api/assistant/faq',{method:'POST',body:JSON.stringify({question:q,launch_id:current})});
      const bubble=waiting.querySelector('.assistant-bubble');
      bubble.innerHTML=`<strong>${e(response.title)}</strong><p>${e(response.answer)}</p><small>${e(response.source)}</small>${response.destination?`<button class="assistant-followup" type="button">Ouvrir la rubrique ${icon('arrow')}</button>`:''}`;
      bubble.querySelector('.assistant-followup')?.addEventListener('click',async()=>{try{close();if(response.destination==='detail'&&response.launch_id){await openLaunch(response.launch_id,response.folder||state.folder);focusWorkspaceArea(response.area)}else await navigate(response.destination)}catch(err){showErr(err)}});

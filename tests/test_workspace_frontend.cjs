@@ -15,7 +15,7 @@ assert(!html.includes('<script>'));
 assert(html.includes('&lt;script&gt;'));
 const empty=vm.runInContext('prioritySummary({items:[],counts:{urgent:0,high:0,normal:0},total:0,truncated:false})',ctx);
 assert(empty.includes('Aucune action prioritaire'));
-assert(src.includes("'/api/assistant/guide'"));
+assert(src.includes("'/api/assistant/faq'"));
 assert(src.includes('assistant-followup'));
 assert(src.includes("addMessage('user'"));
 assert(src.includes('assistant-conversation'));

@@ -1,4 +1,4 @@
-"""MVP 0.9 — priorités métier explicables et assistant de navigation à règles fixes.
+"""MVP 0.9 — priorités métier explicables et FAQ intelligente à règles fixes.
 
 Pas d'IA générative, de chargement de contenu de fichiers ni d'accès aux données
 sans les permissions que le serveur vérifie déjà. Les actions sont des liens internes.
@@ -229,6 +229,77 @@ class GuideRequest(BaseModel):
     launch_id: str | None = Field(default=None, max_length=36)
 
 
+class FAQRequest(BaseModel):
+    question: str = Field(min_length=2, max_length=1000)
+    launch_id: str | None = Field(default=None, max_length=36)
+
+
+def _faq_visible_entries(user, db, launch_id: str | None = None):
+    """Filter knowledge passages with the same server-side controls as screens."""
+    from .access_control import FOLDERS, access_mode, can, is_admin
+    from .faq_knowledge import FAQ_ENTRIES
+    from .access_models import LaunchAssignment
+
+    if launch_id:
+        from .access import must_access
+        must_access(db, user, launch_id)
+    assigned_ids = []
+    if access_mode(user) == "assignments" and not launch_id:
+        assigned_ids = list(db.scalars(select(LaunchAssignment.launch_id).where(LaunchAssignment.user_id == user.id)))
+
+    def can_entry(entry):
+        if entry.permission == "admin":
+            return is_admin(user)
+        if entry.folder in FOLDERS:
+            if launch_id:
+                return can(user, "document.read", entry.folder, launch_id)
+            return can(user, "document.read", entry.folder) or any(
+                can(user, "document.read", entry.folder, candidate) for candidate in assigned_ids)
+        if entry.permission == "document.read":
+            if launch_id:
+                return any(can(user, "document.read", folder, launch_id) for folder in FOLDERS)
+            return can(user, "document.read") or any(
+                can(user, "document.read", folder, candidate)
+                for candidate in assigned_ids for folder in FOLDERS)
+        return can(user, entry.permission, None, launch_id) or (not launch_id and can(user, entry.permission))
+
+    return tuple(entry for entry in FAQ_ENTRIES if can_entry(entry))
+
+
+@router.get("/api/assistant/faq/catalog")
+def faq_catalog(query: str = "", category: str = "", launch_id: str | None = None,
+                user: User = Depends(get_current_user), db: Session = Depends(get_db)):
+    """Return only FAQ questions relevant to the authenticated user's scope."""
+    deps()[0](user, "launch.read")
+    from .faq_knowledge import categories, search
+    entries = _faq_visible_entries(user, db, launch_id)
+    if category:
+        entries = tuple(entry for entry in entries if entry.category == category)
+    if query.strip():
+        ranked = search(query, entries)
+        questions = [{"id": entry.id, "category": entry.category, "category_label": entry.category_label,
+                      "question": entry.question, "score": round(score, 3)} for score, entry in ranked[:12]]
+    else:
+        questions = [{"id": entry.id, "category": entry.category, "category_label": entry.category_label,
+                      "question": entry.question} for entry in entries]
+    return {"categories": categories(entries), "questions": questions,
+            "source": "FAQ intelligente · base locale vérifiée", "retrieved_passages": len(questions)}
+
+
+@router.post("/api/assistant/faq")
+def faq_answer(payload: FAQRequest, user: User = Depends(get_current_user), db: Session = Depends(get_db)):
+    """Answer a procedure question from retrieved, permission-filtered passages."""
+    deps()[0](user, "launch.read")
+    from .faq_knowledge import response
+    entries = _faq_visible_entries(user, db, payload.launch_id)
+    result = response(payload.question, entries)
+    if payload.launch_id:
+        result["context_launch_id"] = payload.launch_id
+        for citation in result.get("citations", ()):
+            citation["launch_id"] = payload.launch_id
+    return result
+
+
 GUIDES = (
     ("mail", ("email", "courriel", "engagement", "messagerie"), "Emails et engagements",
      "Ouvrez le dossier de lancement, puis la rubrique Emails et engagements. Importez un .eml dans le dossier Rose ; toute proposition d'engagement doit être confirmée.", "document.read", "rose"),
@@ -270,16 +341,16 @@ def guide(payload: GuideRequest, user: User = Depends(get_current_user), db: Ses
 
     phrase = _normalize(payload.question)
     navigation_folder = None
-    navigation_source = "Guide de navigation intégré · règles locales"
+    navigation_source = "FAQ intelligente · règles locales vérifiées"
     if "memoire metier" in phrase and can(user, "launch.read"):
         return {"title": "Mémoire métier",
                 "answer": "Ouvrez Mémoire métier pour consulter les retours d’expérience et les fiches partenaires. Filtrez par commande pour retrouver les notes et leurs justificatifs.",
                 "destination": "experience", "launch_id": None, "area": None,
-                "folder": None, "requires_human_action": True, "source": "Guide de navigation intégré · règles locales"}
+                "folder": None, "requires_human_action": True, "source": "FAQ intelligente · règles locales vérifiées"}
     hits = [g for g in GUIDES if any(term in phrase for term in g[1])]
     if not hits:
         # Gemini ne fabrique jamais une destination : il ne peut sélectionner
-        # qu'une rubrique déjà décrite dans GUIDES. Le guide local reste le
+        # qu'une rubrique déjà décrite dans GUIDES. La FAQ locale reste le
         # repli si la clé est absente ou si le fournisseur échoue.
         try:
             from . import assistant_gemini
@@ -289,10 +360,10 @@ def guide(payload: GuideRequest, user: User = Depends(get_current_user), db: Ses
                 if intent.area == "memory" and can(user, "launch.read"):
                     return {"title": "Mémoire métier", "answer": "Ouvrez Mémoire métier pour consulter les retours d’expérience et les fiches partenaires.",
                             "destination": "experience", "launch_id": None, "area": None, "folder": None,
-                            "requires_human_action": True, "source": "Guide de navigation · Gemini + route vérifiée"}
+                            "requires_human_action": True, "source": "FAQ intelligente · Gemini + route vérifiée"}
                 hits = [g for g in GUIDES if g[0] == intent.area]
                 navigation_folder = intent.folder
-                navigation_source = "Guide de navigation · Gemini + route vérifiée"
+                navigation_source = "FAQ intelligente · Gemini + route vérifiée"
         except Exception:
             # L'indisponibilité d'un fournisseur ne doit pas dégrader l'aide locale.
             hits = []
@@ -332,4 +403,4 @@ def guide(payload: GuideRequest, user: User = Depends(get_current_user), db: Ses
                 "requires_human_action":True,"source":navigation_source}
     return {"title":"Question à préciser", "answer":"Je n'ai pas de procédure vérifiée pour cette question ou vous n'avez pas accès à la rubrique. Reformulez votre demande ou contactez l'administrateur.",
             "destination":None,"launch_id":None,"area":None,"folder":None,
-            "requires_human_action":True,"source":"Guide de navigation intégré · aucune recherche dans vos documents"}
+            "requires_human_action":True,"source":"FAQ intelligente · aucune recherche dans vos documents"}

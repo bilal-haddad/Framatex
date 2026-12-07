@@ -129,7 +129,7 @@ def chat(payload: ChatRequest, request: Request, user: User = Depends(get_curren
                     "interpretation": "gemini" if interpreted else "local"}
         if business_only:
             return {"title": "Chatbot métier",
-                    "answer": "Posez une question sur une commande, ses documents ou la mémoire métier. Pour une procédure, ouvrez l’assistant de prise en main.",
+                    "answer": "Posez une question sur une commande, ses documents ou la mémoire métier. Pour une procédure, ouvrez la FAQ intelligente.",
                     "mode": "business_help", "destination": "assistant", "citations": [], "conversation": token}
         return {**guide(GuideRequest(question=payload.question[:500], launch_id=launch_id), user, db),
                 "mode": "guide", "citations": [], "conversation": token}

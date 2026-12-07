@@ -8,6 +8,7 @@ const FRAMAT_GUIDE_QUICK = [
  ['Expliquer le statut d’un dossier', 'Comprendre un statut','info'],
  ['Comment consulter la mémoire métier ?', 'Consulter la mémoire métier','info'],
 ];
+let faqCatalogState = {categories: [], questions: []};
 const FRAMAT_BUSINESS_QUICK = [
  ['Liste les commandes consultables', 'Lister les commandes','folder'],
  ['Quelles pièces manquent pour cette commande ?', 'Pièces manquantes','file'],
@@ -28,7 +29,14 @@ function assistantQuickButtons(business){
  return (business?FRAMAT_BUSINESS_QUICK:FRAMAT_GUIDE_QUICK).map(([question,label,ico])=>`<button type="button" class="assistant-quick-chip" data-assistant-question="${e(question)}">${icon(ico)} ${e(label)}</button>`).join('');
 }
 function guideNavigation(response){
- return response?.destination?`<button class="assistant-followup" type="button" data-guide-destination>${icon('folder')} ${response.destination==='assistant'?'Ouvrir l’assistant de prise en main':'Ouvrir la rubrique'} ${icon('arrow')}</button>`:'';
+ return response?.destination?`<button class="assistant-followup" type="button" data-guide-destination>${icon('folder')} ${response.destination==='assistant'?'Ouvrir la FAQ intelligente':'Ouvrir la rubrique'} ${icon('arrow')}</button>`:'';
+}
+function assistantFaqCatalog(catalog){
+ const groups=(catalog?.categories||[]).map(category=>{
+  const questions=(catalog.questions||[]).filter(item=>item.category===category.id);
+  return `<details class="assistant-faq-category"><summary>${icon('folder')}<span>${e(category.label)}</span><small>${category.count} question(s)</small></summary><div class="assistant-faq-questions">${questions.map(item=>`<button type="button" class="assistant-faq-question" data-assistant-question="${e(item.question)}">${icon('arrow')}<span>${e(item.question)}</span></button>`).join('')}</div></details>`;
+ }).join('');
+ return groups||'<p class="assistant-answer-note">Aucune question de procédure n’est accessible avec vos habilitations.</p>';
 }
 const ASSISTANT_BADGES=Object.freeze({
  missing:'Manquant',pending_validation:'À valider',to_verify:'À vérifier',incompatible:'Incompatible',
@@ -94,7 +102,7 @@ function paintAssistantThread(revealResponse=false){
  const area=app.querySelector('#assistant-thread');if(!area)return;
  const business=state.view==='chatbot';
  const assistantThread=assistantThreads[business?'chatbot':'assistant'];
- const greeting=business?'Posez une question sur une commande, ses pièces ou les retours d’expérience.':'Demandez comment utiliser une fonction ou retrouver une rubrique.';
+ const greeting=business?'Posez une question sur une commande, ses pièces ou les retours d’expérience.':'Posez une question sur l’utilisation de FRAMATEX ou choisissez une procédure vérifiée.';
  area.innerHTML=`<div class="assistant-msg assistant-msg-bot"><span class="assistant-msg-avatar">${icon('layers')}</span><div class="assistant-bubble"><strong>Bonjour !</strong><p>${greeting}</p></div></div>`+assistantThread.map(item=>guideMessage(item.kind,item.text,item.response)).join('');
  area.querySelectorAll('.assistant-msg').forEach((message,index)=>{
   const response=assistantThread[index-1]?.response;
@@ -128,7 +136,7 @@ async function askGuide(question, area='assistant'){
   }
  }
  try{
-  const endpoint=business?'/api/assistant/chat?business_only=true':'/api/assistant/guide';
+  const endpoint=business?'/api/assistant/chat?business_only=true':'/api/assistant/faq';
   const payload=business?{question:q,launch_id:assistantContextLaunch,conversation:assistantConversation}
     :{question:q,launch_id:isMain?guideContextLaunch:null};
   const response=await api(endpoint,{method:'POST',body:JSON.stringify(payload)});
@@ -172,19 +180,20 @@ async function renderAssistantPage(business){
  if(business&&!state.launches?.length)try{state.launches=await api('/api/launches')}catch{state.launches=[]}
  if(state.view!==view)return;
  const recent=(state.launches||[]).slice(0,3);
- const title=business?'Chatbot métier':'Assistant de navigation';
- const intro=business?'Questions sur les commandes, les documents et la mémoire métier, avec les sources consultées.':'Trouver une rubrique et suivre les procédures de la plateforme : réponses prédéfinies, sans IA ni lecture du contenu des documents.';
+ if(!business){try{faqCatalogState=await api('/api/assistant/faq/catalog')}catch{faqCatalogState={categories:[],questions:[]}}}
+ const title=business?'Chatbot métier':'FAQ intelligente';
+ const intro=business?'Questions sur les commandes, les documents et la mémoire métier, avec les sources consultées.':'Procédures vérifiées de FRAMATEX, recherche par catégorie et question libre, adaptées à vos habilitations.';
  const details=business?`<div class="assistant-context-links">${recent.map(l=>`<button data-assistant-launch="${e(l.id)}">${icon('folder')}<span><strong>${e(l.order_ref||l.name)}</strong><small>${e(l.name)}</small></span>${icon('arrow')}</button>`).join('')}</div>
    <p id="assistant-scope" role="status"></p>`:`<div class="assistant-context-links">
    <button data-view="launches">${icon('folder')}<span><strong>Dossiers jaunes</strong></span>${icon('arrow')}</button>
    <button data-view="actions">${icon('activity')}<span><strong>Mes actions</strong></span>${icon('arrow')}</button>
-   </div>`;
+   </div><section class="assistant-faq-catalog"><h3>Questions par catégorie</h3>${assistantFaqCatalog(faqCatalogState)}</section>`;
  mount(`<div class="assistant-page"><div class="assistant-main"><div class="assistant-page-heading"><div><h1>${title}</h1><p>${intro}</p></div><button type="button" id="assistant-reset" class="secondary">${icon('plus')} Nouvelle conversation</button></div>
  <div class="assistant-thread" id="assistant-thread" role="log" aria-live="polite" aria-label="Conversation"></div>
  <div class="assistant-composer-sticky"><div class="assistant-quick">${assistantQuickButtons(business)}</div>
  <form id="assistant-form" class="assistant-chat-form"><label for="assistant-question" class="sr-only">Votre question</label>${icon('file')}<textarea id="assistant-question" rows="2" autocomplete="off" maxlength="${business?1000:500}" minlength="2" required placeholder="Écrivez votre question…"></textarea><button type="submit" aria-label="Envoyer">${icon('arrow')}</button></form></div></div>
  <aside class="assistant-context"><section class="assistant-context-card"><h3>${business?'Dossiers récents':'Accès rapides'}</h3>${details}</section>
- <section class="assistant-context-card"><p>${business?'Vous cherchez comment utiliser une fonction ?':'Vous cherchez une réponse sur une commande ou un partenaire ?'}</p><button class="secondary" data-view="${business?'assistant':'chatbot'}">${business?'Assistant de prise en main':'Chatbot métier'}</button></section></aside></div>`,title);
+ <section class="assistant-context-card"><p>${business?'Vous cherchez comment utiliser une fonction ?':'Vous cherchez une réponse sur une commande ou un partenaire ?'}</p><button class="secondary" data-view="${business?'assistant':'chatbot'}">${business?'FAQ intelligente':'Chatbot métier'}</button></section></aside></div>`,title);
  paintAssistantThread();
  const form=app.querySelector('#assistant-form');
  const input=app.querySelector('#assistant-question');
