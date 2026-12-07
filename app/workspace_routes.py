@@ -1,12 +1,13 @@
 """MVP 0.9 — priorités métier explicables et FAQ intelligente à règles fixes.
 
-Pas d'IA générative, de chargement de contenu de fichiers ni d'accès aux données
-sans les permissions que le serveur vérifie déjà. Les actions sont des liens internes.
+Pas de génération non vérifiée, de chargement de contenu de fichiers ni d'accès aux
+données sans les permissions que le serveur vérifie déjà. Les actions sont des liens internes.
 """
 from __future__ import annotations
 
 from datetime import datetime, timedelta
 from zoneinfo import ZoneInfo
+import os
 import re
 import unicodedata
 
@@ -290,9 +291,31 @@ def faq_catalog(query: str = "", category: str = "", launch_id: str | None = Non
 def faq_answer(payload: FAQRequest, user: User = Depends(get_current_user), db: Session = Depends(get_db)):
     """Answer a procedure question from retrieved, permission-filtered passages."""
     deps()[0](user, "launch.read")
-    from .faq_knowledge import response
+    from .faq_knowledge import complexity, response, search
     entries = _faq_visible_entries(user, db, payload.launch_id)
-    result = response(payload.question, entries)
+    ranked = search(payload.question, entries)
+    gemini_meta = {"called": False, "reason": "local_first"}
+    # Gemini is an opt-in reranker for genuinely complex FAQ questions. It only
+    # receives the eight locally retrieved passages and can return their IDs;
+    # the final wording, destination and permissions remain local and verified.
+    if (complexity(payload.question) == "complex"
+            and os.getenv("FRAMATEX_FAQ_GEMINI_RANKING", "0") == "1"):
+        from . import assistant_gemini
+        if assistant_gemini.enabled() and ranked:
+            candidates = [{"id": f"KB-{entry.id}", "fact": entry.answer, "topic": entry.category_label}
+                          for _, entry in ranked[:8]]
+            try:
+                ranking = assistant_gemini.answer(payload.question, candidates)
+                order = {item: index for index, item in enumerate(dict.fromkeys(ranking.citations))}
+                allowed = {item["id"] for item in candidates}
+                if order and set(order) <= allowed:
+                    ranked = sorted(ranked, key=lambda item: order.get(f"KB-{item[1].id}", len(order)))
+                    gemini_meta = {"called": True, "mode": "bounded_rerank", "passages": len(candidates),
+                                   "estimated_input_tokens": sum(len(item["fact"].split()) for item in candidates) // 4}
+            except assistant_gemini.GeminiUnavailable:
+                gemini_meta = {"called": False, "reason": "unavailable"}
+    result = response(payload.question, entries, ranked_override=ranked)
+    result["gemini"] = gemini_meta
     if payload.launch_id:
         result["context_launch_id"] = payload.launch_id
         for citation in result.get("citations", ()):

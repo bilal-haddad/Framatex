@@ -7,6 +7,7 @@ autorisé de la commande. Les décisions restent humaines.
 from __future__ import annotations
 
 from decimal import Decimal, InvalidOperation
+import re
 
 from sqlalchemy import select
 from sqlalchemy.orm import Session
@@ -43,9 +44,26 @@ def _same(left: str | None, right: str | None) -> bool:
 
 
 def _same_partner(left: str | None, right: str | None) -> bool:
-    """Accept a documented legal-suffix/short-name variant, never infer identity."""
-    left, right = normalized(left or ""), normalized(right or "")
-    return bool(left and right and (left == right or left in right or right in left))
+    """Match a name without accepting arbitrary substring collisions.
+
+    The previous ``left in right`` rule treated ``Atlas`` and ``Atlas Textile``
+    as the same company. We now remove only common legal suffixes and permit a
+    short-name variant only when at least two substantial tokens are shared (or
+    one distinctive token of six characters or more). Ambiguous names abstain.
+    """
+    suffixes = {"sa", "sarl", "sas", "sasu", "eurl", "ltd", "limited", "inc", "llc", "gmbh"}
+
+    def parts(value: str | None) -> set[str]:
+        value = normalized(value or "")
+        return {item for item in re.findall(r"[a-z0-9]{3,}", value) if item not in suffixes}
+
+    left_tokens, right_tokens = parts(left), parts(right)
+    if not left_tokens or not right_tokens:
+        return False
+    if left_tokens == right_tokens:
+        return True
+    shared = left_tokens & right_tokens
+    return len(shared) >= 2 or any(len(item) >= 6 for item in shared)
 
 
 def _decimal(value: str | None) -> Decimal | None:

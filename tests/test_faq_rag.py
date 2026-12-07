@@ -1,5 +1,5 @@
 """Regression corpus for the local FAQ retrieval layer."""
-from app.faq_knowledge import FAQ_ENTRIES, response, search
+from app.faq_knowledge import FAQ_ENTRIES, complexity, response, search
 
 
 FAQ_CASES = (
@@ -73,6 +73,22 @@ def test_faq_response_is_local_bounded_and_cited():
     assert result["citations"][0]["id"].startswith("KB-")
     assert result["estimated_tokens"] > 0
     assert len(result["citations"]) == 1
+    assert result["gemini"] == {"called": False, "reason": "local_answer"}
+
+
+def test_faq_complexity_routes_without_forcing_gemini():
+    assert len(FAQ_ENTRIES) >= 35
+    assert complexity("où déposer une facture") == "simple"
+    assert complexity("compare les commandes et explique les contradictions entre plusieurs documents") == "complex"
+    result = response("compare les commandes et explique les contradictions entre plusieurs documents", FAQ_ENTRIES)
+    assert result["gemini"]["called"] is False
+
+
+def test_document_partner_matching_does_not_accept_short_substrings():
+    from app.contextual_verification import _same_partner
+    assert _same_partner("Atlas Textile SARL", "Atlas Textile")
+    assert not _same_partner("Atlas", "Atlas Textile")
+    assert not _same_partner("Textile Nord", "Textile Sud")
 
 
 def test_faq_refuses_unknown_sensitive_request_without_invention():

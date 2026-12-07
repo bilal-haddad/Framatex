@@ -121,7 +121,59 @@ FAQ_ENTRIES: tuple[FAQEntry, ...] = (
              ("gemini indisponible", "sans ia", "mode local", "faq hors ligne"),
              "Oui. Les questions couvertes par la base locale reçoivent une réponse déterministe avec source et étapes. Gemini est facultatif.",
              ("Recherchez une question fréquente.", "Formulez votre demande librement.", "Si aucune procédure vérifiée ne correspond, la FAQ demande une reformulation."), "assistant"),
+    FAQEntry("notifications", "notifications", "Notifications et actions", "Où consulter mes notifications et actions en attente ?",
+             ("cloche notifications", "actions en attente", "notifications non lues", "alerte notification"),
+             "La cloche centralise les notifications accessibles et distingue les éléments non lus des actions encore à traiter.",
+             ("Ouvrez la cloche dans l’en-tête.", "Consultez les notifications récentes.", "Ouvrez l’action concernée puis réalisez l’intervention demandée."), "notifications", "workflow"),
+    FAQEntry("notification-resolution", "notifications", "Notifications et actions", "Quand une notification est-elle résolue ?",
+             ("marquer resolue", "notification lue", "action terminee", "resolution notification"),
+             "La lecture ne termine pas une action. Elle disparaît des actions en attente uniquement après confirmation effective de l’opération métier.",
+             ("Ouvrez l’action depuis la notification.", "Effectuez l’opération autorisée.", "Vérifiez le statut résolu dans l’historique."), "notifications", "workflow"),
+    FAQEntry("request-accept", "demandes", "Demandes client", "Comment accepter une demande et créer le Dossier Jaune ?",
+             ("accepter demande client", "creer dossier jaune", "demande commande", "accepter et creer"),
+             "L’action Accepter et créer le Dossier Jaune traite la demande de façon idempotente, crée les quatre sous-dossiers et conserve le lien avec la demande originale.",
+             ("Ouvrez la demande reçue.", "Vérifiez les informations et la mémoire métier accessible.", "Cliquez sur Accepter et créer le Dossier Jaune puis contrôlez la commande créée."), "requests", "workflow", permission="admin"),
+    FAQEntry("request-refuse", "demandes", "Demandes client", "Comment refuser une demande client ?",
+             ("refuser demande", "demande refusee", "motif refus client"),
+             "Le refus nécessite un motif communicable ; la notification de suivi est résolue et la décision est visible dans l’espace Client.",
+             ("Ouvrez la demande.", "Choisissez Refuser.", "Saisissez le motif puis confirmez la décision."), "requests", "workflow", permission="admin"),
+    FAQEntry("assignment", "habilitations", "Habilitations", "Comment affecter un technicien à une commande ?",
+             ("affecter technicien", "attribuer commande", "technicien dossier", "affectation partielle"),
+             "L’affectation se fait par commande et sous-dossier. Un technicien ne voit que les rubriques et actions qui lui sont accordées.",
+             ("Ouvrez Administration ou la matrice d’accès.", "Sélectionnez la commande et le technicien.", "Enregistrez les sous-dossiers et actions autorisés."), "admin", "access", permission="admin"),
+    FAQEntry("document-review", "documents", "Documents et versions", "Comment examiner une alerte de contrôle documentaire ?",
+             ("alerte document", "type incompatible", "document mal classe", "verification contextuelle", "contradiction document"),
+             "Les contrôles locaux comparent le type, la case choisie, les références, les partenaires, les champs obligatoires et les versions. Une alerte est une recommandation à confirmer, jamais une validation automatique.",
+             ("Ouvrez la version et son onglet Contrôles.", "Relisez les indices cités dans le document original.", "Confirmez, corrigez ou demandez une vérification humaine."), "detail", "documents"),
+    FAQEntry("duplicate", "documents", "Documents et versions", "Comment traiter un doublon documentaire ?",
+             ("doublon fichier", "document identique", "empreinte sha", "version obsolette"),
+             "Un rapprochement par empreinte ou contenu signale un doublon potentiel. Le document n’est ni supprimé ni remplacé automatiquement.",
+             ("Ouvrez l’alerte de rapprochement.", "Comparez la commande, la version et la source.", "Conservez, versionnez ou envoyez en corbeille après confirmation."), "detail", "documents"),
+    FAQEntry("trash-restore", "documents", "Documents et versions", "Comment restaurer un document depuis la corbeille ?",
+             ("restaurer document", "corbeille restauration", "recuperer document supprime"),
+             "La restauration réactive le document sans effacer son historique et reste soumise à vos habilitations.",
+             ("Ouvrez la Corbeille.", "Sélectionnez le document autorisé.", "Cliquez sur Restaurer puis vérifiez sa version courante."), "trash", "documents"),
+    FAQEntry("audit-history", "tracabilite", "Historique et traçabilité", "Où consulter l’historique d’une commande ?",
+             ("journal audit", "historique modifications", "tracabilite dossier", "qui a modifie"),
+             "L’historique conserve les opérations accessibles, leur auteur et leur date ; il ne remplace pas l’accès au contenu confidentiel.",
+             ("Ouvrez la commande.", "Accédez à Historique ou Audit.", "Filtrez l’opération et consultez la source autorisée."), "history", "workflow"),
+    FAQEntry("client-request-status", "demandes", "Demandes client", "Comment suivre une demande depuis l’espace Client ?",
+             ("suivi demande client", "statut demande", "espace client commande"),
+             "L’espace Client présente uniquement les demandes et documents partagés avec ce client, sans révéler les éléments internes.",
+             ("Connectez-vous à l’espace Client.", "Ouvrez Mes demandes.", "Consultez le statut et les documents explicitement partagés."), "client", "workflow", permission="launch.read"),
+    FAQEntry("search-filters", "recherche", "Recherche documentaire", "Comment limiter une recherche documentaire à une commande ?",
+             ("filtrer recherche", "recherche par commande", "recherche par sous dossier", "plein texte document"),
+             "La recherche plein texte combine les métadonnées, le contenu indexé et les droits de lecture de la commande et du sous-dossier.",
+             ("Ouvrez Recherche documentaire.", "Saisissez la référence ou les termes.", "Filtrez la commande puis ouvrez uniquement un résultat autorisé."), "search", "documents"),
 )
+
+
+def complexity(question: str) -> str:
+    """Classify routing cost without calling an external model."""
+    phrase = fold(question)
+    if len(_tokens(phrase)) >= 14 or re.search(r"\b(compar|pourquoi|synth|plusieurs|et parmi|contrad|toute[s]? les)\b", phrase):
+        return "complex"
+    return "simple"
 
 
 def fold(value: str) -> str:
@@ -164,9 +216,9 @@ def categories(entries: tuple[FAQEntry, ...] = FAQ_ENTRIES) -> list[dict[str, ob
     return list(seen.values())
 
 
-def response(question: str, entries: tuple[FAQEntry, ...]) -> dict:
+def response(question: str, entries: tuple[FAQEntry, ...], ranked_override=None) -> dict:
     """Render a bounded retrieval result without inventing application facts."""
-    ranked = search(question, entries)
+    ranked = ranked_override if ranked_override is not None else search(question, entries)
     if not ranked:
         return {
             "title": "Question à préciser",
@@ -174,7 +226,8 @@ def response(question: str, entries: tuple[FAQEntry, ...]) -> dict:
             "mode": "faq_local",
             "source": "FAQ intelligente · aucune source suffisamment pertinente",
             "citations": [], "retrieved_passages": 0, "estimated_tokens": 0,
-            "destination": None, "requires_human_action": True,
+            "destination": None, "requires_human_action": True, "complexity": complexity(question),
+            "gemini": {"called": False, "reason": "no_relevant_passage"},
         }
     score, entry = ranked[0]
     if score < 0.50:
@@ -185,7 +238,8 @@ def response(question: str, entries: tuple[FAQEntry, ...]) -> dict:
             "mode": "faq_clarification", "source": "FAQ intelligente · recherche locale",
             "citations": [], "retrieved_passages": len(ranked[:3]),
             "estimated_tokens": sum(len(item.answer.split()) for _, item in ranked[:3]) // 4,
-            "destination": None, "requires_human_action": True,
+            "destination": None, "requires_human_action": True, "complexity": complexity(question),
+            "gemini": {"called": False, "reason": "low_confidence"},
         }
     if len(ranked) > 1 and ranked[1][0] >= score - 0.045 and ranked[1][0] >= 0.64:
         return {
@@ -194,7 +248,8 @@ def response(question: str, entries: tuple[FAQEntry, ...]) -> dict:
                       " · ".join(item.question for _, item in ranked[:3]),
             "mode": "faq_clarification", "source": "FAQ intelligente · ambiguïté détectée",
             "citations": [], "retrieved_passages": min(3, len(ranked)), "estimated_tokens": 0,
-            "destination": None, "requires_human_action": True,
+            "destination": None, "requires_human_action": True, "complexity": complexity(question),
+            "gemini": {"called": False, "reason": "ambiguous"},
         }
     citation_id = f"KB-{entry.id}"
     citations = [{"id": citation_id, "label": entry.question, "destination": entry.destination,
@@ -210,5 +265,6 @@ def response(question: str, entries: tuple[FAQEntry, ...]) -> dict:
         "citations": citations, "retrieved_passages": 1,
         "estimated_tokens": max(1, len(rendered.split()) // 4),
         "destination": entry.destination, "area": entry.area, "folder": entry.folder,
-        "requires_human_action": True,
+        "requires_human_action": True, "complexity": complexity(question),
+        "gemini": {"called": False, "reason": "local_answer"},
     }
