@@ -12,8 +12,13 @@ FRAMATEX_PG_BIN. L'import historique SQLite utilise `postgresql_cutover.py backu
     python scripts/backup_framatex.py verify  D:/Sauvegardes/framatex-backup-20261126T020000Z.zip
     python scripts/backup_framatex.py restore D:/Sauvegardes/framatex-backup-….zip --to D:/Restauration-test
 
-- La base est copiée par l'API de sauvegarde en ligne de SQLite (cohérente même pendant l'utilisation),
-  puis contrôlée (`PRAGMA integrity_check`).
+- La base est exportée par `pg_dump` (instantané cohérent même pendant l'utilisation), puis
+  contrôlée par une restauration d'essai dans une base temporaire.
+- Le résultat de chaque sauvegarde (réussie ou non) est écrit dans `last-backup.json` (dossier de
+  données et destination) et résumé par /api/ready pour le poste serveur. Un avertissement est émis
+  si la destination est sur le même disque que les données (sauvegarde non protégée contre une panne
+  disque). Stockage documentaire non local (S3…) : refusé, à sauvegarder avec l'outil du stockage.
+- Planification quotidienne facultative et désactivée par défaut : scripts/schedule_backup_windows.cmd.
 - Chaque fichier est accompagné de son empreinte SHA-256 dans `manifest.json` ; la vérification
   contrôle l'archive, la base restaurée et la présence, avec la bonne empreinte, de chaque version
   documentaire référencée en base.

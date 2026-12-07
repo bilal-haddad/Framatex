@@ -560,6 +560,7 @@ def supervise(port=8000, demo_email=None, no_browser=False, check_only=False):
     stop = threading.Event()
     checkpoints_done = threading.Event()
     monitor = None
+    local_name_handle = None
     try:
         cleanup = clean_repository_servers() if os.name == 'nt' else {
             'before': [], 'after_cleanup': [], 'stopped_pids': [], 'windows_inventory_not_applicable': True}
@@ -580,6 +581,12 @@ def supervise(port=8000, demo_email=None, no_browser=False, check_only=False):
         emit(f'PORT CHOISI : {port} — URL LOCALE : {base}/')
         if HOST == '0.0.0.0': emit(f'RECETTE MOBILE PRIVÉE : {display_base}/ (Ctrl+C ferme l’accès réseau)')
         server, job, worker_pid, out, err = start_worker(reserved, runtime_id, logs)
+        if HOST == '0.0.0.0':
+            # Nom lisible facultatif (mDNS, gratuit, réseau privé seulement) : jamais bloquant, IP toujours affichée.
+            sys.path.insert(0, str(Path(__file__).resolve().parent))
+            from local_name import start_from_env
+            local_name_handle = start_from_env(os.environ, urlsplit(display_base).hostname or '', port, emit)
+            report['local_name'] = local_name_handle.url if local_name_handle else None
         report.update(host=HOST, port=port, url=display_base + '/', probe_url=base + '/', pid=worker_pid, supervisor_pid=os.getpid(), process_pid=server.pid,
                       stdout=str(out), stderr=str(err))
         deadline = time.monotonic() + 90
@@ -730,6 +737,8 @@ def supervise(port=8000, demo_email=None, no_browser=False, check_only=False):
         return 1
     finally:
         stop.set()
+        if local_name_handle:
+            local_name_handle.close()
         if monitor:
             monitor.join(timeout=13)
         if server:

@@ -1,12 +1,16 @@
 """Corrections d'audit indépendantes de l'hébergement : surface exposée, outils de recette, QR."""
 import os
+import sys
 import tempfile
+from pathlib import Path
 
 os.environ.setdefault('FRAMATEX_DATA_DIR', tempfile.mkdtemp(prefix='framat-stability-'))
 os.environ.setdefault('FRAMATEX_SECRET_KEY', 'stability-test-secret-key-' * 3)
 
 import pytest
 from fastapi.testclient import TestClient
+
+ROOT = Path(__file__).resolve().parents[1]
 
 from app.core import Base, SessionLocal, engine, hash_password
 from app.main import app
@@ -89,3 +93,25 @@ def test_backup_refuses_non_local_storage_and_scheduling_is_opt_in(monkeypatch, 
     assert '-LogonType Interactive' in schedule and 'Password' not in schedule      # aucun mot de passe stocké
     assert 'Unregister-ScheduledTask' in schedule and 'backup_postgresql_windows.ps1' in schedule
     assert 'même disque' in schedule
+
+
+def test_local_name_is_optional_validated_and_private_only():
+    sys.path.insert(0, str(ROOT / 'scripts'))
+    import local_name
+    assert local_name.normalize('FRAMATEX.local') == 'framatex'
+    for bad in ('', 'framatex_pc', '-x', 'a' * 41, 'fx.example'):
+        with pytest.raises(ValueError):
+            local_name.normalize(bad)
+    assert local_name.private_ipv4('192.168.1.20') == '192.168.1.20'
+    for bad in ('8.8.8.8', '127.0.0.1', '::1'):
+        with pytest.raises(ValueError):
+            local_name.private_ipv4(bad)
+    messages = []
+    assert local_name.start_from_env({}, '192.168.1.20', 8000, messages.append) is None   # désactivé par défaut
+    assert local_name.start_from_env({'FRAMATEX_LOCAL_NAME': 'bad_name'}, '192.168.1.20', 8000, messages.append) is None
+    assert len(messages) == 1 and 'ignoré' in messages[0]
+    assert local_name.start_from_env({'FRAMATEX_LOCAL_NAME': 'framatex'}, '8.8.8.8', 8000, messages.append) is None
+    mobile = (ROOT / 'scripts' / 'start_mobile_test.ps1').read_text(encoding='utf-8-sig')
+    assert "[string]$LocalName = ''" in mobile and "'FRAMATEX_LOCAL_NAME') {" in mobile   # restauré après la recette
+    runtime = (ROOT / 'scripts' / 'windows_runtime.py').read_text(encoding='utf-8')
+    assert 'start_from_env' in runtime and 'local_name_handle.close()' in runtime
