@@ -22,6 +22,6 @@ for(const [status,title] of [[404,'Dossier introuvable'],[403,'Accès non autori
 // Vues de l'historique : #/vue/<vue> acceptée par le lien profond, sans élargir le format UUID.
 assert(source.includes("/^#\\/vue\\/([a-z-]{2,30})$/"));
 const history=fs.readFileSync('static/history-navigation.js','utf8');
-for(const needle of ["addEventListener('popstate'","addEventListener('hashchange'","pushState","replaceState","window.fxGoBack"]) assert(history.includes(needle),needle);
+for(const needle of ["addEventListener('popstate'","addEventListener('hashchange'","pushState","replaceState","window.fxGoBack","renderLogin = function","hadSession"]) assert(history.includes(needle),needle);
 assert(fs.readFileSync('static/index.html','utf8').indexOf('history-navigation.js')>fs.readFileSync('static/index.html','utf8').indexOf('trash.js'),'module historique chargé en dernier');
 console.log('Frontend 0.6 : QR, lien profond, intégrité de version, erreurs du passeport et historique OK');

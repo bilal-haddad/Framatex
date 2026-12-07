@@ -11,8 +11,10 @@
   let routing = false;            // vrai pendant qu'un retour/avance ou un changement d'ancre est rejoué
   let current = window.location.hash || '';
   let depth = 0;                  // écrans empilés par l'application dans cet onglet
+  let hadSession = false;         // une session a été ouverte dans cet onglet
 
   function record(hash) {
+    hadSession = true;
     if (routing || !hash || hash === window.location.hash) { current = window.location.hash; return; }
     if (!window.location.hash || window.location.hash === '#' || window.location.hash === '#/') {
       window.history.replaceState({ fx: hash, depth }, '', hash);
@@ -40,6 +42,20 @@
     const result = await basePassport(id, ...rest);
     if (state.me && typeof id === 'string') record('#/passport/' + id);
     return result;
+  };
+
+  // Déconnexion (ou session expirée) : l'écran du compte précédent ne doit pas être rouvert à la
+  // connexion suivante, éventuellement par un autre utilisateur. Un lien QR ouvert avant toute session
+  // (page chargée sans session) reste conservé pour y revenir après connexion.
+  const baseRenderLogin = renderLogin;
+  renderLogin = function (...args) {
+    if (hadSession && window.location.hash) {
+      window.history.replaceState(null, '', window.location.pathname + window.location.search);
+    }
+    hadSession = false;
+    depth = 0;
+    current = '';
+    return baseRenderLogin.apply(this, args);
   };
 
   // Retour explicite (bouton ← du passeport) : écran précédent s'il existe, sinon liste des commandes.
