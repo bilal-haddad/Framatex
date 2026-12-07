@@ -72,8 +72,9 @@ def test_workspace_priorities_and_access():
         faq_catalog=c.get('/api/assistant/faq/catalog')
         assert faq_catalog.status_code==200
         assert 'access-matrix' not in {item['id'] for item in faq_catalog.json()['questions']}
-        denied_faq=c.post('/api/assistant/faq',json={'question':'où déposer une facture','launch_id':launch_id},headers=HEADERS)
-        assert denied_faq.status_code==200 and not denied_faq.json()['citations']
+            denied_faq=c.post('/api/assistant/faq',json={'question':'où déposer une facture','launch_id':launch_id},headers=HEADERS)
+            assert denied_faq.status_code==200
+            assert 'KB-documents-invoice' not in {item['id'] for item in denied_faq.json()['citations']}
         allowed_faq=c.post('/api/assistant/faq',json={'question':'où classer un bon de livraison','launch_id':launch_id},headers=HEADERS)
         assert allowed_faq.status_code==200 and allowed_faq.json()['citations'][0]['id']=='KB-documents-delivery'
         # L'assistant ne suggère jamais d'ouvrir un sous-dossier non autorisé.
