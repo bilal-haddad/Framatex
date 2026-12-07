@@ -1,0 +1,16 @@
+{
+  "component": "mobile-qr-order-passport",
+  "viewports": [
+    {
+      "width": 390,
+      "screenshot": "passport-390.png",
+      "horizontal_overflow": false
+    },
+    {
+      "width": 430,
+      "screenshot": "passport-430.png",
+      "horizontal_overflow": false
+    }
+  ],
+  "errors": []
+}
