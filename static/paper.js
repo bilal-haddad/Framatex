@@ -3,13 +3,13 @@
 function renderPaper(){
  const d=state.detail;
  const docs=d.folders.filter(f=>f.can_read).flatMap(f=>f.documents);
- return `<section class="paper-section" aria-label="Papier et passeports numériques">
- <div class="section-heading workflow-head"><div><h2>Passerelle papier et passeports numériques</h2>
- <small>Étiquette QR du lancement · empreintes et provenance des versions</small></div></div>
+ return `<section class="paper-section" aria-label="QR du dossier et intégrité des versions">
+ <div class="section-heading workflow-head"><div><h2>QR du dossier et intégrité des versions</h2>
+ <small>Étiquette QR du dossier · empreintes et provenance des versions</small></div></div>
  <div class="panel paper-panel"><div><h3>Retrouver ce dossier depuis le papier</h3>
  <p>Imprimez une étiquette QR pour ce lancement. Après le scan, chaque personne doit se connecter et dispose uniquement de ses propres habilitations.</p>
  <button class="primary tiny" id="paper-qr">Voir l'étiquette QR</button></div><div><h3>Vérifier une version archivée</h3>
- <p>Un passeport montre l'auteur, la version, l'empreinte SHA-256, les décisions et l'état réel d'intégrité du fichier au moment de la vérification.</p>
+ <p>La fiche « Intégrité de la version » montre l'auteur, la version, l'empreinte SHA-256, les décisions et l'état réel du fichier au moment de la vérification.</p>
  ${docs.length?`<div class="intake-docs">${docs.slice(0,20).map(doc=>`<button class="secondary tiny" data-paper-version="${e(doc.latest.id)}">${e(doc.title)} · v${doc.latest.number}</button>`).join('')}</div>`:'<span class="tag">Aucun document accessible</span>'}
  </div></div></section>`;
 }
@@ -25,7 +25,7 @@ async function paperQR(){
   <img class="paper-qr-image" src="/api/launches/${encodeURIComponent(d.id)}/paper-qr.png" alt="QR code du dossier">
   <p><strong>${e(result.order_ref||result.launch_name)}</strong></p><p>${e(result.client_name||'Client non renseigné')} · ${e(result.article||result.launch_name)}</p><code>${e(result.launch_id)}</code>
   <p class="workflow-help">Adresse encodée : ${e(result.url)}</p>
-  <p class="permission-lock">Sur téléphone, l'adresse doit être accessible sur le réseau autorisé. L'adresse 127.0.0.1 ne fonctionne que sur l'ordinateur qui héberge le serveur.</p>
+  ${result.scope==='local'?`<p class="permission-lock paper-origin-warning" role="alert"><strong>Adresse locale :</strong> ${e(result.warning||'ce QR ne fonctionne que sur l’ordinateur qui héberge FRAMATEX.')}</p>`:`<p class="workflow-help">Adresse accessible depuis le réseau configuré (${e(result.origin)}). Le téléphone doit être connecté à ce réseau.</p>`}
   <div class="modal-actions"><button class="secondary" id="paper-close">Fermer</button><a class="secondary" href="/api/launches/${encodeURIComponent(d.id)}/paper-qr.png" download="qr-${e(result.order_ref||d.id)}.png">Télécharger le QR</a><button class="primary" id="paper-print">Ouvrir l'étiquette à imprimer</button></div></div>`,true);
   overlay.querySelector('#paper-close').onclick=closeModal;
   overlay.querySelector('#paper-print').onclick=()=>window.open(`/api/launches/${encodeURIComponent(d.id)}/paper-label`,'_blank','noopener');
@@ -37,7 +37,7 @@ async function paperPassport(id){
   const verified=p.integrity.status==='intact';
   const stateLabel={intact:'Empreinte et taille conformes',mismatch:'Incohérence détectée',missing:'Fichier absent du stockage',unavailable:'Lecture du stockage impossible'}[p.integrity.status]||'État inconnu';
   const rows=(p.reviews||[]).map(r=>`<div class="version-row"><div><strong>${e(r.decision)}</strong><div class="version-meta">${e(r.reviewer_name)} · ${niceDate(r.reviewed_at)}</div><p>${e(r.comment||'Sans commentaire')}</p></div></div>`).join('');
-  modal(`Passeport · ${p.title}`,`<div class="paper-passport"><p class="modal-desc">Version ${p.version} ${p.is_current?'(courante)':'(archivée)'} · ${e(p.folder)} · ${e(p.document_type)}</p>
+  modal(`Intégrité de la version · ${p.title}`,`<div class="paper-passport"><p class="modal-desc">Version ${p.version} ${p.is_current?'(courante)':'(archivée)'} · ${e(p.folder)} · ${e(p.document_type)}</p>
   <p><span class="tag ${verified?'green':'orange'}">${e(stateLabel)}</span></p>
   <div class="info-pair"><label>Fichier original</label><span>${e(p.original_filename)}</span></div>
   <div class="info-pair"><label>Auteur du dépôt</label><span>${e(p.uploader.name)} · ${niceDate(p.uploaded_at)}</span></div>
@@ -57,18 +57,52 @@ function paperTargetFromHash(hash){
  return match ? match[1] : null;
 }
 function passportValue(value){return value===null||value===undefined||value===''?'Non renseigné':e(String(value))}
+// Fiche affichée quand le dossier du QR ne peut pas être montré : jamais l'écran précédent.
+function paperPassportProblem(id,err){
+ const status=err&&err.status;
+ const [title,text]=status===404?['Dossier introuvable','Ce QR ne correspond à aucun dossier actif. Il a peut-être été supprimé ou l’étiquette est périmée.']
+  :status===403?['Accès non autorisé','Vous êtes connecté, mais vos habilitations ne permettent pas de consulter ce dossier. Demandez l’accès à votre responsable.']
+  :status===401?['Connexion requise','Votre session a expiré. Reconnectez-vous puis scannez de nouveau le QR.']
+  :['Dossier momentanément indisponible','Le serveur FRAMATEX ne répond pas. Vérifiez la connexion au réseau puis réessayez.'];
+ paperPassportState.id=null;
+ mount(`<main class="mobile-passport" data-passport-state="${status||'error'}"><header><img src="/assets/brand/logo-framatex-plaque-240.webp" alt="FRAMATEX"><span>PASSEPORT NUMÉRIQUE</span></header>
+ <section class="passport-problem" role="alert"><h1>${e(title)}</h1><p>${e(text)}</p>
+ <div class="passport-problem-actions">${!status||status>=500?`<button class="secondary" id="passport-retry">Réessayer</button>`:''}<button class="primary" id="passport-home">Retour au tableau de bord</button></div></section></main>`);
+ app.querySelector('#passport-retry')?.addEventListener('click',()=>paperOrderPassport(id));
+ app.querySelector('#passport-home').onclick=()=>navigate('home');
+}
+const paperPassportState={id:null,loadedAt:0};
 async function paperOrderPassport(id){
- const p=await api(`/api/launches/${encodeURIComponent(id)}/order-passport`),v=p.sheet.values,labels=p.sheet.labels;
+ let p;
+ try{p=await api(`/api/launches/${encodeURIComponent(id)}/order-passport`)}catch(err){paperPassportProblem(id,err);return}
+ const v=p.sheet.values,labels=p.sheet.labels;
+ paperPassportState.id=id;paperPassportState.loadedAt=Date.now();
  const fields=Object.entries(labels).filter(([key])=>key!=='client_account_id').map(([key,label])=>`<div class="passport-field"><small>${e(label)}</small><strong>${passportValue(v[key])}</strong></div>`).join('');
  const client=v.client_account?`${e(v.client_account.client_code)} · ${e(v.client_account.raison_sociale)}`:'Non renseigné';
  const folders=p.folders.map(f=>`<details class="passport-folder" ${f.can_read?'open':''}><summary><span class="folder-dot ${e(f.slug)}"></span>${e(f.label)}${f.can_read?`<small>${f.documents||0} document(s)</small>`:'<small>Accès non autorisé</small>'}</summary>${f.can_read?`<p>${e(f.completion?.label||'Complétude non configurée')} · ${f.pending_validation||0} validation(s) en attente · ${f.alerts||0} alerte(s)</p>`:''}</details>`).join('');
  const list=(rows,empty)=>rows.length?`<ul>${rows.map(x=>`<li>${e(x.folder||'Commande')} · ${e(x.title||x.name||'Alerte')}</li>`).join('')}</ul>`:`<p class="passport-muted">${e(empty)}</p>`;
- mount(`<main class="mobile-passport"><header><img src="/assets/brand/logo-framatex-plaque-240.webp" alt="FRAMATEX"><span>PASSEPORT NUMÉRIQUE</span></header><section class="passport-hero"><p>Dossier Jaune</p><h1>${passportValue(v.order_ref||v.name)}</h1><span>${passportValue(v.client_name)}</span><button class="secondary" id="passport-refresh">Actualiser</button></section><section class="passport-card"><h2>Fiche commande</h2><div class="passport-grid"><div class="passport-field"><small>N° client</small><strong>${client}</strong></div>${fields}</div></section><section class="passport-card"><h2>Partenaires associés</h2>${p.partners.length?`<ul>${p.partners.map(x=>`<li><strong>${e(x.type)}</strong> · ${e(x.name)}${x.reference?` · ${e(x.reference)}`:''}</li>`).join('')}</ul>`:'<p class="passport-muted">Aucun partenaire renseigné.</p>'}</section><section class="passport-card"><h2>Documents</h2><p class="passport-completion">${e(p.completion?.label||'Complétude non configurée')}</p>${folders}</section><section class="passport-card"><h2>Actions à traiter</h2><h3>Pièces manquantes</h3>${list(p.missing_documents,'Aucune pièce manquante accessible.')}<h3>En attente de validation</h3>${list(p.pending_validation,'Aucune validation en attente accessible.')}<h3>Alertes</h3>${list(p.alerts,'Aucune alerte accessible.')}</section><section class="passport-card"><h2>Lancements associés</h2>${list(p.related_launches,'Aucun autre lancement accessible pour cette commande.')}</section><footer>Dernière mise à jour : ${niceDate(p.last_modified)}<br>${e(p.notice)}<br><button class="primary" id="passport-open">Ouvrir le dossier complet</button></footer></main>`,'Passeport numérique');
+ mount(`<main class="mobile-passport" data-passport-id="${e(id)}"><header><button type="button" class="passport-back" id="passport-back" aria-label="Revenir à l’écran précédent">←</button><img src="/assets/brand/logo-framatex-plaque-240.webp" alt="FRAMATEX"><span>PASSEPORT NUMÉRIQUE</span></header><section class="passport-hero"><p>Dossier Jaune</p><h1>${passportValue(v.order_ref||v.name)}</h1><span>${passportValue(v.client_name)}</span><button class="secondary" id="passport-refresh">Actualiser</button><small class="passport-updated" id="passport-updated" aria-live="polite"></small></section><section class="passport-card"><h2>Fiche commande</h2><div class="passport-grid"><div class="passport-field"><small>N° client</small><strong>${client}</strong></div>${fields}</div></section><section class="passport-card"><h2>Partenaires associés</h2>${p.partners.length?`<ul>${p.partners.map(x=>`<li><strong>${e(x.type)}</strong> · ${e(x.name)}${x.reference?` · ${e(x.reference)}`:''}</li>`).join('')}</ul>`:'<p class="passport-muted">Aucun partenaire renseigné.</p>'}</section><section class="passport-card"><h2>Documents</h2><p class="passport-completion">${e(p.completion?.label||'Complétude non configurée')}</p>${folders}</section><section class="passport-card"><h2>Actions à traiter</h2><h3>Pièces manquantes</h3>${list(p.missing_documents,'Aucune pièce manquante accessible.')}<h3>En attente de validation</h3>${list(p.pending_validation,'Aucune validation en attente accessible.')}<h3>Alertes</h3>${list(p.alerts,'Aucune alerte accessible.')}</section><section class="passport-card"><h2>Lancements associés</h2>${list(p.related_launches,'Aucun autre lancement accessible pour cette commande.')}</section><footer>Dernière mise à jour : ${niceDate(p.last_modified)}<br>${e(p.notice)}<br><button class="primary" id="passport-open">Ouvrir le dossier complet</button></footer></main>`,'Passeport numérique');
  app.querySelector('#passport-refresh').onclick=()=>paperOrderPassport(id);
- app.querySelector('#passport-open').onclick=()=>{window.location.hash=p.full_folder_url;openLaunch(id,'jaune')};
+ app.querySelector('#passport-back').onclick=()=>(window.fxGoBack?window.fxGoBack():navigate('launches'));
+ app.querySelector('#passport-open').onclick=()=>openLaunch(id,'jaune');
+ const stamp=app.querySelector('#passport-updated');
+ if(stamp)stamp.textContent='Actualisé à '+new Date(paperPassportState.loadedAt).toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'});
 }
 async function paperOpenDeepLink(){
+ const view=/^#\/vue\/([a-z-]{2,30})$/.exec(window.location.hash||'');
+ if(view){await navigate(view[1]);return true}
  const id=paperTargetFromHash(window.location.hash);
  if(!id)return false;
  try{if(/^#\/passport\//i.test(window.location.hash))await paperOrderPassport(id);else await openLaunch(id,'jaune');return true}catch(err){showErr(err);return false}
+}
+
+// Un passeport affiché depuis plus de 30 s est rechargé au retour sur l'onglet ou après une restauration
+// de page par le navigateur : l'écran ne montre jamais un état ancien comme s'il était actuel.
+function paperRefreshIfStale(){
+ if(document.visibilityState!=='visible'||!paperPassportState.id||!app.querySelector('.mobile-passport[data-passport-id]'))return;
+ if(Date.now()-paperPassportState.loadedAt>30000)paperOrderPassport(paperPassportState.id);
+}
+if(typeof document!=='undefined'&&typeof window!=='undefined'){
+ document.addEventListener('visibilitychange',paperRefreshIfStale);
+ window.addEventListener('pageshow',evt=>{if(evt.persisted)paperRefreshIfStale()});
 }

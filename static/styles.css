@@ -196,3 +196,17 @@ main.content [id^="section-"]{scroll-margin-top:92px}
 .pilot-detail dt{font-weight:700;color:#506655}.pilot-detail dd{margin:0;overflow-wrap:anywhere;white-space:pre-wrap;color:#405a48}
 .pilot-empty{padding:22px;color:#596e60;font-size:13px}
 @media(max-width:750px){.pilot-summary{grid-template-columns:repeat(2,minmax(0,1fr))}.pilot-detail{grid-template-columns:1fr}.pilot-card-head{flex-direction:column}}
+
+/* Passeport mobile : lisibilité (titre blanc sur bleu nuit), retour, horodatage et messages d'erreur. */
+/* plus spécifique que « body.fx-pro :is(.app-shell,.modal) :is(h1…) » (internal-premium.css) */
+body .mobile-passport .passport-hero h1,body.fx-pro .mobile-passport .passport-hero h1{color:#fff}
+body.fx-pro .mobile-passport .passport-problem h1{color:#09263d}
+.mobile-passport .passport-hero span{color:#e6eef6}
+.mobile-passport .passport-updated{display:block;margin-top:10px;font-size:12px;color:#c9d8e6}
+.mobile-passport header .passport-back{width:40px;height:40px;flex:none;border:1px solid #c9d4de;border-radius:10px;background:#fff;color:#09263d;font-size:20px;line-height:1;cursor:pointer}
+.mobile-passport header .passport-back:focus-visible{outline:3px solid #2daae1;outline-offset:2px}
+.passport-problem{margin-top:18px;background:#fff;border:1px solid #d6dee6;border-left:4px solid #b0402c;border-radius:14px;padding:22px}
+.passport-problem h1{margin:0 0 8px;font-size:22px;color:#09263d}
+.passport-problem p{margin:0;color:#38414d;line-height:1.55}
+.passport-problem-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
+.paper-origin-warning{border-left:4px solid #b26b00;background:#fff7e8;padding:10px 12px}

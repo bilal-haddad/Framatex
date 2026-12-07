@@ -197,7 +197,7 @@ function installDetailNavigation(){
   ['decisions','Décisions et impacts','.workflow-root'],
   ['fiabilite','Fiabilité documentaire','.quality-root'],
   ['lecture','OCR et classement','.intake-section'],
-  ['passeports','QR et passeports','.paper-section'],
+  ['passeports','QR et intégrité','.paper-section'],
   ['exigences','Exigences client','.spec-section'],
   ['courriels','Emails et engagements','.mail-section'],
   ['simulation','Simulation','.sim-section'],

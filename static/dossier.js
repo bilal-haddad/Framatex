@@ -38,7 +38,7 @@ const DJ_MODULES = {
   historique: [
     ['activite', 'Activité', () => djActivityModule()],
     ['memoire', 'Mémoire métier', () => djNotesModule()],
-    ['passeports', 'QR et passeports', () => renderPaper()],
+    ['passeports', 'QR et intégrité', () => renderPaper()],
     ['technique', 'Détails techniques', () => djTechnicalModule()],
   ],
 };
@@ -371,7 +371,7 @@ function djRow(rule, docs, folder, duplicates = djDuplicateIndex()) {
     action += `${folder.can_write ? `<button class="secondary tiny" data-intake-version="${e(latest?.id)}">Vérifier le type</button>
       <button class="link" data-dj-upload="${e(rule.id)}">Déposer une version</button>` : ''}`;
   }
-  if (latest) action += `<button class="link" data-bm-passport="${e(latest.id)}">Passeport numérique</button>`;
+  if (latest) action += `<button class="link" data-bm-passport="${e(latest.id)}">Intégrité de la version</button>`;
   const tone = DJ_STATES[status]?.[1] || 'idle';
   return `<tr class="dj-row is-${tone}" data-rule="${e(rule.id)}" data-state="${status}">
     <td data-label="Document"><strong>${e(rule.title)}</strong>${subs.length ? `<small>${subs.join(' · ')}</small>` : ''}</td>
@@ -454,7 +454,7 @@ function djOtherRow(doc, duplicates) {
   const group = duplicates.get(doc.id);
   return `<tr class="dj-row${group ? ' is-duplicate' : ''}" data-doc="${e(doc.id)}"${group ? ' data-state="duplicate"' : ''}><td data-label="Document"><div class="dj-doc-cell">${fileIcon(doc.latest.original_name)}<strong>${e(doc.title)}</strong><small>${e(doc.latest.original_name)}${group ? ` · ${djDuplicateHint(group, [doc.id])}` : ''}</small></div></td>
     <td data-label="Type">${group ? djStatePill('duplicate') : e(doc.doc_type)}</td><td data-label="Dernière version">V${doc.latest.number}</td><td data-label="Date">${niceDate(doc.latest.created_at)}</td>
-    <td class="dj-action" data-label="Action"><span class="dj-action-group">${group ? `<button class="secondary tiny dj-dup-btn" data-dj-duplicate="${e(group.sha256)}">Examiner le doublon</button>` : `<button class="secondary tiny" data-history="${e(doc.id)}">Ouvrir</button>`}<button class="link" data-bm-passport="${e(doc.latest.id)}">Passeport numérique</button></span></td></tr>`;
+    <td class="dj-action" data-label="Action"><span class="dj-action-group">${group ? `<button class="secondary tiny dj-dup-btn" data-dj-duplicate="${e(group.sha256)}">Examiner le doublon</button>` : `<button class="secondary tiny" data-history="${e(doc.id)}">Ouvrir</button>`}<button class="link" data-bm-passport="${e(doc.latest.id)}">Intégrité de la version</button></span></td></tr>`;
 }
 
 // « Documents complémentaires facultatifs » : section permanente de chaque sous-dossier, même vide.

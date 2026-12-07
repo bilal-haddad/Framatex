@@ -569,7 +569,10 @@ def supervise(port=8000, demo_email=None, no_browser=False, check_only=False):
         # enabled; PostgreSQL itself is never exposed by this runtime.
         base = f'http://127.0.0.1:{port}'
         display_base = os.getenv('FRAMATEX_PUBLIC_BASE_URL', base).rstrip('/')
-        if HOST == '0.0.0.0' and os.getenv('FRAMATEX_PUBLIC_BASE_URL'):
+        if not os.getenv('FRAMATEX_PUBLIC_BASE_URL'):
+            # Mode poste unique : les étiquettes QR encodent le port réellement ouvert (et non 8000 par défaut).
+            os.environ['FRAMATEX_PUBLIC_BASE_URL'] = base
+        elif HOST == '0.0.0.0':
             # select_port may advance when the requested port is occupied. The
             # worker and QR generation must inherit the port actually reserved.
             display_base = public_base_for_port(display_base, port)

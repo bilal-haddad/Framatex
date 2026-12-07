@@ -121,3 +121,38 @@ def test_permission_filter_and_non_existing_passport(client):
     assert client.get(f'/api/document-versions/{visible}/passport').status_code==200
     assert client.get('/api/document-versions/missing/passport').status_code==404
     assert client.get('/api/launches/non-existing/paper-qr.png').status_code==404
+
+
+def test_qr_origin_scope_warns_for_loopback_and_accepts_private_network(client, monkeypatch):
+    """Cohérence de l'adresse encodée : une origine 127.0.0.1 est signalée comme locale (étiquette et API),
+    une origine du réseau privé est acceptée telle quelle, sans dépendre de l'en-tête Host."""
+    lid = launch(client)
+    local = client.get(f'/api/launches/{lid}/paper-link').json()
+    assert local['scope'] == 'local' and local['origin'] == 'http://127.0.0.1:8000'
+    assert 'ordinateur qui héberge FRAMATEX' in local['warning']
+    label = client.get(f'/api/launches/{lid}/paper-label').text
+    assert 'Adresse locale' in label
+    monkeypatch.setenv('FRAMATEX_PUBLIC_BASE_URL', 'http://192.168.1.20:8010')
+    lan = client.get(f'/api/launches/{lid}/paper-link', headers={'host': 'evil.invalid'}).json()
+    assert lan['scope'] == 'network' and lan['warning'] is None
+    assert lan['url'] == f'http://192.168.1.20:8010/espace-framatex#/passport/{lid}'
+    assert 'Adresse locale' not in client.get(f'/api/launches/{lid}/paper-label').text
+    monkeypatch.setenv('FRAMATEX_PUBLIC_BASE_URL', 'http://framatex.local:8010')
+    assert client.get(f'/api/launches/{lid}/paper-link').json()['scope'] == 'network'
+
+
+def test_order_passport_is_never_cached_and_unknown_or_forbidden_is_explicit(client):
+    """Le passeport est rechargé à chaque ouverture ; un UUID inconnu et un dossier interdit renvoient des
+    statuts distincts que l'interface traduit en messages (404 introuvable, 403 non autorisé)."""
+    lid = launch(client)
+    response = client.get(f'/api/launches/{lid}/order-passport')
+    assert response.status_code == 200 and response.headers['cache-control'] == 'no-store'
+    assert client.get('/api/launches/00000000-0000-4000-8000-000000000000/order-passport').status_code == 404
+    client.post('/api/auth/logout', headers=H)
+    login(client, 'reception@paper.local')
+    with SessionLocal() as db:
+        from app.models import Launch
+        restricted = db.get(Launch, lid)
+        restricted.restricted = True
+        db.commit()
+    assert client.get(f'/api/launches/{lid}/order-passport').status_code in (403, 404)
