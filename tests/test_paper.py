@@ -225,8 +225,13 @@ def test_saved_autonomous_passport_persists_refreshes_and_is_used_by_primary_flo
 
 def test_saved_autonomous_passport_requires_auth_and_launch_access(client):
     lid = launch(client)
+    assert client.get(f'/api/launches/{lid}/autonomous-passport/saved').json()['saved'] is False
+    from app.models import Launch
+    with SessionLocal() as db:
+        db.get(Launch, lid).restricted = True
+        db.commit()
     login(client, 'reception@paper.local')
-    # Permission to read a launch is insufficient to view an admin-selected offline payload.
+    # A restricted launch remains inaccessible even when the user has launch.read.
     assert client.get(f'/api/launches/{lid}/autonomous-passport/saved').status_code in (403, 404)
     client.post('/api/auth/logout', headers=H)
     login(client, 'admin@paper.local')
