@@ -552,6 +552,8 @@ async def save_direct_upload(db, user, stored, entity, title, doc_type, comment,
             identification['analysis']['verification'] = assess(
                 db, user, entity.launch, identification['analysis'], folder=entity.slug, doc_type=doc_type,
             )
+        from .duplicate_scope import lock_order
+        lock_order(db, entity.launch)    # dépôts simultanés d'une même commande : détection mutuelle
         result = (persist_version(db, user, stored, document, comment, identification) if document else
                   persist_document(db, user, stored, entity, title, doc_type, comment, identification))
         db.commit()

@@ -60,9 +60,9 @@ def test_jaune_rose_bleu_duplicate_lifecycle():
     bleu = upload(c, lid, 'bleu', 'fiche.pdf', same)
     assert bleu['duplicates'] == [] and bleu['historical_matches'] == []
     assert groups(c, lid) == [] and dashboard_count(c, lid) == 0
-    # Même sous-dossier : le dépôt identique d'un document supprimé n'est pas signalé.
+    # Le document supprimé n'est pas signalé ; la copie active en Bleu (même commande) l'est.
     again = upload(c, lid, 'jaune', 'fiche.pdf', same)
-    assert again['duplicates'] == []
+    assert [m['document_id'] for m in again['duplicates']] == [bleu['id']]
     # Rapprochements au dépôt guidé : aucun candidat supprimé.
     staged = c.post(f'/api/launches/{lid}/document-uploads', headers=H, data={'folder': 'rose'},
                     files={'file': ('fiche.pdf', same, 'application/pdf')}).json()
@@ -95,7 +95,8 @@ def test_deleted_version_and_historical_match():
     # Une version supprimée n'apparaît jamais comme correspondance.
     delete(c, f"/api/document-versions/{v2['latest']['id']}")
     copy_b = upload(c, lid, 'jaune', 'b.pdf', b)
-    assert copy_b['duplicates'] == [] and copy_b['historical_matches'] == []
+    assert [m['document_id'] for m in copy_b['duplicates']] == [other['id']]   # copie Rose, même commande
+    assert copy_b['historical_matches'] == []
     assert other['id']
 
 
@@ -115,9 +116,12 @@ def test_new_version_of_chosen_document_despite_other_candidate():
     staged = stage(c, lid, 'jaune', 'x-v2.pdf', shared)                       # identique à Y
     related = staged['analysis']['relationships'][0]
     assert related['candidate_document_id'] == y['id']
-    r = c.post(f"/api/launches/{lid}/document-uploads/{staged['id']}/publish", headers=H, json={
+    publish = lambda **extra: c.post(f"/api/launches/{lid}/document-uploads/{staged['id']}/publish", headers=H, json={
         'folder': 'jaune', 'doc_type': 'Autre', 'title': 'x.pdf', 'document_id': x['id'], 'confirm_type': True,
-        'relationship_action': 'new_document', 'relationship_candidate_version_id': related['candidate_version_id']})
+        'relationship_candidate_version_id': related['candidate_version_id'], **extra})
+    # Fichier strictement identique : ni « document indépendant » ni nouvelle version sans justification.
+    assert publish(relationship_action='new_document').status_code == 422
+    r = publish(relationship_action='keep_duplicate', relationship_reason='Copie volontaire jointe à X pour le client.')
     assert r.status_code == 201, r.text
     assert r.json()['id'] == x['id'] and r.json()['latest']['number'] == 2
     docs = [d['id'] for f in c.get(f'/api/launches/{lid}').json()['folders'] for d in f['documents']]
@@ -125,7 +129,8 @@ def test_new_version_of_chosen_document_despite_other_candidate():
     # Sans document choisi, « nouveau document indépendant » crée bien un nouveau document.
     staged = stage(c, lid, 'jaune', 'z.pdf', shared)
     r = c.post(f"/api/launches/{lid}/document-uploads/{staged['id']}/publish", headers=H, json={
-        'folder': 'jaune', 'doc_type': 'Autre', 'title': 'z.pdf', 'confirm_type': True, 'relationship_action': 'new_document',
+        'folder': 'jaune', 'doc_type': 'Autre', 'title': 'z.pdf', 'confirm_type': True, 'relationship_action': 'keep_duplicate',
+        'relationship_reason': 'Exemplaire conservé séparément, justifié.',
         'relationship_candidate_version_id': staged['analysis']['relationships'][0]['candidate_version_id']})
     assert r.status_code == 201 and r.json()['id'] not in (x['id'], y['id'])
 

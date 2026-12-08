@@ -136,14 +136,21 @@ async function documentUploadDialog(options) {
     const conflict = !optionalCase && classification.decisive && selectedType && (proposal.canonical_type !== selectedType || proposal.folder !== folder.value);
     const matches = Boolean(optionalCase) || (classification.decisive && !conflict && Boolean(selectedType));
     const unavailable = !optionalCase && !classification.decisive;
+    const coherence = data.coherence || {};
+    const contradictory = !optionalCase && Boolean(coherence.contradiction);
     get('#du-justification-field').hidden = matches;
     const detectedOrder = data.fields.find(field => field.key === 'reference_commande' && field.status !== 'ambiguous');
     const message = optionalCase ? `Document complémentaire facultatif « ${optionalCase.title} » : il ne remplace aucune pièce de la checklist standard.`
+      : contradictory ? coherence.message
       : conflict ? `Le document déposé semble être un ${proposal.doc_type}, alors que la pièce attendue est « ${selectedType} ».`
-      : unavailable ? 'Type à vérifier. Les indices disponibles ne permettent pas de confirmer le classement.'
+      : unavailable ? (coherence.message || 'Type à vérifier. Les indices disponibles ne permettent pas de confirmer le classement.')
       : matches ? 'Le type détecté correspond au classement sélectionné.' : 'Confirmez le classement proposé ou choisissez un type.';
     const reason = data.warnings.join(' · ');
-    const canMove = !optionalCase && proposal && classification.decisive && !options.document && !matches;
+    // Type probable établi par le contenu malgré un titre contradictoire : proposition, jamais appliquée seule.
+    const probableFirst = contradictory && proposal && coherence.probable_type === proposal.doc_type;
+    const canMove = !optionalCase && proposal && (classification.decisive || probableFirst) && !options.document && !matches;
+    const coherenceReasons = (contradictory || unavailable) && coherence.reasons?.length
+      ? `<ul class="du-coherence">${coherence.reasons.map(item => `<li>${e(item)}</li>`).join('')}</ul>` : '';
     const relationships = data.relationships || [];
     const verification = data.verification || {findings: []};
     const verificationPanel = verification.findings?.length ? `<section class="du-verification ${verification.requires_human_review ? 'is-conflict' : ''}">
@@ -155,18 +162,40 @@ async function documentUploadDialog(options) {
     const related = options.document
       ? relationships.find(item => item.candidate_document_id === options.document.id) || relationships[0]
       : relationships[0];
-    if (options.document && related?.candidate_document_id === options.document.id && !relationshipChoice) relationshipChoice = 'new_version';
+    if (options.document && related?.kind !== 'exact_duplicate' && related?.candidate_document_id === options.document.id && !relationshipChoice) relationshipChoice = 'new_version';
     const relationLabel = {exact_duplicate: 'Doublon exact', potential_duplicate: 'Doublon potentiel', new_version: 'Nouvelle version probable'};
     const selectedRelation = value => relationshipChoice === value ? ' selected' : '';
-    const relationChoices = related ? [
+    const exact = related?.kind === 'exact_duplicate';
+    const uploadedAt = related?.uploaded_at ? new Date(related.uploaded_at).toLocaleString('fr-FR', {dateStyle: 'short', timeStyle: 'short'}) : '';
+    const line = (label, value) => value ? `<p><span>${e(label)} :</span> <strong>${e(value)}</strong></p>` : '';
+    // Doublon exact : localisation selon les habilitations ; jamais de nouvelle version d'un fichier identique.
+    const exactPanel = exact ? `<div class="du-relationship du-duplicate" data-duplicate-access="${e(related.access)}">
+        <strong>Doublon exact détecté.</strong>
+        <p>Ce fichier existe déjà dans cette commande.</p>
+        ${related.access === 'full' ? [line('Sous-dossier', related.folder_label), line('Case documentaire', related.case),
+          line('Document', related.original_name === related.title ? related.title : `${related.original_name} (${related.title})`),
+          line('Version', `V${related.candidate_version}${related.historical ? ' · version antérieure' : ''}`),
+          line('Déposé le', uploadedAt), related.same_launch ? '' : line('Lancement', related.launch_name)].join('')
+          : `${related.access === 'metadata' ? line('Sous-dossier', related.folder_label) + line('Case documentaire', related.case) : ''}<p class="permission-lock">${e(related.message)}</p>`}
+        <ul>${related.evidence.map(item => `<li>${e(item)}</li>`).join('')}</ul>
+        <div class="modal-actions">
+          <button type="button" class="secondary tiny" id="du-dup-cancel">Annuler le dépôt</button>
+          ${related.access === 'full' && related.can_open ? '<button type="button" class="secondary tiny" id="du-dup-open">Consulter le document existant</button>' : ''}
+        </div>
+        <div class="field"><label for="du-relationship-action">Décision du collaborateur</label><select id="du-relationship-action"><option value="">Choisir une action…</option>
+          <option value="keep_duplicate"${selectedRelation('keep_duplicate')}>Conserver le doublon avec une justification</option></select></div>
+        <div class="field" id="du-relationship-reason" ${relationshipChoice === 'keep_duplicate' ? '' : 'hidden'}><label for="du-relationship-note">Justification de conservation</label><textarea id="du-relationship-note" minlength="12" maxlength="1800" rows="2"></textarea></div>
+        <small>Aucune nouvelle version n’est créée pour un fichier strictement identique.</small></div>` : '';
+    const relationChoices = related && !exact ? [
       (related.kind === 'new_version' || options.document?.id === related.candidate_document_id) && related.can_add_version ? `<option value="new_version"${selectedRelation('new_version')}>Ajouter comme nouvelle version du document proposé</option>` : '',
       options.document && related.candidate_document_id !== options.document.id
         ? `<option value="new_document"${selectedRelation('new_document')}>Ajouter comme nouvelle version de « ${e(options.document.title)} », sans rattachement</option>`
         : `<option value="new_document"${selectedRelation('new_document')}>Conserver comme nouveau document indépendant</option>`,
       `<option value="keep_duplicate"${selectedRelation('keep_duplicate')}>${options.document && related.candidate_document_id !== options.document.id ? `Ajouter à « ${e(options.document.title)} » en conservant le rapprochement signalé` : 'Conserver malgré le rapprochement signalé'}</option>`,
     ].filter(Boolean).join('') : '';
-    get('#ops-analysis').innerHTML = `<section class="du-analysis ${conflict ? 'is-conflict' : ''}">
+    get('#ops-analysis').innerHTML = `<section class="du-analysis ${conflict || contradictory ? 'is-conflict' : ''}">
       <strong>${e(message)}</strong>
+      ${coherenceReasons}
       ${DOCUMENT_METHODS[data.method] ? `<p>${e(DOCUMENT_METHODS[data.method])}</p>` : ''}
       ${reason ? `<p>${e(reason)}</p>` : ''}
       ${classification.suggestions.length ? `<ul>${classification.suggestions.map(candidate => `<li><b>${e(candidate.doc_type)}</b> · ${djFolderTitle(candidate.folder)}<small>${e(candidate.reason)}</small></li>`).join('')}</ul>` : ''}
@@ -174,7 +203,8 @@ async function documentUploadDialog(options) {
       ${data.text_excerpt ? `<details><summary>Voir l’extrait analysé</summary><p>${e(data.text_excerpt)}</p></details>` : ''}
       ${data.fields.length ? `<details><summary>Voir les valeurs à confirmer</summary>${renderCandidates(data.fields)}</details>` : ''}
       ${verificationPanel}
-      ${related ? `<div class="du-relationship"><strong>${e(relationLabel[related.kind])} · ${e(related.title)} · V${related.candidate_version}</strong>
+      ${exactPanel}
+      ${related && !exact ? `<div class="du-relationship"><strong>${e(relationLabel[related.kind])} · ${e(related.title)} · V${related.candidate_version}</strong>
         <ul>${related.evidence.map(item => `<li>${e(item)}</li>`).join('')}</ul>
         <div class="field"><label for="du-relationship-action">Décision du collaborateur</label><select id="du-relationship-action"><option value="">Choisir une action…</option>${relationChoices}</select></div>
         <div class="field" id="du-relationship-reason" ${relationshipChoice === 'keep_duplicate' ? '' : 'hidden'}><label for="du-relationship-note">Justification de conservation</label><textarea id="du-relationship-note" minlength="12" maxlength="1800" rows="2"></textarea></div>
@@ -182,6 +212,13 @@ async function documentUploadDialog(options) {
       ${canMove ? `<button type="button" class="secondary tiny" id="du-correct">Classer dans ${djFolderTitle(proposal.folder)} · ${e(proposal.canonical_type)}</button>` : ''}
       ${!matches && selectedType ? '<label class="checkbox-line"><input type="checkbox" id="du-confirm-type"> Je confirme le type documentaire sélectionné.</label><p>Sans confirmation, le fichier est conservé avec un type à vérifier et ne compte pas dans la complétude.</p>' : ''}
     </section>`;
+    get('#du-dup-cancel')?.addEventListener('click', () => cancelFile());
+    get('#du-dup-open')?.addEventListener('click', async () => {
+      const target = related;
+      await finishDialog();
+      await openLaunch(target.launch_id, target.folder);
+      await operationsDocument(target.candidate_document_id, target.candidate_version_id);
+    });
     get('#du-correct')?.addEventListener('click', () => {
       const rule = rules.find(item => item.folder === proposal.folder && item.document_type === proposal.canonical_type);
       setDestination(proposal.folder, proposal.canonical_type, rule?.title || proposal.canonical_type);
@@ -313,7 +350,7 @@ async function documentUploadDialog(options) {
         document_id: existing?.id, comment: get('#ops-upload-comment').value, justification,
         confirm_type: Boolean(get('#du-confirm-type')?.checked),
         relationship_action: relationshipChoice || null,
-        relationship_candidate_version_id: related?.candidate_version_id || null,
+        relationship_candidate_version_id: related?.candidate_version_id || related?.candidate_ref || null,
         relationship_reason: relationshipReason, optional_case_id: optionalCase?.id || null,
       })});
       // Copie locale cohérente (liste et version courante ensemble) en attendant la relecture du serveur.
