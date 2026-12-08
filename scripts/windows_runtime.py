@@ -31,6 +31,13 @@ ROOT = Path(__file__).resolve().parents[1]
 # Secure loopback remains the default. start_mobile_test.ps1 is the only
 # supported opt-in which sets 0.0.0.0 for one foreground local-LAN session.
 HOST = os.getenv('FRAMATEX_RUNTIME_HOST', '127.0.0.1').strip()
+# Accès réseau privé facultatif (start_network_windows.ps1) : HTTPS servi directement par uvicorn avec le
+# certificat local ; les sondes vérifient ce certificat avec l'autorité FRAMATEX (aucune vérification désactivée).
+TLS_CERT = os.getenv('FRAMATEX_TLS_CERT', '').strip()
+TLS_KEY = os.getenv('FRAMATEX_TLS_KEY', '').strip()
+TLS_CA = os.getenv('FRAMATEX_TLS_CA', '').strip()
+TLS = bool(TLS_CERT and TLS_KEY)
+SCHEME = 'https' if TLS else 'http'
 if HOST not in {'127.0.0.1', '0.0.0.0'}:
     raise RuntimeError('FRAMATEX_RUNTIME_HOST doit être 127.0.0.1 ou 0.0.0.0')
 CHECKPOINTS = (0, 2, 10, 30, 60)
@@ -252,7 +259,8 @@ def public_base_for_port(base, port):
     host = parsed.hostname
     if ':' in host and not host.startswith('['):
         host = f'[{host}]'
-    return urlunsplit((parsed.scheme, f'{host}:{port}', parsed.path, parsed.query, parsed.fragment)).rstrip('/')
+    default = {'http': 80, 'https': 443}[parsed.scheme] == port      # https://framatex.local sans « :443 »
+    return urlunsplit((parsed.scheme, host if default else f'{host}:{port}', parsed.path, parsed.query, parsed.fragment)).rstrip('/')
 
 
 class WindowsJob:
@@ -361,7 +369,9 @@ def run_worker(handshake):
     sock = socket.fromshare(base64.b64decode(payload['socket'])) if os.name == 'nt' else socket.socket(fileno=payload['fd'])
     sys.path.insert(0, str(ROOT))
     import uvicorn
-    config = uvicorn.Config('app.main:app', host=HOST, port=sock.getsockname()[1], reload=False, log_level='info')
+    tls = {'ssl_certfile': TLS_CERT, 'ssl_keyfile': TLS_KEY} if TLS else {}
+    config = uvicorn.Config('app.main:app', host=HOST, port=sock.getsockname()[1], reload=False, log_level='info',
+                            proxy_headers=False, **tls)
     try:
         uvicorn.Server(config).run(sockets=[sock])
     finally:
@@ -568,7 +578,7 @@ def supervise(port=8000, demo_email=None, no_browser=False, check_only=False):
         port, reserved = select_port(port, cleanup['after_cleanup'])
         # Probes always use loopback, even when the optional LAN listener is
         # enabled; PostgreSQL itself is never exposed by this runtime.
-        base = f'http://127.0.0.1:{port}'
+        base = f'{SCHEME}://127.0.0.1:{port}'
         display_base = os.getenv('FRAMATEX_PUBLIC_BASE_URL', base).rstrip('/')
         if not os.getenv('FRAMATEX_PUBLIC_BASE_URL'):
             # Mode poste unique : les étiquettes QR encodent le port réellement ouvert (et non 8000 par défaut).
@@ -578,19 +588,28 @@ def supervise(port=8000, demo_email=None, no_browser=False, check_only=False):
             # worker and QR generation must inherit the port actually reserved.
             display_base = public_base_for_port(display_base, port)
             os.environ['FRAMATEX_PUBLIC_BASE_URL'] = display_base
-        emit(f'PORT CHOISI : {port} — URL LOCALE : {base}/')
-        if HOST == '0.0.0.0': emit(f'RECETTE MOBILE PRIVÉE : {display_base}/ (Ctrl+C ferme l’accès réseau)')
-        server, job, worker_pid, out, err = start_worker(reserved, runtime_id, logs)
         if HOST == '0.0.0.0':
-            # Nom lisible facultatif (mDNS, gratuit, réseau privé seulement) : jamais bloquant, IP toujours affichée.
+            # Nom lisible facultatif (mDNS, gratuit, réseau privé seulement) : jamais bloquant, IP toujours valable.
+            # Annoncé avant le démarrage du serveur afin que les QR puissent encoder ce nom.
             sys.path.insert(0, str(Path(__file__).resolve().parent))
             from local_name import start_from_env
+            ip_base = display_base
             local_name_handle = start_from_env(os.environ, urlsplit(display_base).hostname or '', port, emit)
             report['local_name'] = local_name_handle.url if local_name_handle else None
+            if local_name_handle and os.getenv('FRAMATEX_QR_LOCAL_NAME') == '1':
+                display_base = public_base_for_port(f'{SCHEME}://{local_name_handle.name}.local', port)
+                os.environ['FRAMATEX_PUBLIC_BASE_URL'] = display_base
+        emit(f'PORT CHOISI : {port} — URL DU POSTE : {base}/')
+        if HOST == '0.0.0.0':
+            label = 'ACCÈS RÉSEAU PRIVÉ (HTTPS)' if TLS else 'RECETTE MOBILE PRIVÉE'
+            emit(f'{label} : {display_base}/ (Ctrl+C ferme l’accès réseau)')
+            if local_name_handle and display_base != ip_base:
+                emit(f'Adresse de repli si le nom n’est pas reconnu : {public_base_for_port(ip_base, port)}/')
+        server, job, worker_pid, out, err = start_worker(reserved, runtime_id, logs)
         report.update(host=HOST, port=port, url=display_base + '/', probe_url=base + '/', pid=worker_pid, supervisor_pid=os.getpid(), process_pid=server.pid,
                       stdout=str(out), stderr=str(err))
         deadline = time.monotonic() + 90
-        with httpx.Client(timeout=3, trust_env=False) as client:
+        with httpx.Client(timeout=3, trust_env=False, verify=TLS_CA or True) as client:
             while True:
                 if server.poll() is not None:
                     raise RuntimeError('Uvicorn arrêté pendant le démarrage.')
@@ -623,7 +642,7 @@ def supervise(port=8000, demo_email=None, no_browser=False, check_only=False):
         write_json(record_path, report)
 
         def watch_health():
-            with httpx.Client(timeout=3, trust_env=False) as probe:
+            with httpx.Client(timeout=3, trust_env=False, verify=TLS_CA or True) as probe:
                 for offset in CHECKPOINTS:
                     if stop.wait(max(0, epoch + offset - time.monotonic())):
                         return
@@ -664,7 +683,7 @@ def supervise(port=8000, demo_email=None, no_browser=False, check_only=False):
         monitor = threading.Thread(target=watch_health, name='framat-health', daemon=True)
         monitor.start()
         try:
-            with httpx.Client(timeout=5, trust_env=False) as client:
+            with httpx.Client(timeout=5, trust_env=False, verify=TLS_CA or True) as client:
                 report['checks'].extend(check_platform(base, client, demo_email, secret))
             if demo_email:
                 browser_smoke(base, demo_email, secret)
@@ -788,9 +807,9 @@ def diagnose():
             emit(f'Ports/PID : inventaire impossible ({type(exc).__name__}), aucun arrêt effectué.')
     port = runtime.get('port', 8000)
     emit(f'Port actuel déclaré : {port}, PID : {runtime.get("pid", "inconnu")}')
-    base = f'http://{HOST}:{port}'  # never contact an arbitrary URL from a stale record
+    base = f'{SCHEME}://127.0.0.1:{port}'  # never contact an arbitrary URL from a stale record
     try:
-        with httpx.Client(timeout=2, trust_env=False) as client:
+        with httpx.Client(timeout=2, trust_env=False, verify=TLS_CA or True) as client:
             response = client.get(base + '/api/health')
             identity = response.json()
         verified = response.status_code == 200 and runtime.get('runtime_id') and identity.get('runtime_id') == runtime['runtime_id'] and identity.get('pid') == runtime.get('pid')

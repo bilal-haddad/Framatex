@@ -23,3 +23,5 @@ google-genai>=2.34,<3
 # Nom local lisible facultatif (framatex.local, mDNS, réseau privé) — LGPL-2.1, sans service externe.
 # Absent ou défaillant : le démarrage continue sur l'adresse IP (scripts/local_name.py).
 zeroconf>=0.132,<1
+# Certificats HTTPS de l'accès réseau privé (scripts/local_tls.py). Déjà installé via google-auth.
+cryptography>=42,<51

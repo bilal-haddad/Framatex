@@ -6,7 +6,13 @@ param(
     [switch]$Demo, [switch]$NoBrowser, [switch]$CheckOnly, [switch]$Reload,
     [switch]$MobileTest,
     [ValidateSet('127.0.0.1','0.0.0.0')][string]$MobileRuntimeHost = '',
-    [string]$MobilePublicBaseUrl = ''
+    [string]$MobilePublicBaseUrl = '',
+    # Accès réseau privé HTTPS en mode normal (appelé par start_network_windows.ps1 ; désactivé par défaut).
+    [switch]$Network,
+    [string]$NetworkPublicBaseUrl = '',
+    [string]$NetworkTlsDir = '',
+    [string]$NetworkLocalName = '',
+    [switch]$NetworkQrLocalName
 )
 . (Join-Path $PSScriptRoot 'postgresql_windows_common.ps1')
 $configured = Import-FramatexEnv
@@ -45,6 +51,24 @@ if ($MobileTest) {
     $env:FRAMATEX_ASSIST_GEMINI_ENABLED = '0'
     $env:FRAMATEX_DOCUMENT_GEMINI_ENABLED = '0'
     $env:FRAMATEX_DOCUMENT_GEMINI_ALLOW_TRANSMISSION = '0'
+}
+if ($Network) {
+    if ($MobileTest) { throw '-Network et -MobileTest ne peuvent pas être combinés.' }
+    $public = [Uri]$NetworkPublicBaseUrl
+    if ($public.Scheme -ne 'https' -or -not $public.Host) { throw 'L''accès réseau exige une adresse HTTPS.' }
+    foreach ($file in 'framatex-server.pem','framatex-server-key.pem','framatex-ca.pem') {
+        if (-not (Test-Path -LiteralPath (Join-Path $NetworkTlsDir $file))) { throw "Certificat manquant : $file. Relancez scripts\start_network_windows.cmd." }
+    }
+    # Réappliqué après le dernier import du .env (qui n'est jamais modifié). Base, comptes, Gemini, Gmail,
+    # FAQ, OCR : configuration normale inchangée. Seules l'écoute réseau, l'adresse des QR et HTTPS changent.
+    $env:FRAMATEX_RUNTIME_HOST = '0.0.0.0'
+    $env:FRAMATEX_PUBLIC_BASE_URL = $NetworkPublicBaseUrl.TrimEnd('/')
+    $env:FRAMATEX_TLS_CERT = Join-Path $NetworkTlsDir 'framatex-server.pem'
+    $env:FRAMATEX_TLS_KEY = Join-Path $NetworkTlsDir 'framatex-server-key.pem'
+    $env:FRAMATEX_TLS_CA = Join-Path $NetworkTlsDir 'framatex-ca.pem'
+    $env:FRAMATEX_COOKIE_SECURE = '1'
+    $env:FRAMATEX_LOCAL_NAME = $NetworkLocalName
+    $env:FRAMATEX_QR_LOCAL_NAME = $(if ($NetworkQrLocalName) { '1' } else { '0' })
 }
 $python = Get-FramatexPython
 Start-FramatexPostgres $values

@@ -1,5 +1,8 @@
 # Passeport numérique de commande par QR
 
+> **Utilisation réelle en mode normal (ordinateur + iPhone, HTTPS, `https://framatex.local`) : voir
+> [MOBILE_ACCESS.md](MOBILE_ACCESS.md).** La procédure ci-dessous décrit la recette sur base de démonstration.
+
 Le QR contient seulement une URL stable vers `/espace-framatex#/passport/<UUID>` : aucun champ, jeton ou droit n'est encodé. La connexion et les habilitations serveur sont toujours vérifiées avant la restitution actualisée depuis PostgreSQL.
 
 ## Recette Windows locale sur téléphone

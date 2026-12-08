@@ -1,7 +1,7 @@
 # Nom local lisible (`framatex.local`) — étude et option gratuite
 
-Statut : **option de recette, désactivée par défaut.** Ni achat de domaine, ni DNS d'entreprise, ni
-tunnel public, ni hébergement Internet, ni HTTPS imposé. Aucune décision d'hébergement n'est prise ici.
+Statut : **disponible en mode normal** via `scripts\start_network_windows.cmd` (HTTPS, `https://framatex.local`, voir [MOBILE_ACCESS.md](MOBILE_ACCESS.md)) ; désactivé tant que ce mode n'est pas lancé. Ni achat de domaine, ni DNS d'entreprise,
+ni tunnel public, ni hébergement Internet. Aucune décision d'hébergement n'est prise ici.
 
 ## Problème
 

@@ -33,7 +33,8 @@ def normalize(name: str) -> str:
 def private_ipv4(ip: str) -> str:
     """Le nom n'est annoncé que pour une adresse privée du réseau local (jamais publique)."""
     address = ipaddress.ip_address(ip)
-    if address.version != 4 or not address.is_private or address.is_loopback:
+    # Plages des réseaux privés (RFC 1918), identiques aux contraintes de l'autorité de certification locale.
+    if address.version != 4 or not any(address in ipaddress.ip_network(n) for n in ('10.0.0.0/8', '172.16.0.0/12', '192.168.0.0/16')):
         raise ValueError('Adresse IPv4 privée attendue (ex. 192.168.x.x, 10.x.x.x, 172.16-31.x.x)')
     return str(address)
 
@@ -41,13 +42,13 @@ def private_ipv4(ip: str) -> str:
 class LocalName:
     """Annonce « <nom>.local → ip » tant que l'objet est ouvert. close() retire l'annonce."""
 
-    def __init__(self, name: str, ip: str, port: int, *, interfaces=None):
+    def __init__(self, name: str, ip: str, port: int, *, interfaces=None, scheme: str = 'http'):
         from zeroconf import ServiceInfo, Zeroconf
-        self.name, self.ip, self.port = normalize(name), ip, int(port)
+        self.name, self.ip, self.port, self.scheme = normalize(name), ip, int(port), scheme
         self.host = f'{self.name}.local.'
         self.zeroconf = Zeroconf(interfaces=interfaces or [ip])
         self.info = ServiceInfo(
-            '_http._tcp.local.', f'FRAMATEX ({self.name})._http._tcp.local.',
+            f'_{scheme}._tcp.local.', f'FRAMATEX ({self.name})._{scheme}._tcp.local.',
             addresses=[socket.inet_aton(ip)], port=self.port, server=self.host,
             properties={'path': '/espace-framatex'})
         try:
@@ -58,7 +59,8 @@ class LocalName:
 
     @property
     def url(self) -> str:
-        return f'http://{self.name}.local:{self.port}/'
+        default = {'http': 80, 'https': 443}[self.scheme] == self.port
+        return f'{self.scheme}://{self.name}.local' + ('' if default else f':{self.port}') + '/'
 
     def close(self):
         try:
@@ -73,7 +75,7 @@ def start_from_env(env, ip: str, port: int, emit=print):
     if not wanted:
         return None
     try:
-        handle = LocalName(wanted, private_ipv4(ip), port)
+        handle = LocalName(wanted, private_ipv4(ip), port, scheme='https' if env.get('FRAMATEX_TLS_CERT') else 'http')
     except ImportError:
         emit('NOM LOCAL indisponible (module zeroconf absent) : utilisez l’adresse IP affichée.')
     except ValueError as exc:
