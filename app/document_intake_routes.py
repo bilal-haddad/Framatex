@@ -86,7 +86,8 @@ async def stage_document(launch_id: str, folder: str = Form(...), file: UploadFi
         if deferred_ocr() and any(item['code'] == 'ocr_required' for item in analysis['limitations']):
             analysis['warnings'].append("Le texte des scans sera indexé après publication par le service documentaire.")
         launch = get_launch(db, launch_id)
-        analysis['relationships'] = propose_relationships(db, user, launch, sha, analysis)
+        from .duplicate_scope import public
+        analysis['relationships'] = [public(item) for item in propose_relationships(db, user, launch, sha, analysis)]
         from .contextual_verification import assess
         # La prévisualisation est limitée au contexte autorisé de cette commande.
         # Le contrôle est recalculé au moment de publier, avec la case réellement choisie.
@@ -111,12 +112,18 @@ def public_analysis(user, analysis):
                    if permitted(user, 'document.read', item['folder']) and permitted(user, 'document.write', item['folder'])]
     public = {key: value for key, value in analysis.items() if key not in {'comparison_text', 'comparison_lines'}}
     public['relationships'] = [
-        {**item, 'can_add_version': permitted(user, 'document.version', item['folder'])}
+        {**item, 'can_add_version': item.get('access', 'full') == 'full' and item['kind'] != 'exact_duplicate'
+         and permitted(user, 'document.version', item['folder'])}
         for item in analysis.get('relationships', [])
     ]
-    return {**public, 'classification': {**classification, 'suggestions': suggestions,
-            'decisive': classification['decisive'] and bool(suggestions)
-            and suggestions[0]['doc_type'] == classification['suggestions'][0]['doc_type']}}
+    decisive = (classification['decisive'] and bool(suggestions)
+                and suggestions[0]['doc_type'] == classification['suggestions'][0]['doc_type'])
+    if classification['decisive'] and not decisive and not public.get('coherence', {}).get('message'):
+        # Le type repéré relève d'un sous-dossier non attribué : l'expliquer plutôt qu'un message générique.
+        public['coherence'] = {**public.get('coherence', {}), 'message': (
+            "Type à vérifier : le type repéré dans ce fichier relève d'un sous-dossier qui ne vous est pas attribué. "
+            "Choisissez la case adaptée ou contactez le responsable de la commande.")}
+    return {**public, 'classification': {**classification, 'suggestions': suggestions, 'decisive': decisive}}
 
 
 def staged_upload(db, user, launch_id, upload_id):
@@ -162,13 +169,26 @@ def publish_document(launch_id: str, upload_id: str, payload: PublishUpload,
         _, rule = require_active_launch_rule(db, launch_id, payload.rule_id)
         if (rule.folder_slug, rule.document_type) != (payload.folder, doc_type):
             raise HTTPException(422, 'Le classement doit correspondre à la pièce attendue')
+    from .duplicate_scope import lock_order, public
+    # Dépôts simultanés d'une même commande traités l'un après l'autre : le second voit le premier.
+    lock_order(db, get_launch(db, launch_id))
     proposals = propose_relationships(db, user, get_launch(db, launch_id), staged.sha256, staged.analysis)
-    selected = next((item for item in proposals
-                     if item['candidate_version_id'] == payload.relationship_candidate_version_id), None)
+    chosen = payload.relationship_candidate_version_id
+    selected = next((item for item in proposals if chosen and chosen in
+                     {item.get('candidate_version_id'), item.get('candidate_ref')}), None)
+    exact = [item for item in proposals if item['kind'] == 'exact_duplicate']
     if proposals and not payload.relationship_action:
-        raise HTTPException(409, 'Choisissez comment traiter le rapprochement documentaire proposé')
+        raise HTTPException(409, ('Doublon exact : ce fichier existe déjà dans cette commande. Annulez le dépôt '
+                                  'ou justifiez la conservation du doublon.') if exact else
+                            'Choisissez comment traiter le rapprochement documentaire proposé')
     if payload.relationship_action not in {None, 'new_version', 'new_document', 'keep_duplicate'}:
         raise HTTPException(422, 'Décision de rapprochement invalide')
+    if exact and payload.relationship_action != 'keep_duplicate':
+        # Jamais de nouvelle version ni de document « indépendant » pour un fichier strictement identique.
+        raise HTTPException(422, 'Fichier strictement identique à une pièce de cette commande : annulez le dépôt '
+                                 'ou justifiez la conservation du doublon.')
+    if exact and selected not in exact:
+        selected = exact[0]
     relationship_reason = payload.relationship_reason.strip()
     if payload.relationship_action in {'new_version', 'keep_duplicate'} and not selected:
         raise HTTPException(422, 'Sélectionnez le document rapproché')
@@ -194,6 +214,7 @@ def publish_document(launch_id: str, upload_id: str, payload: PublishUpload,
     from .contextual_verification import assess
     # Le choix final peut différer de la case initiale : ne jamais réutiliser
     # aveuglément un contrôle établi avant que l'utilisateur ait choisi sa case.
+    analysis['relationships'] = [public(item) for item in proposals]
     analysis['verification'] = assess(db, user, get_launch(db, launch_id), analysis,
                                       folder=entity.slug, doc_type=doc_type, relationships=proposals)
     status = identification_status(analysis, entity.slug, doc_type)
@@ -219,12 +240,14 @@ def publish_document(launch_id: str, upload_id: str, payload: PublishUpload,
             kind = selected['kind'] if selected else 'new_document'
             db.add(DocumentRelationshipDecision(
                 launch_id=launch_id, uploaded_version_id=latest_id,
-                candidate_version_id=selected['candidate_version_id'] if selected else None,
+                candidate_version_id=selected['_candidate_version_id'] if selected and '_candidate_version_id' in selected
+                else selected['candidate_version_id'] if selected else None,
                 evidence_signature=evidence, relationship_kind=kind,
                 action=payload.relationship_action, reason=relationship_reason, decided_by=user.id))
             audit(db, user, 'document.relationship.decide', 'document_version', latest_id,
                   {'kind': kind, 'action': payload.relationship_action,
-                   'candidate_version_id': selected['candidate_version_id'] if selected else None})
+                   'candidate_version_id': (selected.get('_candidate_version_id') or selected.get('candidate_version_id'))
+                   if selected else None})
         audit(db, user, 'intake.classification.publish', 'document_version', result['latest']['id'],
               {'status': identified['status'], 'justification': justification,
                'contextual_status': analysis['verification']['status'],

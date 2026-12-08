@@ -61,6 +61,8 @@ jobs:
         run: python scripts/qa_platform_review.py --output data/ci/qa-platform
       - name: Interfaces sans mention technique (landing, FRAMATEX, administration, Client)
         run: python scripts/validate_professional_ui.py --output data/ci/professional-ui
+      - name: Recette doublons par commande et documents trompeurs
+        run: python scripts/validate_document_duplicate_scope_ui.py --output data/ci/duplicate-scope
       - name: Photos de la landing (cache vide, réseau ralenti, premier défilement)
         run: python scripts/validate_landing_images.py --output data/ci/landing-images
       - name: Accès réseau privé HTTPS (mDNS, certificat, QR, téléphone émulé)

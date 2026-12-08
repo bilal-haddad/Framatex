@@ -77,7 +77,9 @@ def assess_direct(path, filename, folder, doc_type, strict=False):
         return None
     analysis = read_safely(path, filename, allow_ocr=strict and not deferred_ocr())
     status = identification_status(analysis, folder, doc_type)
-    return {'status': status, 'analysis': analysis} if strict or status in {'matched', 'incompatible'} else None
+    # Une contradiction titre/contenu reste visible après le dépôt et exige une vérification humaine.
+    contradiction = bool(analysis.get('coherence', {}).get('contradiction'))
+    return {'status': status, 'analysis': analysis} if strict or contradiction or status in {'matched', 'incompatible'} else None
 
 
 if __name__ == '__main__':

@@ -387,7 +387,10 @@ def preview(path: Path, filename: str, allow_ocr=True) -> dict:
         field["method"] = source["method"] if source else read["method"]; field.pop("offset", None)
     reading_status = "impossible" if not read["text"] and read["limitations"] else "partial" if read["limitations"] else "success"
     classification = classify_document(filename, read["text"])
+    from .document_coherence import apply, assess_coherence
+    coherence = assess_coherence(filename, read["text"], fields, classification)
+    classification = apply(classification, coherence)
     from .hybrid_intelligence import verification_plan
     plan = verification_plan(method=read["method"], limitations=read["limitations"], fields=fields,
                              classification=classification, sources=read["sources"])
-    return {"schema_version":"document-intelligence/v2", "filename":filename, "sha256":read["sha256"], "method":read["method"], "reading_status":reading_status, "warnings":read["warnings"], "limitations":read["limitations"], "sources":read["sources"], "text_excerpt":read["text"][:650], "extracted_text":read["text"], "classification":classification, "pipeline":plan, "comparison_text":normalized(read["text"])[:12000], "comparison_lines":[line.strip()[:500] for line in read["text"].splitlines() if len(line.strip()) >= 4][:80], "fields":fields, "uncertain_fields":[item["key"] for item in fields if item["status"] == "ambiguous" or item["confidence"] < .7], "human_validation_required":True}
+    return {"schema_version":"document-intelligence/v2", "filename":filename, "sha256":read["sha256"], "method":read["method"], "reading_status":reading_status, "warnings":read["warnings"], "limitations":read["limitations"], "sources":read["sources"], "text_excerpt":read["text"][:650], "extracted_text":read["text"], "classification":classification, "coherence":coherence, "pipeline":plan, "comparison_text":normalized(read["text"])[:12000], "comparison_lines":[line.strip()[:500] for line in read["text"].splitlines() if len(line.strip()) >= 4][:80], "fields":fields, "uncertain_fields":[item["key"] for item in fields if item["status"] == "ambiguous" or item["confidence"] < .7], "human_validation_required":True}

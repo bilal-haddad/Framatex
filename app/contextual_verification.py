@@ -133,9 +133,20 @@ def assess(db: Session, user, launch, analysis: dict, *, folder: str, doc_type: 
         evidence.extend(f"{item['source']} : {item['match']}" for item in suggestion.get("evidence", []))
         findings.append(_finding("document_type_mismatch", "critical", "Case documentaire possiblement incorrecte",
             evidence, "Relire les indices puis reclassez le document ou confirmez explicitement votre choix."))
+    coherence = analysis.get("coherence") or {}
+    if coherence.get("contradiction"):
+        findings.append(_finding("title_content_contradiction", "critical", "Titre et contenu contradictoires",
+            [coherence["message"], *coherence.get("reasons", [])],
+            "Lisez le document original : confirmez le type choisi ou reclassez-le ; aucune correction n'est automatique."))
+        probable = coherence.get("probable_type")
+        if probable and doc_type and canonical_type(probable) != canonical_type(doc_type):
+            findings.append(_finding("expected_type_contradiction", "critical", "Contenu différent de la pièce attendue",
+                [f"Case choisie : {doc_type}.", f"Contenu : {probable} probable."],
+                "Vérifiez que le fichier correspond bien à la case documentaire choisie."))
     elif not classification.get("decisive"):
         findings.append(_finding("classification_abstained", "info", "Type documentaire non confirmé",
-            ["Les indices locaux ne permettent pas une identification suffisamment fiable."],
+            [coherence.get("message") or "Les indices locaux ne permettent pas une identification suffisamment fiable.",
+             *coherence.get("reasons", [])],
             "Vérifiez le document source ; aucune proposition n'est appliquée automatiquement."))
 
     operations = db.get(LaunchOperations, launch.id)
@@ -192,9 +203,12 @@ def assess(db: Session, user, launch, analysis: dict, *, folder: str, doc_type: 
 
     for relationship in relationships or []:
         if relationship.get("kind") in {"exact_duplicate", "potential_duplicate"}:
-            findings.append(_finding("possible_duplicate", "warning", "Rapprochement documentaire détecté",
+            exact = relationship.get("kind") == "exact_duplicate"
+            findings.append(_finding("possible_duplicate", "warning",
+                "Doublon exact dans cette commande" if exact else "Rapprochement documentaire détecté",
                 list(relationship.get("evidence", [])),
-                "Choisissez explicitement une nouvelle version, un document distinct ou la conservation justifiée."))
+                "Annulez le dépôt, consultez le document existant ou justifiez la conservation du doublon."
+                if exact else "Choisissez explicitement une nouvelle version, un document distinct ou la conservation justifiée."))
             break
 
     for vigilance in _visible_partner_vigilances(db, user, launch, analysis.get("extracted_text", "")):

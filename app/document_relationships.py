@@ -8,6 +8,7 @@ from difflib import SequenceMatcher
 from .document_intake import canonical_type
 from .document_intake_models import DocumentIdentification
 from .intake import normalized
+from .duplicate_scope import FOLDER_LABELS, candidate_ref
 
 
 REFERENCE_FIELDS = {'reference_commande', 'reference_article', 'numero_lancement', 'reference_client'}
@@ -87,6 +88,12 @@ def _candidate(sha256: str, analysis: dict, document, version, previous: dict) -
         'title': document.title,
         'doc_type': document.doc_type,
         'folder': document.folder.slug,
+        'folder_label': FOLDER_LABELS.get(document.folder.slug, document.folder.label),
+        'case': document.doc_type,
+        'original_name': version.original_name,
+        'uploaded_at': version.created_at.isoformat(),
+        'candidate_ref': candidate_ref(version.id),
+        'access': 'full', 'same_launch': True, 'can_open': True,
         'evidence': evidence,
         'similarity': {'sequence': round(sequence, 2), 'vocabulary': round(token, 2)},
         'evidence_signature': hashlib.sha256(
@@ -95,11 +102,15 @@ def _candidate(sha256: str, analysis: dict, document, version, previous: dict) -
 
 
 def propose_relationships(db, user, launch, sha256: str, analysis: dict) -> list[dict]:
-    """Ne retourne que les candidats que l'utilisateur est autorisé à lire."""
+    """Doublons exacts : toute la commande, présentés selon les habilitations (duplicate_scope).
+
+    Doublons potentiels et nouvelles versions : comparaison de contenu limitée aux
+    pièces que l'utilisateur est autorisé à lire dans ce lancement."""
     from .main import permitted
     from .active_documents import current_version
+    from .duplicate_scope import exact_duplicates
 
-    proposals = []
+    proposals = exact_duplicates(db, user, launch, sha256)
     for folder in launch.folders:
         # Un rapprochement révèle l'existence et des caractéristiques d'autres
         # pièces : il relève explicitement de « Consulter les contrôles ».
@@ -108,12 +119,13 @@ def propose_relationships(db, user, launch, sha256: str, analysis: dict) -> list
             continue
         for document in folder.documents:
             version = current_version(document)      # documents et versions supprimés exclus
-            if version is None:
-                continue
+            if version is None or version.sha256 == sha256:
+                continue                             # doublon exact déjà traité sur toute la commande
             identification = db.get(DocumentIdentification, version.id)
             previous = identification.analysis if identification else {}
             item = _candidate(sha256, analysis, document, version, previous)
             if item:
                 proposals.append(item)
     rank = {'exact_duplicate': 0, 'new_version': 1, 'potential_duplicate': 2}
-    return sorted(proposals, key=lambda item: (rank[item['kind']], -item['similarity']['sequence'], item['title']))[:8]
+    return sorted(proposals, key=lambda item: (rank[item['kind']], not item.get('same_launch', True),
+                                               -item.get('similarity', {}).get('sequence', 1.0), item.get('title', '')))[:8]
