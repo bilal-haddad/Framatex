@@ -45,3 +45,15 @@ jobs:
         run: |
           for file in tests/*.cjs; do node "$file"; done
           for file in static/*.js; do node --check "$file"; done
+
+  windows-launchers:
+    # Transmission réelle des paramètres des lanceurs PowerShell (ports, réseau, certificats).
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Paramètres des lanceurs (Windows PowerShell 5.1)
+        shell: powershell
+        run: .\tests\windows\test_launcher_parameters.ps1
+      - name: Paramètres des lanceurs (PowerShell 7)
+        shell: pwsh
+        run: .\tests\windows\test_launcher_parameters.ps1

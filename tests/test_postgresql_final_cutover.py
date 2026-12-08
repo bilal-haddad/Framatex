@@ -62,7 +62,9 @@ def test_mobile_launcher_reapplies_safe_overrides_after_env_import():
     mobile = (ROOT / "scripts/start_mobile_test.ps1").read_text(encoding="utf-8")
     wrapper = (ROOT / "scripts/start_postgresql_windows.ps1").read_text(encoding="utf-8-sig")
     assert "if (-not $Demo)" in mobile
-    assert "-MobileTest" in mobile and "-MobilePublicBaseUrl" in mobile
+    assert "New-FramatexMobileTestLaunchParameters" in mobile and "@launch" in mobile
+    builder = (ROOT / "scripts" / "launcher_parameters.ps1").read_text(encoding="utf-8-sig")
+    assert "MobileTest = $true" in builder and "MobilePublicBaseUrl = $PublicBaseUrl" in builder
     assert "FRAMATEX_DOCUMENT_GEMINI_ENABLED" in mobile
     assert "FRAMATEX_DOCUMENT_GEMINI_ALLOW_TRANSMISSION" in mobile
     import_position = wrapper.index("$values = Import-FramatexEnv -DatabaseOverride $database -DataDirOverride $dataDir")

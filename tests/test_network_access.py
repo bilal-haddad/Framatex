@@ -54,7 +54,7 @@ def test_network_launcher_is_opt_in_https_and_keeps_normal_configuration():
     assert 'Cert:\\CurrentUser\\Root' in launcher and 'exit 3' in launcher          # refus tant que le PC ne fait pas confiance
     assert "NetworkCategory -eq 'Private'" in launcher                              # Wi-Fi privé uniquement
     assert not re.search(r"(Set-Content|Out-File|Add-Content)[^\n]*\.env", launcher)  # .env jamais modifié
-    assert "'-Network'" in launcher and '-Demo' not in launcher.split('#>')[1]       # mode normal, pas de démo
+    assert 'New-FramatexNetworkLaunchParameters' in launcher and '-Demo' not in launcher.split('#>')[1]  # mode normal, pas de démo
     pg = (ROOT / 'scripts' / 'start_postgresql_windows.ps1').read_text(encoding='utf-8-sig')
     block = pg[pg.index('if ($Network) {'):pg.index('$python = Get-FramatexPython')]
     assert "$env:FRAMATEX_COOKIE_SECURE = '1'" in block and "$env:FRAMATEX_RUNTIME_HOST = '0.0.0.0'" in block
@@ -64,3 +64,25 @@ def test_network_launcher_is_opt_in_https_and_keeps_normal_configuration():
     assert b'start_network_windows.ps1' in cmd and b'\r\n' in cmd
     mobile = (ROOT / 'scripts' / 'start_mobile_test.ps1').read_text(encoding='utf-8-sig')
     assert "throw 'Le mode mobile exige -Demo" in mobile                             # outil interne de démo conservé
+
+
+def test_launchers_pass_named_parameters_with_hashtable_splatting():
+    """Un tableau « @('-Port', 443) » transmet « -Port » comme valeur : erreur Int32 sous Windows."""
+    scripts = ROOT / 'scripts'
+    for path in scripts.glob('*.ps1'):
+        text = path.read_text(encoding='utf-8-sig')
+        assert not re.search(r'\$args\s*(\+?=)|@args\b', text), path.name
+    pg = (scripts / 'start_postgresql_windows.ps1').read_text(encoding='utf-8-sig')
+    declared = set(re.findall(r'\$(\w+)', pg[pg.index('param('):pg.index('$configured')]))
+    builder = (scripts / 'launcher_parameters.ps1').read_text(encoding='utf-8-sig')
+    keys = set(re.findall(r'^\s+(\w+) = ', builder, re.M)) | set(re.findall(r'\$parameters\.(\w+) = ', builder))
+    assert {'Port', 'Network', 'NetworkPublicBaseUrl', 'NetworkTlsDir', 'NetworkLocalName', 'NetworkQrLocalName',
+            'NoBrowser', 'Demo', 'MobileTest', 'MobileRuntimeHost', 'MobilePublicBaseUrl'} <= keys
+    assert keys <= declared, keys - declared
+    for name in ('start_network_windows.ps1', 'start_mobile_test.ps1'):
+        text = (scripts / name).read_text(encoding='utf-8-sig')
+        assert "launcher_parameters.ps1')" in text and "start_postgresql_windows.ps1') @launch" in text, name
+    windows_test = (ROOT / 'tests' / 'windows' / 'test_launcher_parameters.ps1').read_bytes()
+    assert windows_test.startswith(b'\xef\xbb\xbf') and b'\r\n' in windows_test
+    workflow = (ROOT / '.github' / 'workflows' / 'tests.yml').read_text(encoding='utf-8')
+    assert 'windows-latest' in workflow and 'test_launcher_parameters.ps1' in workflow

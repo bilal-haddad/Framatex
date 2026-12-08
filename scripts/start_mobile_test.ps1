@@ -1,10 +1,11 @@
-<# Recette LAN temporaire. Aucun fichier .env, pare-feu ou PostgreSQL n'est modifié. #>
+﻿<# Recette LAN temporaire. Aucun fichier .env, pare-feu ou PostgreSQL n'est modifié. #>
 [CmdletBinding()]
 param([ValidateRange(1,65535)][int]$Port = 8000, [switch]$Demo, [switch]$NoBrowser,
       # Nom lisible facultatif (mDNS gratuit, reseau prive) : -LocalName framatex -> http://framatex.local:<port>/
       [ValidatePattern('^$|^[A-Za-z0-9]([A-Za-z0-9-]{0,38}[A-Za-z0-9])?$')][string]$LocalName = '')
 $ErrorActionPreference = 'Stop'
 $Root = Split-Path -Parent $PSScriptRoot
+. (Join-Path $PSScriptRoot 'launcher_parameters.ps1')
 
 if (-not $Demo) {
   throw 'Le mode mobile exige -Demo : il utilise uniquement la base PostgreSQL et le stockage de recette configurés dans .env.'
@@ -61,9 +62,8 @@ try {
   Write-Host "RECETTE MOBILE PRIVÉE : $($selected.InterfaceAlias) ($($selected.IPAddress)) ; ouvrez ${mobileBase}/espace-framatex sur le téléphone." -ForegroundColor Cyan
   Write-Host 'Si Windows le demande, autorisez Python uniquement sur Réseaux privés. Refusez Réseaux publics.' -ForegroundColor Yellow
   Write-Host 'Base PostgreSQL et stockage de recette isolés ; PostgreSQL reste en écoute locale. Ctrl+C ferme immédiatement le serveur accessible au Wi-Fi.' -ForegroundColor Yellow
-  $args = @('-Port',$Port,'-Demo','-MobileTest','-MobileRuntimeHost','0.0.0.0','-MobilePublicBaseUrl',$mobileBase)
-  if ($NoBrowser) { $args += '-NoBrowser' }
-  & (Join-Path $PSScriptRoot 'start_postgresql_windows.ps1') @args
+  $launch = New-FramatexMobileTestLaunchParameters -Port $Port -PublicBaseUrl $mobileBase -NoBrowser:$NoBrowser
+  & (Join-Path $PSScriptRoot 'start_postgresql_windows.ps1') @launch
   exit $LASTEXITCODE
 } finally {
   foreach($name in $saved.Keys) {

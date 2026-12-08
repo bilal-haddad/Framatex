@@ -19,6 +19,7 @@ param([ValidateRange(1,65535)][int]$Port = 443,
 $ErrorActionPreference = 'Stop'
 $Root = Split-Path -Parent $PSScriptRoot
 . (Join-Path $PSScriptRoot 'postgresql_windows_common.ps1')
+. (Join-Path $PSScriptRoot 'launcher_parameters.ps1')
 
 # Ne retenir qu'une interface active, reliée à une passerelle et classée
 # « Privé » par Windows. Cela évite de choisir par erreur un VPN ou une
@@ -74,7 +75,7 @@ if (-not $trusted) {
   }
 }
 
-$ipBase = if ($Port -eq 443) { "https://$ip" } else { "https://${ip}:$Port" }
+$ipBase = Get-FramatexNetworkBaseUrl -Ip $ip -Port $Port
 $saved = @{}
 foreach($name in 'FRAMATEX_RUNTIME_HOST','FRAMATEX_PUBLIC_BASE_URL','FRAMATEX_TLS_CERT','FRAMATEX_TLS_KEY','FRAMATEX_TLS_CA','FRAMATEX_COOKIE_SECURE','FRAMATEX_LOCAL_NAME','FRAMATEX_QR_LOCAL_NAME') {
   $saved[$name] = [Environment]::GetEnvironmentVariable($name,'Process')
@@ -83,10 +84,9 @@ try {
   Write-Host "ACCÈS RÉSEAU PRIVÉ : $($selected.InterfaceAlias) ($ip). Certificat à installer sur l'iPhone : $($tls.ca_der)" -ForegroundColor Cyan
   Write-Host "Empreinte SHA-256 du certificat : $($tls.ca_sha256)" -ForegroundColor DarkCyan
   Write-Host 'Si Windows le demande, autorisez Python uniquement sur Réseaux privés. Refusez Réseaux publics.' -ForegroundColor Yellow
-  $args = @('-Port',$Port,'-Network','-NetworkPublicBaseUrl',$ipBase,'-NetworkTlsDir',$TlsDir,'-NetworkLocalName',$LocalName.ToLowerInvariant())
-  if ($QrAddress -eq 'name' -and $LocalName) { $args += '-NetworkQrLocalName' }
-  if ($NoBrowser) { $args += '-NoBrowser' }
-  & (Join-Path $PSScriptRoot 'start_postgresql_windows.ps1') @args
+  $launch = New-FramatexNetworkLaunchParameters -Port $Port -PublicBaseUrl $ipBase -TlsDir $TlsDir `
+    -LocalName $LocalName -QrAddress $QrAddress -NoBrowser:$NoBrowser
+  & (Join-Path $PSScriptRoot 'start_postgresql_windows.ps1') @launch
   exit $LASTEXITCODE
 } finally {
   foreach($name in $saved.Keys) {
