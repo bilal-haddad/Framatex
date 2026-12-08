@@ -177,6 +177,11 @@ def _mime(row, attachments):
     msg["To"] = ", ".join(_json(row.to_json, []))
     cc = _json(row.cc_json, [])
     if cc: msg["Cc"] = ", ".join(cc)
+    # Gmail API derives recipients from the raw headers only: without Bcc the
+    # hidden recipients are silently dropped. Gmail strips it from the To/Cc
+    # copies, and smtplib.send_message removes it before SMTP transmission.
+    bcc = _json(row.bcc_json, [])
+    if bcc: msg["Bcc"] = ", ".join(bcc)
     msg["Subject"] = row.subject
     msg["Message-ID"] = row.smtp_message_id
     msg["X-FRAMATEX-Message-ID"] = row.id
