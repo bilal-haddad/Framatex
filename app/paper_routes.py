@@ -13,7 +13,6 @@ import logging
 import os
 import textwrap
 from datetime import datetime, timezone
-from datetime import datetime, timezone
 from html import escape
 from urllib.parse import urlsplit
 
@@ -87,7 +86,6 @@ class AutonomousPassportRequest(BaseModel):
 
 def _autonomous_data(db, launch):
     from .internal_models import LaunchOperations
-    from .client_models import ClientAccount
     ops = db.get(LaunchOperations, launch.id)
     values = {"order_ref": launch.order_ref, "client_name": launch.client_name,
               "orli_ref": launch.orli_ref, "name": launch.name}
