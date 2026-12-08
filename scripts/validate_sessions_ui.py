@@ -135,7 +135,8 @@ def run(output, base, chef_pw, client_pw):
         page.route('**/api/auth/logout', lambda route: route.abort())
         page.locator('.topbar [data-fx-exit]').click()
         expect(page.locator('#toast')).to_contain_text('La déconnexion n’a pas abouti')
-        assert page.url.endswith('/espace-framatex'), page.url
+        # L'ancre de navigation (#/vue/…) est conservée : seule la page compte (pas de sortie vers « / »).
+        assert page.url.split('#')[0].endswith('/espace-framatex'), page.url
         assert ctx.request.get('/api/auth/me').status == 200
         page.unroute('**/api/auth/logout')
         checks.append('Échec de déconnexion : erreur affichée, session conservée, nouvel essai possible')
