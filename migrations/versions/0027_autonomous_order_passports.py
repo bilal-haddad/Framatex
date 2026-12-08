@@ -10,6 +10,13 @@ depends_on = None
 
 def upgrade():
     from app.core import PG_SCHEMA
+    from sqlalchemy import inspect
+    bind = op.get_bind()
+    # Revision 0024 uses Base.metadata.create_all() to reconcile historical
+    # installation graphs. On a fresh database that may already have created
+    # this newly registered model table before revision 0027 is reached.
+    if inspect(bind).has_table("autonomous_order_passports", schema=PG_SCHEMA or None):
+        return
     launches = f"{PG_SCHEMA}.launches.id" if PG_SCHEMA else "launches.id"
     users = f"{PG_SCHEMA}.users.id" if PG_SCHEMA else "users.id"
     op.create_table(
@@ -29,5 +36,6 @@ def upgrade():
 
 
 def downgrade():
-    from app.core import PG_SCHEMA
-    op.drop_table("autonomous_order_passports", schema=PG_SCHEMA or None)
+    # Retain saved QR payloads on downgrade; deleting printed-passport history
+    # would be an avoidable data-loss action.
+    pass
