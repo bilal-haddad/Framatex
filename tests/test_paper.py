@@ -22,10 +22,10 @@ def client():
     with TestClient(app) as c:
         with SessionLocal() as db:
             admin=Role(name='Administrateur')
-            observer=Role(name='Réception',grants=[RolePermission(action='launch.read'),
+            observer=Role(name='Technicien restreint',grants=[RolePermission(action='launch.read'),
                     RolePermission(action='document.read',folder_slug='rose')])
             db.add_all([User(name='Admin',email='admin@paper.local',password_hash=hash_password('StrongPassword11!'),roles=[admin]),
-                        User(name='Réception',email='reception@paper.local',password_hash=hash_password('StrongPassword11!'),roles=[observer])])
+                        User(name='Technicien restreint',email='reception@paper.local',password_hash=hash_password('StrongPassword11!'),roles=[observer])])
             db.commit()
         login(c, 'admin@paper.local')
         yield c
