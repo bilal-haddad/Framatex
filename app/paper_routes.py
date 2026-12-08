@@ -190,7 +190,7 @@ def _saved_passport(launch_id, user, db):
 
 @router.get("/api/launches/{launch_id}/autonomous-passport/options")
 def autonomous_options(launch_id: str, user: User = Depends(get_current_user), db: Session = Depends(get_db)):
-    _, _, get_launch, _, must, _ = _context(); must(user, "launch.read"); must(user, "launch.update")
+    _, _, get_launch, _, must, permitted = _context(); must(user, "launch.read")
     from .access import must_access
     launch = get_launch(db, launch_id); must_access(db, user, launch_id)
     values = _autonomous_data(db, launch)
@@ -200,6 +200,7 @@ def autonomous_options(launch_id: str, user: User = Depends(get_current_user), d
                        for key, (label, _) in AUTONOMOUS_FIELDS.items()],
             "revision": launch.updated_at.isoformat(),
             "saved_fields": json.loads(saved.fields_json) if saved else None,
+            "can_generate": permitted(user, "launch.update"),
             "notice": "Exclut les prix, coordonnées personnelles, secrets et documents. Vérifiez la sélection avant génération."}
 
 
