@@ -89,7 +89,7 @@ def seed(db, user):
         for title, folder, phase, validation in RULES:
             db.add(RequirementRule(profile_id=profile.id, title=title, folder_slug=folder,
                     document_type=title, due_phase=phase, requires_validation=validation,
-                    guidance="Démonstration : contrôle humain requis."))
+                    guidance="Contrôle humain requis avant validation."))
     result = {}
     for code, (reference, article, phase, special) in SCENARIOS.items():
         launch = db.scalar(select(Launch).where(Launch.order_ref == reference))

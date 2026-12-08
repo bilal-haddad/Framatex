@@ -188,6 +188,9 @@ def main():
     parser=argparse.ArgumentParser();parser.add_argument('--output',type=Path,required=True)
     args=parser.parse_args();captures=args.output/'captures';captures.mkdir(parents=True,exist_ok=True)
     qa=QA()
+    import os
+    # Accès mobile activé : la fenêtre QR affiche un QR scannable (cas « indisponible » : tests/test_paper.py).
+    os.environ.setdefault('FRAMATEX_PUBLIC_BASE_URL','https://framatex.local')
     with platform_server(qa) as server,sync_playwright() as playwright:
         browser=playwright.chromium.launch(executable_path=browser_executable(),headless=True)
         try:run(qa,browser,server,captures)

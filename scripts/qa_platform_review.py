@@ -123,7 +123,7 @@ def start_server(env):
     for _ in range(450):
         try:
             runtime = json.loads((Path(env['FRAMATEX_DATA_DIR']) / 'runtime.json').read_text())
-            base = runtime['url'].rstrip('/')
+            base = runtime.get('probe_url', runtime['url']).rstrip('/')
             response = httpx.get(base + '/api/health', timeout=1, trust_env=False)
             if response.status_code == 200 and response.json().get('runtime_id') == runtime['runtime_id']:
                 return server, base
