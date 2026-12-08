@@ -11,12 +11,15 @@ import hashlib
 import io
 import logging
 import os
+import textwrap
+from datetime import datetime, timezone
 from datetime import datetime, timezone
 from html import escape
 from urllib.parse import urlsplit
 
 import qrcode
 from fastapi import APIRouter, Depends, HTTPException
+from pydantic import BaseModel, Field
 from fastapi.responses import HTMLResponse, Response
 from sqlalchemy import select
 from sqlalchemy.orm import Session
@@ -63,6 +66,122 @@ def _qr_png(value: str) -> bytes:
     stream = io.BytesIO()
     image.save(stream, format="PNG")
     return stream.getvalue()
+
+
+AUTONOMOUS_FIELDS = {
+    "order_ref": ("N° commande FRAMATEX", False), "client_name": ("Client", False),
+    "orli_ref": ("Référence ORLI", False), "name": ("Projet", False),
+    "article": ("Article / modèle", False), "description": ("Désignation", False),
+    "color": ("Couleur", False), "quantity": ("Quantité commandée", False),
+    "quantity_launched": ("Quantité lancée", False), "quantity_delivered": ("Quantité livrée", False),
+    "desired_date": ("Date souhaitée", False), "workshop": ("Atelier", False),
+    "of_number": ("N° OF", False), "client_order_ref": ("Référence commande client", False),
+    "status": ("Statut", False),
+}
+QR_TEXT_LIMIT = 1100  # version/capacité prudente pour une impression lisible (ECC M).
+
+
+class AutonomousPassportRequest(BaseModel):
+    fields: list[str] = Field(min_length=1, max_length=15)
+
+
+def _autonomous_data(db, launch):
+    from .internal_models import LaunchOperations
+    from .client_models import ClientAccount
+    ops = db.get(LaunchOperations, launch.id)
+    values = {"order_ref": launch.order_ref, "client_name": launch.client_name,
+              "orli_ref": launch.orli_ref, "name": launch.name}
+    for key in ("article", "description", "color", "quantity", "quantity_launched", "quantity_delivered",
+                "desired_date", "workshop", "of_number", "client_order_ref"):
+        val = getattr(ops, key, None) if ops else None
+        values[key] = val.isoformat() if hasattr(val, "isoformat") else val
+    # Financial fields and account personal data are deliberately omitted.
+    values["status"] = launch.status
+    return values
+
+
+def _passport_text(values, selected, generated_at, revision):
+    lines = ["FRAMATEX | PASSEPORT COMMANDE", f"Généré : {generated_at}", f"Version des données : {revision}"]
+    for key in selected:
+        label, _ = AUTONOMOUS_FIELDS[key]
+        value = values.get(key)
+        if value is not None and str(value).strip():
+            lines.append(f"{label} : {value}")
+    payload = "\n".join(lines)
+    if len(payload.encode("utf-8")) > QR_TEXT_LIMIT:
+        raise HTTPException(413, f"Passeport trop volumineux ({len(payload.encode('utf-8'))} octets). Désélectionnez des champs; aucune donnée n'a été tronquée.")
+    return payload
+
+
+def _passport_pdf(payload: str, title: str, qr_png: bytes) -> bytes:
+    try:
+        from reportlab.lib.pagesizes import A4
+        from reportlab.lib.utils import ImageReader
+        from reportlab.pdfgen import canvas
+    except ImportError as exc:
+        raise HTTPException(503, "Génération PDF indisponible : installez les dépendances de l’application.") from exc
+    output = io.BytesIO()
+    page = canvas.Canvas(output, pagesize=A4)
+    width, height = A4
+    page.setTitle(f"Passeport commande {title}")
+    page.setFont("Helvetica-Bold", 17); page.drawString(48, height-56, "FRAMATEX · PASSEPORT COMMANDE")
+    page.setFont("Helvetica", 10)
+    y = height - 92
+    for line in payload.splitlines():
+        for wrapped in textwrap.wrap(line, width=82) or [""]:
+            if y < 120:
+                page.showPage(); page.setFont("Helvetica", 10); y = height - 56
+            page.drawString(48, y, wrapped); y -= 17
+    page.drawImage(ImageReader(io.BytesIO(qr_png)), width-190, 48, width=135, height=135, preserveAspectRatio=True)
+    page.setFont("Helvetica-Oblique", 8); page.drawString(48, 48, "QR autonome : contenu textuel embarqué, lecture hors connexion.")
+    page.save()
+    return output.getvalue()
+
+
+def _autonomous(launch_id, fields, user, db):
+    _, _, get_launch, _, must, _ = _context()
+    must(user, "launch.read"); must(user, "launch.update")
+    from .access import must_access
+    launch = get_launch(db, launch_id); must_access(db, user, launch_id)
+    values = _autonomous_data(db, launch)
+    selected = list(dict.fromkeys(fields))
+    if any(key not in AUTONOMOUS_FIELDS for key in selected):
+        raise HTTPException(422, "Champ non autorisé dans le passeport")
+    generated_at = datetime.now(timezone.utc).isoformat(timespec="seconds")
+    revision = launch.updated_at.isoformat(timespec="seconds")
+    payload = _passport_text(values, selected, generated_at, revision)
+    if len(payload.encode("utf-8")) > QR_TEXT_LIMIT:
+        raise HTTPException(413, "QR trop dense pour une impression lisible; réduisez les champs sélectionnés.")
+    return payload, _qr_png(payload), launch.order_ref or launch.name
+
+
+@router.get("/api/launches/{launch_id}/autonomous-passport/options")
+def autonomous_options(launch_id: str, user: User = Depends(get_current_user), db: Session = Depends(get_db)):
+    _, _, get_launch, _, must, _ = _context(); must(user, "launch.read"); must(user, "launch.update")
+    from .access import must_access
+    launch = get_launch(db, launch_id); must_access(db, user, launch_id)
+    values = _autonomous_data(db, launch)
+    return {"fields": [{"key": key, "label": label, "value": values.get(key), "available": values.get(key) is not None,
+                        "default": key in {"order_ref", "client_name", "orli_ref", "name", "article", "description", "quantity", "desired_date", "status"}}
+                       for key, (label, _) in AUTONOMOUS_FIELDS.items()],
+            "revision": launch.updated_at.isoformat(), "notice": "Exclut les prix, coordonnées personnelles, secrets et documents. Vérifiez la sélection avant génération."}
+
+
+@router.post("/api/launches/{launch_id}/autonomous-passport/qr.png")
+def autonomous_qr(launch_id: str, payload: AutonomousPassportRequest,
+                  user: User = Depends(get_current_user), db: Session = Depends(get_db)):
+    text_value, image, _ = _autonomous(launch_id, payload.fields, user, db)
+    return Response(image, media_type="image/png", headers={"Cache-Control": "private, no-store",
+                    "X-Framatex-Payload-Bytes": str(len(text_value.encode('utf-8'))), "X-Content-Type-Options": "nosniff"})
+
+
+@router.post("/api/launches/{launch_id}/autonomous-passport.pdf")
+def autonomous_pdf(launch_id: str, payload: AutonomousPassportRequest,
+                  user: User = Depends(get_current_user), db: Session = Depends(get_db)):
+    text_value, image, title = _autonomous(launch_id, payload.fields, user, db)
+    data = _passport_pdf(text_value, title, image)
+    return Response(data, media_type="application/pdf", headers={"Cache-Control": "private, no-store",
+                    "Content-Disposition": f'attachment; filename="passeport-commande.pdf"'})
 
 
 @router.get("/api/launches/{launch_id}/paper-link")

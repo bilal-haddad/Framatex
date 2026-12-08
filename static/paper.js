@@ -8,14 +8,29 @@ function renderPaper(){
  <small>Étiquette QR du dossier · empreintes et provenance des versions</small></div></div>
  <div class="panel paper-panel"><div><h3>Retrouver ce dossier depuis le papier</h3>
  <p>Imprimez une étiquette QR pour ce lancement. Après le scan, chaque personne doit se connecter et dispose uniquement de ses propres habilitations.</p>
- <button class="primary tiny" id="paper-qr">Voir l'étiquette QR</button></div><div><h3>Vérifier une version archivée</h3>
+ <button class="primary tiny" id="paper-offline-qr">Créer un QR autonome hors connexion</button>
+ <button class="secondary tiny" id="paper-qr">QR dynamique sécurisé</button></div><div><h3>Vérifier une version archivée</h3>
  <p>La fiche « Intégrité de la version » montre l'auteur, la version, l'empreinte SHA-256, les décisions et l'état réel du fichier au moment de la vérification.</p>
  ${docs.length?`<div class="intake-docs">${docs.slice(0,20).map(doc=>`<button class="secondary tiny" data-paper-version="${e(doc.latest.id)}">${e(doc.title)} · v${doc.latest.number}</button>`).join('')}</div>`:'<span class="tag">Aucun document accessible</span>'}
  </div></div></section>`;
 }
 function bindPaper(){
  app.querySelector('#paper-qr')?.addEventListener('click',paperQR);
+ app.querySelector('#paper-offline-qr')?.addEventListener('click',paperAutonomous);
  app.querySelectorAll('[data-paper-version]').forEach(b=>b.addEventListener('click',()=>paperPassport(b.dataset.paperVersion)));
+}
+async function paperAutonomous(){
+ try{
+  const d=state.detail, data=await api(`/api/launches/${encodeURIComponent(d.id)}/autonomous-passport/options`);
+  const fields=data.fields;
+  const rows=fields.map(f=>`<label class="field"><span><input type="checkbox" data-autonomous-field="${e(f.key)}" ${f.default&&f.available?'checked':''} ${f.available?'':'disabled'}> ${e(f.label)}</span>${f.available?`<small>${e(String(f.value))}</small>`:'<small>Non renseigné</small>'}</label>`).join('');
+  modal('QR autonome — aperçu et sélection',`<p class="modal-desc">Le QR contient du texte lisible hors connexion. Données personnelles, prix et documents exclus. Généré à partir de la fiche validée le ${e(niceDate(data.revision))}.</p><div class="paper-autonomous-fields">${rows}</div><p id="autonomous-result" aria-live="polite"></p><div class="paper-autonomous-output" id="autonomous-output"></div><div class="modal-actions"><button class="secondary" id="autonomous-close">Fermer</button><button class="secondary" id="autonomous-pdf">Télécharger la fiche PDF</button><button class="primary" id="autonomous-generate">Générer le QR autonome</button></div>`,true);
+  overlay.querySelector('#autonomous-close').onclick=closeModal;
+  const chosen=()=>[...overlay.querySelectorAll('[data-autonomous-field]:checked')].map(x=>x.dataset.autonomousField);
+  const download=async(path,name)=>{const res=await api(path,{method:'POST',body:JSON.stringify({fields:chosen()})});const url=URL.createObjectURL(await res.blob());const a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)};
+  overlay.querySelector('#autonomous-generate').onclick=async()=>{try{const res=await api(`/api/launches/${encodeURIComponent(d.id)}/autonomous-passport/qr.png`,{method:'POST',body:JSON.stringify({fields:chosen()})});const url=URL.createObjectURL(await res.blob());const out=overlay.querySelector('#autonomous-output');out.innerHTML=`<img class="paper-qr-image" alt="QR autonome, texte de commande embarqué" src="${url}"><p>QR autonome prêt · ${e(res.headers.get('X-Framatex-Payload-Bytes')||'')} octets. Testez le scan avant impression.</p><a class="secondary" href="${url}" download="passeport-commande.png">Télécharger le QR PNG</a>`;overlay.querySelector('#autonomous-result').textContent='QR généré sans troncature.'}catch(err){showErr(err)}};
+  overlay.querySelector('#autonomous-pdf').onclick=async()=>{try{await download(`/api/launches/${encodeURIComponent(d.id)}/autonomous-passport.pdf`,'passeport-commande.pdf')}catch(err){showErr(err)}};
+ }catch(err){showErr(err)}
 }
 async function paperQR(){
  try{

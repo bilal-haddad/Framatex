@@ -148,6 +148,47 @@ def test_qr_unusable_on_phone_is_reported_plainly_and_network_label_is_clean(cli
     assert client.get(f'/api/launches/{lid}/paper-link').json()['url'].startswith('http://192.168.1.20:8010/')
 
 
+def test_autonomous_passport_contains_selected_readable_fields_and_roundtrips(client):
+    import io
+    import zxingcpp
+    from PIL import Image
+    lid=launch(client)
+    # Persist recognizable business data through the existing order-sheet API.
+    saved=client.patch(f'/api/launches/{lid}/sheet',json={
+        'name':'Commande Test QR','order_ref':'FT-QR-2026','client_name':'Atlas Textile',
+        'orli_ref':'OR-778','article':'Veste modèle A','description':'Veste coton bleu',
+        'quantity':120,'quantity_launched':60,'desired_date':'2026-12-20'
+    },headers=H)
+    assert saved.status_code==200,saved.text
+    options=client.get(f'/api/launches/{lid}/autonomous-passport/options')
+    assert options.status_code==200
+    fields=[row['key'] for row in options.json()['fields'] if row['default'] and row['available']]
+    qr=client.post(f'/api/launches/{lid}/autonomous-passport/qr.png',json={'fields':fields},headers=H)
+    assert qr.status_code==200,qr.text
+    decoded=zxingcpp.read_barcode(Image.open(io.BytesIO(qr.content)))
+    assert decoded and decoded.text.startswith('FRAMATEX | PASSEPORT COMMANDE')
+    for expected in ('FT-QR-2026','Atlas Textile','Veste modèle A','120'):
+        assert expected in decoded.text
+    assert 'http://' not in decoded.text and 'https://' not in decoded.text and '{' not in decoded.text
+    # Explicitly omit a selected business field; the QR must reflect exactly the selection.
+    small=client.post(f'/api/launches/{lid}/autonomous-passport/qr.png',json={'fields':['order_ref']},headers=H)
+    small_decoded=zxingcpp.read_barcode(Image.open(io.BytesIO(small.content)))
+    assert small_decoded and 'FT-QR-2026' in small_decoded.text and 'Atlas Textile' not in small_decoded.text
+    pdf=client.post(f'/api/launches/{lid}/autonomous-passport.pdf',json={'fields':['order_ref','article']},headers=H)
+    assert pdf.status_code==200 and pdf.content.startswith(b'%PDF-')
+
+
+def test_autonomous_passport_never_silently_truncates_and_keeps_dynamic_qr(client):
+    lid=launch(client)
+    dynamic=client.get(f'/api/launches/{lid}/paper-qr.png')
+    assert dynamic.status_code==200
+    too_long='x'*1200
+    from app.paper_routes import _passport_text
+    with pytest.raises(Exception) as error:
+        _passport_text({'name':too_long},['name'],'2026-12-08T00:00:00+00:00','r1')
+    assert getattr(error.value,'status_code',None)==413
+
+
 def test_order_passport_is_never_cached_and_unknown_or_forbidden_is_explicit(client):
     """Le passeport est rechargé à chaque ouverture ; un UUID inconnu et un dossier interdit renvoient des
     statuts distincts que l'interface traduit en messages (404 introuvable, 403 non autorisé)."""
