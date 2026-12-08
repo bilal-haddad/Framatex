@@ -19,6 +19,36 @@ assert(source.includes('paper-offline-print'));
 assert(source.includes('QR dynamique sécurisé'));
 const businessMemory=fs.readFileSync('static/business-memory.js','utf8');
 assert(businessMemory.includes("addEventListener('click',paperSavedQR)"), 'le bouton principal ouvre le QR autonome enregistré');
+async function paperUiScenario(savedValue, canGenerate, method) {
+  let rendered='';
+  const response={saved:savedValue.saved,can_generate:canGenerate,launch_id:valid,...savedValue};
+  const options={can_generate:canGenerate,revision:'2026-12-08T00:00:00Z',saved_fields:savedValue.fields||[],fields:[{key:'order_ref',label:'Commande',value:'FT-1',available:true,default:true}]};
+  const scenario={console,state:{detail:{id:valid}},e:String,niceDate:String,api:async path=>path.endsWith('/saved')?response:options,
+    modal:(title,html)=>{rendered=html},closeModal(){},showErr(error){throw error},
+    overlay:{querySelector(selector){const id=selector.slice(1);if(!rendered.includes(`id="${id}"`))return null;return {addEventListener(){},set onclick(_handler){}}},querySelectorAll(){return []}},
+    window:{open(){return null}},FileReader:function(){}};
+  vm.createContext(scenario);
+  vm.runInContext(source,scenario);
+  await vm.runInContext(method==='options'?'paperAutonomous()':'paperSavedQR()',scenario);
+  return rendered;
+}
+(async()=>{
+  // Four role/state combinations: administrator can create/update; read-only technician can only view a saved QR.
+  const adminEmpty=await paperUiScenario({saved:false},true,'saved');
+  assert(adminEmpty.includes('Générer et enregistrer le QR'));
+  const technicianEmpty=await paperUiScenario({saved:false},false,'saved');
+  assert(technicianEmpty.includes('Aucun QR autonome n’a encore été enregistré'));
+  assert(!technicianEmpty.includes('autonomous-generate')&&!technicianEmpty.includes('autonomous-pdf'));
+  const adminSaved=await paperUiScenario({saved:true,fields:['order_ref'],generated_at:'2026-12-08T00:00:00Z',fingerprint:'abc',stale:false,payload:'FT-1',png_url:'/qr.png',pdf_url:'/qr.pdf'},true,'saved');
+  assert(adminSaved.includes('paper-offline-refresh')&&adminSaved.includes('Télécharger le QR PNG'));
+  const technicianSaved=await paperUiScenario({saved:true,fields:['order_ref'],generated_at:'2026-12-08T00:00:00Z',fingerprint:'abc',stale:false,payload:'FT-1',png_url:'/qr.png',pdf_url:'/qr.pdf'},false,'saved');
+  assert(!technicianSaved.includes('paper-offline-refresh'));
+  assert(technicianSaved.includes('Télécharger le QR PNG')&&technicianSaved.includes('paper-offline-print'));
+  const technicianOptions=await paperUiScenario({saved:false},false,'options');
+  assert(technicianOptions.includes('type="checkbox"')&&technicianOptions.includes('disabled'));
+  assert(!technicianOptions.includes('id="autonomous-generate"')&&!technicianOptions.includes('id="autonomous-pdf"'));
+  console.log('Passeport QR : admin/technicien, QR présent/absent, droits et fenêtre sans erreur OK');
+})().catch(error=>{console.error(error);process.exitCode=1});
 // Messages compréhensibles pour un QR introuvable / non autorisé (jamais l'écran précédent).
 let mounted='';const problemCtx={console,mount:h=>{mounted=h},e:v=>String(v),navigate:()=>{},app:{querySelector:()=>({addEventListener(){},set onclick(f){}})}};
 vm.createContext(problemCtx);vm.runInContext(source,problemCtx);

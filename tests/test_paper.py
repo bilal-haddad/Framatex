@@ -241,6 +241,46 @@ def test_saved_autonomous_passport_requires_auth_and_launch_access(client):
     assert client.get(f'/api/launches/{lid}/autonomous-passport/saved').status_code == 401
 
 
+def test_readonly_technician_can_consult_saved_global_qr_but_cannot_change_it(client):
+    from app.models import Launch, LaunchMember
+    lid = launch(client)
+    fields = ['order_ref', 'client_name']
+    generated = client.post(f'/api/launches/{lid}/autonomous-passport/qr.png', json={'fields': fields}, headers=H)
+    assert generated.status_code == 200
+    with SessionLocal() as db:
+        target = db.query(User).filter_by(email='reception@paper.local').one()
+        admin = db.query(User).filter_by(email='admin@paper.local').one()
+        db.get(Launch, lid).restricted = True
+        db.add(LaunchMember(launch_id=lid, user_id=target.id, granted_by=admin.id))
+        db.commit()
+    client.post('/api/auth/logout', headers=H)
+    login(client, 'reception@paper.local')
+    saved = client.get(f'/api/launches/{lid}/autonomous-passport/saved')
+    assert saved.status_code == 200 and saved.json()['saved'] and saved.json()['can_generate'] is False
+    assert client.get(saved.json()['png_url']).status_code == 200
+    assert client.get(saved.json()['pdf_url']).status_code == 200
+    options = client.get(f'/api/launches/{lid}/autonomous-passport/options')
+    assert options.status_code == 200 and options.json()['can_generate'] is False
+    denied = client.post(f'/api/launches/{lid}/autonomous-passport/qr.png', json={'fields': ['order_ref']}, headers=H)
+    assert denied.status_code == 403
+
+
+def test_readonly_technician_without_saved_global_qr_gets_clear_empty_state(client):
+    from app.models import Launch, LaunchMember
+    lid = launch(client)
+    with SessionLocal() as db:
+        target = db.query(User).filter_by(email='reception@paper.local').one()
+        admin = db.query(User).filter_by(email='admin@paper.local').one()
+        db.get(Launch, lid).restricted = True
+        db.add(LaunchMember(launch_id=lid, user_id=target.id, granted_by=admin.id))
+        db.commit()
+    client.post('/api/auth/logout', headers=H)
+    login(client, 'reception@paper.local')
+    response = client.get(f'/api/launches/{lid}/autonomous-passport/saved')
+    assert response.status_code == 200
+    assert response.json() == {'saved': False, 'launch_id': lid, 'can_generate': False}
+
+
 def test_order_passport_is_never_cached_and_unknown_or_forbidden_is_explicit(client):
     """Le passeport est rechargé à chaque ouverture ; un UUID inconnu et un dossier interdit renvoient des
     statuts distincts que l'interface traduit en messages (404 introuvable, 403 non autorisé)."""

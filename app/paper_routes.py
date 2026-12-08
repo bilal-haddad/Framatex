@@ -206,12 +206,15 @@ def autonomous_options(launch_id: str, user: User = Depends(get_current_user), d
 
 @router.get("/api/launches/{launch_id}/autonomous-passport/saved")
 def autonomous_saved(launch_id: str, user: User = Depends(get_current_user), db: Session = Depends(get_db)):
+    _, _, _, _, _, permitted = _context()
     launch, saved, stale = _saved_passport(launch_id, user, db)
     if saved is None:
-        return {"saved": False, "launch_id": launch_id}
+        return {"saved": False, "launch_id": launch_id,
+                "can_generate": permitted(user, "launch.update")}
     return {"saved": True, "launch_id": launch_id, "fields": json.loads(saved.fields_json),
             "payload": saved.payload, "generated_at": saved.generated_at.isoformat(),
             "fingerprint": saved.data_fingerprint, "stale": stale,
+            "can_generate": permitted(user, "launch.update"),
             "png_url": f"/api/launches/{launch_id}/autonomous-passport/saved.png",
             "pdf_url": f"/api/launches/{launch_id}/autonomous-passport/saved.pdf"}
 
