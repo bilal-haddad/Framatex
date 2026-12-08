@@ -18,6 +18,22 @@ def pdf(text):
     doc = fitz.open(); doc.new_page().insert_text((72, 90), text, fontsize=14)
     return doc.tobytes()
 
+def choose_relationship(page, preferred='new_document'):
+    """Choisit explicitement le traitement du rapprochement proposé.
+
+    Un fichier strictement identique (même SHA-256 dans la commande) ne peut
+    être que conservé comme doublon justifié : jamais de nouvelle version ni
+    de nouveau document implicites.
+    """
+    if not page.locator('#du-relationship-action').count():
+        return
+    options = page.locator('#du-relationship-action option').evaluate_all('nodes => nodes.map(n => n.value)')
+    if preferred in options:
+        page.select_option('#du-relationship-action', preferred)
+    else:
+        page.select_option('#du-relationship-action', 'keep_duplicate')
+        page.fill('#du-relationship-note', 'Copie identique conservée volontairement pour la recette.')
+
 
 def main():
     parser = argparse.ArgumentParser()
@@ -124,8 +140,7 @@ def run(base, pw, out, restart):
             page.locator('#ops-file').set_input_files({'name': f'{title}.pdf', 'mimeType': 'application/pdf', 'buffer': data})
             expect(page.locator('#ops-analysis')).not_to_be_empty()
             page.fill('#ops-type', 'Autre'); page.fill('#ops-title', title)
-            if page.locator('#du-relationship-action').count():
-                page.select_option('#du-relationship-action', 'new_document')
+            choose_relationship(page)
             if page.locator('#du-confirm-type').count():
                 page.check('#du-confirm-type')
             with page.expect_response(lambda r: r.url.endswith('/publish')) as published:
@@ -246,8 +261,7 @@ def run(base, pw, out, restart):
         row.get_by_role('button', name='Déposer').click()
         page.locator('#ops-file').set_input_files({'name': 'fiche-emploi.pdf', 'mimeType': 'application/pdf', 'buffer': pdf(f'FICHE D EMPLOI {tag}')})
         expect(page.locator('#ops-analysis')).not_to_be_empty()
-        if page.locator('#du-relationship-action').count():
-            page.select_option('#du-relationship-action', 'new_document')
+        choose_relationship(page)
         if page.locator('#du-confirm-type').count():
             page.check('#du-confirm-type')
         page.click('#ops-upload-form [type=submit]')
@@ -308,8 +322,7 @@ def run(base, pw, out, restart):
         for _ in range(2):
             expect(page.locator('#ops-analysis')).to_contain_text('Document complémentaire facultatif')
             expect(page.locator('#du-confirm-type')).to_have_count(0)
-            if page.locator('#du-relationship-action').count():
-                page.select_option('#du-relationship-action', 'new_document')
+            choose_relationship(page)
             with page.expect_response(lambda r: r.url.endswith('/publish')) as published:
                 page.click('#ops-upload-form [type=submit]')
             assert published.value.status == 201 and published.value.json()['doc_type'] == 'Document complémentaire'
