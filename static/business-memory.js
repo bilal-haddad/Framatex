@@ -195,7 +195,7 @@ djHeader=function(){
 };
 const bmOriginalBind=djBind;
 djBind=function(){
- bmOriginalBind();app.querySelector('#bm-qr')?.addEventListener('click',paperQR);
+ bmOriginalBind();app.querySelector('#bm-qr')?.addEventListener('click',paperSavedQR);
  bmBindContext(app);
  app.querySelector('#bm-link-partner')?.addEventListener('click',()=>bmLinkPartner(state.detail.id));
  app.querySelectorAll('[data-bm-unlink]').forEach(button=>button.onclick=async()=>{if(!window.confirm('Retirer cette association de la commande ? Les retours historiques seront conservés.'))return;try{await api(`/api/launches/${encodeURIComponent(state.detail.id)}/partners/${encodeURIComponent(button.dataset.bmUnlink)}`,{method:'DELETE'});toast('Association retirée ; la mémoire historique est conservée.');await openLaunch(state.detail.id,state.folder)}catch(error){showErr(error)}});

@@ -9,6 +9,7 @@ from __future__ import annotations
 import base64
 import hashlib
 import io
+import json
 import logging
 import os
 import textwrap
@@ -25,6 +26,7 @@ from sqlalchemy.orm import Session
 
 from .core import get_current_user, get_db
 from .models import DocumentVersion, User
+from .internal_models import AutonomousOrderPassport
 from .workflow_models import DocumentReview
 
 logger = logging.getLogger("framatex.paper")
@@ -98,6 +100,11 @@ def _autonomous_data(db, launch):
     return values
 
 
+def _passport_fingerprint(values):
+    canonical = json.dumps(values, ensure_ascii=False, sort_keys=True, separators=(",", ":"))
+    return hashlib.sha256(canonical.encode("utf-8")).hexdigest()
+
+
 def _passport_text(values, selected, generated_at, revision):
     lines = ["FRAMATEX | PASSEPORT COMMANDE", f"Généré : {generated_at}", f"Version des données : {revision}"]
     for key in selected:
@@ -142,15 +149,43 @@ def _autonomous(launch_id, fields, user, db):
     from .access import must_access
     launch = get_launch(db, launch_id); must_access(db, user, launch_id)
     values = _autonomous_data(db, launch)
+    fingerprint = _passport_fingerprint(values)
     selected = list(dict.fromkeys(fields))
     if any(key not in AUTONOMOUS_FIELDS for key in selected):
         raise HTTPException(422, "Champ non autorisé dans le passeport")
     generated_at = datetime.now(timezone.utc).isoformat(timespec="seconds")
-    revision = launch.updated_at.isoformat(timespec="seconds")
+    revision = fingerprint[:12]
     payload = _passport_text(values, selected, generated_at, revision)
     if len(payload.encode("utf-8")) > QR_TEXT_LIMIT:
         raise HTTPException(413, "QR trop dense pour une impression lisible; réduisez les champs sélectionnés.")
-    return payload, _qr_png(payload), launch.order_ref or launch.name
+    image = _qr_png(payload)
+    saved = db.get(AutonomousOrderPassport, launch_id)
+    if saved is None:
+        saved = AutonomousOrderPassport(launch_id=launch_id, fields_json=json.dumps(selected), payload=payload,
+                    png=image, data_fingerprint=fingerprint, generated_at=datetime.now(timezone.utc), generated_by=user.id)
+        db.add(saved)
+    else:
+        saved.fields_json = json.dumps(selected)
+        saved.payload = payload
+        saved.png = image
+        saved.data_fingerprint = fingerprint
+        saved.generated_at = datetime.now(timezone.utc)
+        saved.generated_by = user.id
+    db.commit()
+    return payload, image, launch.order_ref or launch.name
+
+
+def _saved_passport(launch_id, user, db):
+    _, _, get_launch, _, must, _ = _context()
+    must(user, "launch.read")
+    from .access import must_access
+    launch = get_launch(db, launch_id)
+    must_access(db, user, launch_id)
+    saved = db.get(AutonomousOrderPassport, launch_id)
+    if saved is None:
+        return launch, None, False
+    stale = _passport_fingerprint(_autonomous_data(db, launch)) != saved.data_fingerprint
+    return launch, saved, stale
 
 
 @router.get("/api/launches/{launch_id}/autonomous-passport/options")
@@ -159,10 +194,44 @@ def autonomous_options(launch_id: str, user: User = Depends(get_current_user), d
     from .access import must_access
     launch = get_launch(db, launch_id); must_access(db, user, launch_id)
     values = _autonomous_data(db, launch)
+    saved = db.get(AutonomousOrderPassport, launch_id)
     return {"fields": [{"key": key, "label": label, "value": values.get(key), "available": values.get(key) is not None,
                         "default": key in {"order_ref", "client_name", "orli_ref", "name", "article", "description", "quantity", "desired_date", "status"}}
                        for key, (label, _) in AUTONOMOUS_FIELDS.items()],
-            "revision": launch.updated_at.isoformat(), "notice": "Exclut les prix, coordonnées personnelles, secrets et documents. Vérifiez la sélection avant génération."}
+            "revision": launch.updated_at.isoformat(),
+            "saved_fields": json.loads(saved.fields_json) if saved else None,
+            "notice": "Exclut les prix, coordonnées personnelles, secrets et documents. Vérifiez la sélection avant génération."}
+
+
+@router.get("/api/launches/{launch_id}/autonomous-passport/saved")
+def autonomous_saved(launch_id: str, user: User = Depends(get_current_user), db: Session = Depends(get_db)):
+    launch, saved, stale = _saved_passport(launch_id, user, db)
+    if saved is None:
+        return {"saved": False, "launch_id": launch_id}
+    return {"saved": True, "launch_id": launch_id, "fields": json.loads(saved.fields_json),
+            "payload": saved.payload, "generated_at": saved.generated_at.isoformat(),
+            "fingerprint": saved.data_fingerprint, "stale": stale,
+            "png_url": f"/api/launches/{launch_id}/autonomous-passport/saved.png",
+            "pdf_url": f"/api/launches/{launch_id}/autonomous-passport/saved.pdf"}
+
+
+@router.get("/api/launches/{launch_id}/autonomous-passport/saved.png")
+def autonomous_saved_png(launch_id: str, user: User = Depends(get_current_user), db: Session = Depends(get_db)):
+    _, saved, _ = _saved_passport(launch_id, user, db)
+    if saved is None:
+        raise HTTPException(404, "Aucun QR autonome n’a été enregistré pour cette commande")
+    return Response(saved.png, media_type="image/png", headers={"Cache-Control": "private, no-store",
+                    "X-Content-Type-Options": "nosniff"})
+
+
+@router.get("/api/launches/{launch_id}/autonomous-passport/saved.pdf")
+def autonomous_saved_pdf(launch_id: str, user: User = Depends(get_current_user), db: Session = Depends(get_db)):
+    launch, saved, _ = _saved_passport(launch_id, user, db)
+    if saved is None:
+        raise HTTPException(404, "Aucun QR autonome n’a été enregistré pour cette commande")
+    data = _passport_pdf(saved.payload, launch.order_ref or launch.name, saved.png)
+    return Response(data, media_type="application/pdf", headers={"Cache-Control": "private, no-store",
+                    "Content-Disposition": 'attachment; filename="passeport-commande.pdf"'})
 
 
 @router.post("/api/launches/{launch_id}/autonomous-passport/qr.png")

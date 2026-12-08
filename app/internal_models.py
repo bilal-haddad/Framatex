@@ -2,7 +2,7 @@
 from __future__ import annotations
 
 from datetime import date, datetime
-from sqlalchemy import Boolean, Date, DateTime, ForeignKey, Integer, String, Text, UniqueConstraint, false
+from sqlalchemy import Boolean, Date, DateTime, ForeignKey, Integer, String, Text, UniqueConstraint, false, LargeBinary
 from sqlalchemy.orm import Mapped, mapped_column
 from .core import Base, utcnow
 from .models import uid
@@ -29,6 +29,18 @@ class LaunchOperations(Base):
     desired_date: Mapped[date | None] = mapped_column(Date, nullable=True)
     client_order_ref: Mapped[str | None] = mapped_column(String(100), nullable=True, index=True)
     client_account_id: Mapped[str | None] = mapped_column(ForeignKey("client_accounts.id"), nullable=True, index=True)
+
+
+class AutonomousOrderPassport(Base):
+    """Latest explicitly selected offline QR for a launch; never a bearer credential."""
+    __tablename__ = "autonomous_order_passports"
+    launch_id: Mapped[str] = mapped_column(ForeignKey("launches.id", ondelete="CASCADE"), primary_key=True)
+    fields_json: Mapped[str] = mapped_column(Text)
+    payload: Mapped[str] = mapped_column(Text)
+    png: Mapped[bytes] = mapped_column(LargeBinary)
+    data_fingerprint: Mapped[str] = mapped_column(String(64))
+    generated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+    generated_by: Mapped[str] = mapped_column(ForeignKey("users.id"))
 
 
 class InternalComment(Base):

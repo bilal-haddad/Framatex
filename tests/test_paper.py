@@ -189,6 +189,53 @@ def test_autonomous_passport_never_silently_truncates_and_keeps_dynamic_qr(clien
     assert getattr(error.value,'status_code',None)==413
 
 
+def test_saved_autonomous_passport_persists_refreshes_and_is_used_by_primary_flow(client):
+    import io
+    import zxingcpp
+    from PIL import Image
+    lid = launch(client)
+    client.patch(f'/api/launches/{lid}/sheet', json={
+        'order_ref': 'FT-PERSIST-01', 'client_name': 'Atlas Textile', 'article': 'Veste A', 'quantity': 42,
+    }, headers=H)
+    fields = ['order_ref', 'client_name', 'article', 'quantity']
+    created = client.post(f'/api/launches/{lid}/autonomous-passport/qr.png', json={'fields': fields}, headers=H)
+    assert created.status_code == 200, created.text
+    first = client.get(f'/api/launches/{lid}/autonomous-passport/saved').json()
+    assert first['saved'] and first['fields'] == fields and not first['stale']
+    assert 'FT-PERSIST-01' in first['payload'] and 'Atlas Textile' in first['payload']
+    saved_png = client.get(first['png_url'])
+    assert saved_png.status_code == 200 and saved_png.content == created.content
+    decoded = zxingcpp.read_barcode(Image.open(io.BytesIO(saved_png.content)))
+    assert decoded and decoded.text == first['payload']
+    # Stored artifacts remain available after a real session logout/login cycle.
+    client.post('/api/auth/logout', headers=H)
+    login(client, 'admin@paper.local')
+    after_login = client.get(f'/api/launches/{lid}/autonomous-passport/saved').json()
+    assert after_login['saved'] and after_login['payload'] == first['payload']
+    assert client.get(after_login['pdf_url']).content.startswith(b'%PDF-')
+    # Existing QR immediately reports stale after business data changes, without changing the QR itself.
+    client.patch(f'/api/launches/{lid}/sheet', json={'article': 'Veste B'}, headers=H)
+    stale = client.get(f'/api/launches/{lid}/autonomous-passport/saved').json()
+    assert stale['saved'] and stale['stale'] and stale['payload'] == first['payload']
+    refreshed = client.post(f'/api/launches/{lid}/autonomous-passport/qr.png', json={'fields': fields}, headers=H)
+    assert refreshed.status_code == 200
+    latest = client.get(f'/api/launches/{lid}/autonomous-passport/saved').json()
+    assert not latest['stale'] and latest['payload'] != first['payload'] and 'Veste B' in latest['payload']
+
+
+def test_saved_autonomous_passport_requires_auth_and_launch_access(client):
+    lid = launch(client)
+    login(client, 'reception@paper.local')
+    # Permission to read a launch is insufficient to view an admin-selected offline payload.
+    assert client.get(f'/api/launches/{lid}/autonomous-passport/saved').status_code in (403, 404)
+    client.post('/api/auth/logout', headers=H)
+    login(client, 'admin@paper.local')
+    assert client.get(f'/api/launches/{lid}/autonomous-passport/saved').json()['saved'] is False
+    assert client.get(f'/api/launches/{lid}/autonomous-passport/saved.png').status_code == 404
+    client.post('/api/auth/logout', headers=H)
+    assert client.get(f'/api/launches/{lid}/autonomous-passport/saved').status_code == 401
+
+
 def test_order_passport_is_never_cached_and_unknown_or_forbidden_is_explicit(client):
     """Le passeport est rechargé à chaque ouverture ; un UUID inconnu et un dossier interdit renvoient des
     statuts distincts que l'interface traduit en messages (404 introuvable, 403 non autorisé)."""

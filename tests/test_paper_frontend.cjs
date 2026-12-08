@@ -11,6 +11,14 @@ const html=vm.runInContext(`(()=>{state={detail:{id:'${valid}',folders:[{can_rea
 assert(html.includes('papier') && html.includes('Intégrité de la version') && !/passeport/i.test(html));
 assert(html.includes('data-paper-version="v1"'));
 assert(source.includes('order-passport'));
+assert(source.includes('async function paperSavedQR()'));
+assert(source.includes('/autonomous-passport/saved`'));
+assert(source.includes('Actualiser le QR'));
+assert(source.includes('Télécharger le QR PNG') || source.includes('passeport-commande.png'));
+assert(source.includes('paper-offline-print'));
+assert(source.includes('QR dynamique sécurisé'));
+const businessMemory=fs.readFileSync('static/business-memory.js','utf8');
+assert(businessMemory.includes("addEventListener('click',paperSavedQR)"), 'le bouton principal ouvre le QR autonome enregistré');
 // Messages compréhensibles pour un QR introuvable / non autorisé (jamais l'écran précédent).
 let mounted='';const problemCtx={console,mount:h=>{mounted=h},e:v=>String(v),navigate:()=>{},app:{querySelector:()=>({addEventListener(){},set onclick(f){}})}};
 vm.createContext(problemCtx);vm.runInContext(source,problemCtx);
