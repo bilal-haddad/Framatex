@@ -72,6 +72,13 @@ def test_landing_motion_assets_are_versioned_and_not_cached():
 def test_landing_premium_navigation_and_real_team_photo():
     with TestClient(app) as client:
         html = client.get('/').text
+        landing_js = client.get('/assets/landing/landing.js?v=landing-premium-1').text
+        landing_css = client.get('/assets/landing/landing.css?v=landing-premium-1').text
+        # Keep the observed figure's geometry unclipped. Its photo is masked as a
+        # child; otherwise IntersectionObserver reports a zero intersection ratio.
+        assert '.team-media.reveal.is-pending picture' in landing_css
+        assert '.team-media.reveal.is-pending { clip-path:' not in landing_css
+        assert 'pendingReveals' in landing_js and 'revealVisibleOrPassed' in landing_js
         assert 'class="site-header" data-header' in html
         # Partenariat : les trois photographies officielles de la signature (11 février 2026), locales.
         assert 'data-carousel' in html and '11 février 2026' in html and 'partnership-carousel.js' in html

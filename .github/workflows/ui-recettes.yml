@@ -61,6 +61,8 @@ jobs:
         run: python scripts/qa_platform_review.py --output data/ci/qa-platform
       - name: Interfaces sans mention technique (landing, FRAMATEX, administration, Client)
         run: python scripts/validate_professional_ui.py --output data/ci/professional-ui
+      - name: Photos de la landing (cache vide, réseau ralenti, premier défilement)
+        run: python scripts/validate_landing_images.py --output data/ci/landing-images
       - name: Accès réseau privé HTTPS (mDNS, certificat, QR, téléphone émulé)
         run: |
           ip=$(hostname -I | tr ' ' '\n' | grep -E '^(10\.|192\.168\.|172\.(1[6-9]|2[0-9]|3[01])\.)' | head -1)

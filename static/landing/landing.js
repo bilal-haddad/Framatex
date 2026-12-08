@@ -89,7 +89,8 @@
 
   function startMotion() {
     var disposers = [], observers = [], frame = 0, last = 0, scrollDirty = true, layoutDirty = true;
-    var visible = new Set(), counters = [], properties = new Map();
+    var visible = new Set(), counters = [], properties = new Map(), pendingReveals = new Set();
+    var reveal = null;
     var hero = document.querySelector('[data-hero]');
     var chain = document.querySelector('[data-steps]');
     var stages = chain ? Array.from(chain.querySelectorAll('.step')) : [];
@@ -120,8 +121,26 @@
       heroState.bounds = null;
       cardStates.forEach(function (state) { state.bounds = null; });
     }
-    function scroll() { invalidateBounds(); scrollDirty = true; schedule(); }
-    function resize() { invalidateBounds(); layoutDirty = scrollDirty = true; schedule(); }
+    function revealTarget(el) {
+      if (!pendingReveals.has(el)) return;
+      pendingReveals.delete(el);
+      el.classList.remove('is-pending'); el.classList.add('is-revealed', 'is-entering');
+      if (el.hasAttribute('data-count')) counters.push({ el: el, target: Number(el.dataset.count), start: 0 });
+      if (reveal) reveal.unobserve(el);
+      schedule();
+    }
+    // A large/fast scroll can move a target from below the viewport to above it
+    // between observer deliveries. Reveal crossed targets so they cannot stay
+    // hidden forever after their one chance to intersect has passed.
+    function revealVisibleOrPassed() {
+      pendingReveals.forEach(function (el) {
+        var rect = el.getBoundingClientRect();
+        var visibleHeight = Math.max(0, Math.min(rect.bottom, window.innerHeight) - Math.max(rect.top, 0));
+        if (rect.bottom <= 0 || visibleHeight >= Math.min(rect.height, window.innerHeight) * .08) revealTarget(el);
+      });
+    }
+    function scroll() { invalidateBounds(); scrollDirty = true; revealVisibleOrPassed(); schedule(); }
+    function resize() { invalidateBounds(); layoutDirty = scrollDirty = true; revealVisibleOrPassed(); schedule(); }
     function input(state, evt) {
       if (!canTilt() || evt.pointerType === 'touch') return;
       if (!state.bounds) state.bounds = state.el.getBoundingClientRect(); // once on entry, not per move
@@ -312,13 +331,10 @@
       [hero, chain].concat(photos.map(function (x) { return x.el; }), cardStates.map(function (x) { return x.el; }), zoomers)
         .filter(Boolean).forEach(function (el) { view.observe(el); });
       observers.push(view);
-      var reveal = new IntersectionObserver(function (entries) {
+      reveal = new IntersectionObserver(function (entries) {
         entries.forEach(function (entry) {
           if (!entry.isIntersecting) return;
-          var el = entry.target;
-          el.classList.remove('is-pending'); el.classList.add('is-revealed', 'is-entering');
-          if (el.hasAttribute('data-count')) counters.push({ el: el, target: Number(el.dataset.count), start: 0 });
-          reveal.unobserve(el); schedule();
+          revealTarget(entry.target);
         });
       }, { threshold: .08, rootMargin: '0px 0px -6% 0px' });
       document.querySelectorAll('.reveal:not(.step), [data-draw], [data-count]').forEach(function (el, index) {
@@ -328,6 +344,7 @@
           el.classList.add('is-pending');
           set(el, '--reveal-delay', (el.matches('.solution-body, .partnership-media') ? .12 : el.matches('.section-head') ? 0 : .04) + 's');
         }
+        pendingReveals.add(el);
         reveal.observe(el);
       });
       stages.forEach(function (stage) { if (chain.getBoundingClientRect().top >= window.innerHeight) stage.classList.add('is-pending'); });

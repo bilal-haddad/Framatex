@@ -934,9 +934,13 @@ a.topbar-item:hover, a.topbar-item:focus-visible { color: #fff; text-decoration:
 .lp.motion-enabled .section-head.reveal.is-revealed h2 { clip-path: inset(0 0 -12% 0); transform: none; transition: clip-path .9s cubic-bezier(.65, 0, .35, 1) .08s, transform .9s var(--ease) .08s; }
 .lp.motion-enabled .reveal.is-pending .eyebrow::before { transform: scaleX(0); }
 .lp.motion-enabled .reveal.is-revealed .eyebrow::before { transform: scaleX(1); transform-origin: left; transition: transform .7s var(--ease); }
-/* Images : masque latéral, l'image suit le texte */
-.lp.motion-enabled .team-media.reveal.is-pending { clip-path: inset(0 100% 0 0); }
-.lp.motion-enabled .team-media.reveal.is-revealed { clip-path: inset(0); transition: clip-path 1.1s cubic-bezier(.65, 0, .35, 1), opacity .9s var(--ease); }
+/* L'observateur mesure .team-media : masquer l'image enfant évite de réduire
+   sa propre surface d'intersection à zéro et de bloquer sa révélation. */
+.team-media picture { display: block; }
+.lp.motion-enabled .team-media picture { clip-path: inset(0); transition: clip-path 1.1s cubic-bezier(.65, 0, .35, 1); }
+.lp.motion-enabled .team-media.reveal.is-pending picture { clip-path: inset(0 100% 0 0); }
+.lp.motion-enabled .team-media.reveal.is-revealed { transition: opacity .9s var(--ease); }
+.lp.motion-enabled .team-media.reveal.is-revealed picture { clip-path: inset(0); }
 .lp.motion-enabled .team-body.reveal.is-revealed { transition-delay: .18s; }
 /* Cartes savoir-faire et chiffres : décalages légers */
 .lp.motion-enabled .craft-grid.reveal.is-pending { opacity: 1; transform: none; filter: none; }
