@@ -13,12 +13,14 @@ contradiction, le document de référence l'emporte.
 | Première installation web (`/setup`) | [FIRST_INSTALL.md](FIRST_INSTALL.md) |
 | Sauvegarde, vérification, restauration | [BACKUP_RESTORE_LOCAL.md](BACKUP_RESTORE_LOCAL.md) |
 | Recette mobile, QR et « Intégrité de la version » | [MOBILE_QR_ORDER_PASSPORT.md](MOBILE_QR_ORDER_PASSPORT.md) |
-| Nom local lisible (`framatex.local`, facultatif) | [LOCAL_NAME.md](LOCAL_NAME.md) |
+| **Accès ordinateur + iPhone (Wi-Fi privé, HTTPS, `framatex.local`)** | [MOBILE_ACCESS.md](MOBILE_ACCESS.md) |
+| Nom local lisible : étude | [LOCAL_NAME.md](LOCAL_NAME.md) |
 | Options de production (non décidées) | [PRODUCTION_ARCHITECTURE.md](PRODUCTION_ARCHITECTURE.md) |
 | Email (Windows, dépannage) | [EMAIL_CONFIGURATION_WINDOWS.md](EMAIL_CONFIGURATION_WINDOWS.md), [EMAIL_TROUBLESHOOTING.md](EMAIL_TROUBLESHOOTING.md) |
 | Workflow Client | [CLIENT_WORKFLOW.md](CLIENT_WORKFLOW.md) |
 | Gestion des accès | [ACCESS_MANAGEMENT_REPORT.md](ACCESS_MANAGEMENT_REPORT.md) |
-| Corrections de stabilité (ce lot) et réévaluation de l'audit | [INDUSTRIAL_STABILITY_REPORT.md](INDUSTRIAL_STABILITY_REPORT.md) |
+| Consolidation stable | [FINAL_STABLE_CONSOLIDATION_REPORT.md](FINAL_STABLE_CONSOLIDATION_REPORT.md) |
+| Accès mobile et nettoyage de l'interface (ce lot) | [MOBILE_PROFESSIONAL_CLEANUP_REPORT.md](MOBILE_PROFESSIONAL_CLEANUP_REPORT.md) |
 
 ## Recettes automatisées
 

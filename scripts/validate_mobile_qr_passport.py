@@ -134,7 +134,7 @@ def main():
         admin, ids = seed(base, password)
         link = admin.get(f'/api/launches/{ids[0]}/paper-link').json()
         checks.append(('API', 'adresse encodée cohérente (portée locale signalée hors réseau)',
-                       link['url'].endswith(f'/espace-framatex#/passport/{ids[0]}') and (link['scope'] == 'network' or bool(link['warning'])),
+                       link['url'].endswith(f'/espace-framatex#/passport/{ids[0]}') and (link['scope'] == 'network') == link['mobile_ready'],
                        {'url': link['url'], 'scope': link['scope']}))
         browser = pw.chromium.launch(executable_path=shutil.which('chromium') or shutil.which('google-chrome'), headless=True)
         try:

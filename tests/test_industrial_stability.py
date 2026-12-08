@@ -53,7 +53,7 @@ def test_pilot_feedback_tool_hidden_unless_explicitly_enabled(admin, monkeypatch
     monkeypatch.setenv('FRAMATEX_PILOT_FEEDBACK', '1')
     assert admin.get('/api/auth/me').json()['features'] == {'pilot_feedback': True}
     source = open('static/app.js', encoding='utf-8').read()
-    assert "state.me.features?.pilot_feedback?[['pilot','clipboard','Recette pilote']]:[]" in source
+    assert "state.me.features?.pilot_feedback?[['pilot','clipboard','Signalements']]:[]" in source
 
 
 def test_history_module_is_loaded_last_and_never_grants_access():

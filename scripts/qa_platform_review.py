@@ -927,7 +927,7 @@ def run_checks(qa, base, password, ids, tmp):
         # Format actuel : passeport mobile ; la portée de l'adresse est signalée (locale sur ce poste de recette).
         link = admin.get(f'/api/launches/{B}/paper-link').json()
         assert link['url'].endswith(f'/espace-framatex#/passport/{B}'), link
-        assert link['scope'] in ('local', 'network') and (link['scope'] == 'network' or link['warning']), link
+        assert link['scope'] in ('local', 'network') and (link['scope'] == 'network') == link['mobile_ready'], link
         assert admin.get(f'/api/launches/{B}/paper-qr.png').headers['content-type'] == 'image/png'
         # Les étiquettes déjà imprimées (ancien format /#/launch/<id>) restent redirigées vers l'Espace FRAMATEX.
         landing = admin.get('/assets/landing/landing-redirect.js').text

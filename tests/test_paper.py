@@ -1,5 +1,6 @@
 """Version 0.6 — QR paper bridge and version-specific integrity passport."""
 import os
+import re
 import tempfile
 from pathlib import Path
 
@@ -47,7 +48,7 @@ def upload(c,lid,folder='jaune',name='fiche.txt',content=b'original'):
     return r.json()
 
 
-def test_qr_is_scannable_label_not_authentication(client):
+def test_qr_is_scannable_label_not_authentication(client, monkeypatch):
     lid=launch(client)
     result=client.get(f'/api/launches/{lid}/paper-link')
     assert result.status_code==200
@@ -56,8 +57,10 @@ def test_qr_is_scannable_label_not_authentication(client):
     pic=client.get(f'/api/launches/{lid}/paper-qr.png')
     assert pic.status_code==200 and pic.content.startswith(b'\x89PNG\r\n\x1a\n')
     assert pic.headers['cache-control']=='private, no-store'
+    monkeypatch.setenv('FRAMATEX_PUBLIC_BASE_URL','https://framatex.local')
     label=client.get(f'/api/launches/{lid}/paper-label')
-    assert label.status_code==200 and lid in label.text
+    # Étiquette : référence et nom de la commande, QR ; jamais l'identifiant interne ni l'URL.
+    assert label.status_code==200 and 'Lancement sans ORLI' in label.text and lid not in label.text
     assert 'data:image/png;base64' in label.text
     client.post('/api/auth/logout',headers=H)
     assert client.get(f'/api/launches/{lid}/paper-qr.png').status_code==401
@@ -123,22 +126,26 @@ def test_permission_filter_and_non_existing_passport(client):
     assert client.get('/api/launches/non-existing/paper-qr.png').status_code==404
 
 
-def test_qr_origin_scope_warns_for_loopback_and_accepts_private_network(client, monkeypatch):
-    """Cohérence de l'adresse encodée : une origine 127.0.0.1 est signalée comme locale (étiquette et API),
-    une origine du réseau privé est acceptée telle quelle, sans dépendre de l'en-tête Host."""
+def test_qr_unusable_on_phone_is_reported_plainly_and_network_label_is_clean(client, monkeypatch):
+    """Adresse du poste seul (127.0.0.1) : QR déclaré indisponible sur téléphone, sans détail technique
+    (ni adresse, ni script, ni variable). Adresse du réseau privé : QR et étiquette propres, sans URL ni UUID,
+    indépendamment de l'en-tête Host."""
     lid = launch(client)
     local = client.get(f'/api/launches/{lid}/paper-link').json()
-    assert local['scope'] == 'local' and local['origin'] == 'http://127.0.0.1:8000'
-    assert 'ordinateur qui héberge FRAMATEX' in local['warning']
+    assert local['scope'] == 'local' and local['mobile_ready'] is False and 'warning' not in local
     label = client.get(f'/api/launches/{lid}/paper-label').text
-    assert 'Adresse locale' in label
-    monkeypatch.setenv('FRAMATEX_PUBLIC_BASE_URL', 'http://192.168.1.20:8010')
+    assert 'QR code indisponible sur téléphone' in label and 'base64' not in label
+    for technical in ('127.0.0.1', 'FRAMATEX_', '.cmd', 'Adresse locale', 'recette', lid):
+        assert technical not in label, technical
+    monkeypatch.setenv('FRAMATEX_PUBLIC_BASE_URL', 'https://framatex.local')
     lan = client.get(f'/api/launches/{lid}/paper-link', headers={'host': 'evil.invalid'}).json()
-    assert lan['scope'] == 'network' and lan['warning'] is None
-    assert lan['url'] == f'http://192.168.1.20:8010/espace-framatex#/passport/{lid}'
-    assert 'Adresse locale' not in client.get(f'/api/launches/{lid}/paper-label').text
-    monkeypatch.setenv('FRAMATEX_PUBLIC_BASE_URL', 'http://framatex.local:8010')
-    assert client.get(f'/api/launches/{lid}/paper-link').json()['scope'] == 'network'
+    assert lan['scope'] == 'network' and lan['mobile_ready'] is True
+    assert lan['url'] == f'https://framatex.local/espace-framatex#/passport/{lid}'
+    label = client.get(f'/api/launches/{lid}/paper-label').text
+    visible = re.sub(r'data:image/png;base64,[A-Za-z0-9+/=]+', '', label)
+    assert 'base64' in label and 'passeport numérique' in label and 'http' not in visible and lid not in visible
+    monkeypatch.setenv('FRAMATEX_PUBLIC_BASE_URL', 'http://192.168.1.20:8010')
+    assert client.get(f'/api/launches/{lid}/paper-link').json()['url'].startswith('http://192.168.1.20:8010/')
 
 
 def test_order_passport_is_never_cached_and_unknown_or_forbidden_is_explicit(client):

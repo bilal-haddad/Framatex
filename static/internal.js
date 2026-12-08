@@ -117,7 +117,7 @@ async function operationsSearch(){
 
 // --- Présentation lisible (aucune logique métier) -----------------------------
 const OPS_AUDIT_LABELS={'session.login':'Connexion','session.logout':'Déconnexion','user.create':'Création d’utilisateur','role.create':'Création de rôle',
- 'launch.create':'Création de dossier','launch.update':'Modification de dossier','launch.operations.update':'Suivi métier modifié','demo.launch.create':'Dossier de démonstration créé',
+ 'launch.create':'Création de dossier','launch.update':'Modification de dossier','launch.operations.update':'Suivi métier modifié','demo.launch.create':'Dossier d’exemple créé',
  'launch.access.grant':'Accès accordé','launch.access.revoke':'Accès retiré','launch.access.mode':'Mode d’accès modifié',
  'document.upload':'Dépôt de document','document.version.add':'Nouvelle version','document.delete':'Suppression de document','document.version.delete':'Suppression de version','document.restore':'Restauration de document','document.version.restore':'Restauration de version','document.download':'Téléchargement','document.comment':'Commentaire interne','document.review':'Décision documentaire',
  'completeness.validate':'Pièce validée','completeness.exception.set':'Exception de complétude','completeness.context.update':'Étape de complétude modifiée','completeness.profile.create':'Profil de complétude créé','completeness.rule.create':'Règle de complétude créée','completeness.rule.update':'Règle de complétude modifiée',

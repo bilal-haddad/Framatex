@@ -9,6 +9,7 @@ from __future__ import annotations
 import base64
 import hashlib
 import io
+import logging
 import os
 from datetime import datetime, timezone
 from html import escape
@@ -24,6 +25,7 @@ from .core import get_current_user, get_db
 from .models import DocumentVersion, User
 from .workflow_models import DocumentReview
 
+logger = logging.getLogger("framatex.paper")
 router = APIRouter(tags=["0.6 — Papier et passeport"])
 
 
@@ -40,7 +42,8 @@ def _public_base_url() -> str:
     if (parsed.scheme not in {"http", "https"} or not parsed.hostname
             or parsed.username or parsed.password or parsed.query or parsed.fragment
             or parsed.path not in {"", "/"}):
-        raise HTTPException(503, "FRAMATEX_PUBLIC_BASE_URL doit être une origine HTTP(S) sans chemin")
+        logger.error("FRAMATEX_PUBLIC_BASE_URL invalide : origine HTTP(S) sans chemin attendue")
+        raise HTTPException(503, "Le QR code est momentanément indisponible.")
     return value
 
 
@@ -73,9 +76,10 @@ def paper_link(launch_id: str, user: User = Depends(get_current_user), db: Sessi
     operations = db.get(LaunchOperations, launch_id)
     base = _public_base_url()
     scope = _origin_scope(base)
-    warning = ("Ce QR ne fonctionne que sur l'ordinateur qui héberge FRAMATEX. Pour un téléphone, démarrez "
-               "la recette mobile (scripts\\start_mobile_test.cmd) ou définissez FRAMATEX_PUBLIC_BASE_URL "
-               "avec l'adresse du réseau privé, puis réimprimez l'étiquette.") if scope == "local" else None
+    if scope == "local":
+        # Détail technique réservé au journal du serveur (jamais affiché) : voir docs/MOBILE_ACCESS.md.
+        logger.warning("QR non utilisable sur téléphone : l'adresse publique est celle du poste (%s). "
+                       "Démarrer l'accès réseau (scripts/start_network_windows.cmd).", base)
     return {
         "launch_id": launch.id,
         "launch_name": launch.name,
@@ -88,10 +92,10 @@ def paper_link(launch_id: str, user: User = Depends(get_current_user), db: Sessi
         "origin": base,
         # « local » : l'adresse ne fonctionne que sur le poste qui héberge FRAMATEX (127.0.0.1/localhost).
         "scope": scope,
-        "warning": warning,
+        "mobile_ready": scope == "network",
         "requires_authentication": True,
         "is_access_token": False,
-        "notice": "Le QR ne donne aucun droit. Connexion et habilitations restent obligatoires.",
+        "notice": "Le QR code ne donne aucun droit : connexion et habilitations restent obligatoires.",
     }
 
 
@@ -158,22 +162,26 @@ def paper_qr(launch_id: str, user: User = Depends(get_current_user), db: Session
 @router.get("/api/launches/{launch_id}/paper-label", response_class=HTMLResponse)
 def paper_label(launch_id: str, user: User = Depends(get_current_user), db: Session = Depends(get_db)):
     data = paper_link(launch_id, user, db)
-    b64 = base64.b64encode(_qr_png(data["url"])).decode("ascii")
-    name = escape(data["launch_name"])
-    identifier = escape(data["launch_id"])
-    url = escape(data["url"], quote=True)
-    warning = (f'<p class="note" style="color:#8a4b06;font-weight:bold">Adresse locale : {escape(data["warning"])}</p>'
-               if data.get("scope") == "local" else "")
-    html = f'''<!doctype html><html lang="fr"><head><meta charset="utf-8"><title>Étiquette de dossier jaune</title>
+    ref = escape(data["order_ref"] or data["launch_name"])
+    details = " · ".join(escape(v) for v in (data.get("client_name"), data.get("article")) if v)
+    if data["mobile_ready"]:
+        b64 = base64.b64encode(_qr_png(data["url"])).decode("ascii")
+        body = (f'<img alt="QR code de la commande {ref}" src="data:image/png;base64,{b64}">'
+                '<p class="note">Scannez ce code pour ouvrir le passeport numérique de la commande.</p>'
+                '<p class="note">Connexion requise. Accès réservé aux personnes habilitées.</p>'
+                '<div class="controls"><button onclick="window.print()">Imprimer l’étiquette</button></div>')
+    else:
+        body = ('<p class="note unavailable">QR code indisponible sur téléphone : l’accès mobile n’est pas activé '
+                'sur ce poste. Contactez l’administrateur de FRAMATEX avant d’imprimer cette étiquette.</p>')
+    name = escape(data["launch_name"]) if data["order_ref"] else ""
+    html = f'''<!doctype html><html lang="fr"><head><meta charset="utf-8"><title>Étiquette · {ref}</title>
 <style>body{{font:16px Arial,sans-serif;color:#202d27;max-width:550px;margin:60px auto}}
 .label{{border:2px solid #26392c;border-radius:14px;padding:32px;text-align:center}}
-h1{{font-size:25px}}h2{{font-size:17px;font-weight:normal}}img{{width:260px;height:260px}}
-code{{word-break:break-all;font-size:12px}}p.note{{font-size:13px;color:#52625a}}
-@media print{{body{{margin:0}}.controls{{display:none}}}}</style></head><body>
-<div class="controls"><button onclick="window.print()">Imprimer l'étiquette</button></div>
-<div class="label"><h1>FRAMATEX · DOSSIER JAUNE</h1><h2>{name}</h2><img alt="QR code du lancement" src="data:image/png;base64,{b64}">
-<p><strong>Identifiant interne</strong></p><code>{identifier}</code><p class="note">Scanner puis se connecter pour déposer ou consulter une pièce.</p>
-<p class="note">Le QR code n'est pas un droit d'accès.</p>{warning}<small>{url}</small></div></body></html>'''
+h1{{font-size:18px;letter-spacing:.06em}}h2{{font-size:26px;margin:8px 0}}h3{{font-size:16px;font-weight:normal;margin:4px 0}}
+img{{width:260px;height:260px}}p.note{{font-size:13px;color:#3d4c44}}p.unavailable{{color:#8a4b06;font-weight:bold}}
+.controls{{margin-top:18px}}@media print{{body{{margin:0}}.controls{{display:none}}}}</style></head><body>
+<div class="label"><h1>FRAMATEX · DOSSIER JAUNE</h1><h2>{ref}</h2>{f"<h3>{name}</h3>" if name else ""}{f"<h3>{details}</h3>" if details else ""}
+{body}</div></body></html>'''
     return HTMLResponse(html, headers={"Cache-Control": "private, no-store", "Content-Security-Policy": "default-src 'none'; img-src data:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; frame-ancestors 'none'", "X-Content-Type-Options": "nosniff"})
 
 
@@ -231,5 +239,5 @@ def document_passport(version_id: str, user: User = Depends(get_current_user), d
                      "reviewer_name": (db.get(User, r.reviewed_by).name if db.get(User, r.reviewed_by) else "Compte indisponible")}
                     for r in reviews],
         "integrity": {**_verify_file(version), "checked_at": datetime.now(timezone.utc).isoformat()},
-        "notice": "L'empreinte vérifie les octets stockés face au hash enregistré en base ; ce n'est ni une signature électronique ni une preuve d'inaltérabilité de la base.",
+        "notice": "L’empreinte numérique confirme que le fichier conservé est identique à celui déposé. Ce n’est pas une signature électronique.",
     }

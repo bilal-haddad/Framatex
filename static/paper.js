@@ -21,14 +21,17 @@ async function paperQR(){
  try{
   const d=state.detail;
   const result=await api(`/api/launches/${encodeURIComponent(d.id)}/paper-link`);
-  modal('Étiquette QR du lancement',`<div class="paper-qr-content"><p class="modal-desc">${e(result.notice)}</p>
-  <img class="paper-qr-image" src="/api/launches/${encodeURIComponent(d.id)}/paper-qr.png" alt="QR code du dossier">
-  <p><strong>${e(result.order_ref||result.launch_name)}</strong></p><p>${e(result.client_name||'Client non renseigné')} · ${e(result.article||result.launch_name)}</p><code>${e(result.launch_id)}</code>
-  <p class="workflow-help">Adresse encodée : ${e(result.url)}</p>
-  ${result.scope==='local'?`<p class="permission-lock paper-origin-warning" role="alert"><strong>Adresse locale :</strong> ${e(result.warning||'ce QR ne fonctionne que sur l’ordinateur qui héberge FRAMATEX.')}</p>`:`<p class="workflow-help">Adresse accessible depuis le réseau configuré (${e(result.origin)}). Le téléphone doit être connecté à ce réseau.</p>`}
-  <div class="modal-actions"><button class="secondary" id="paper-close">Fermer</button><a class="secondary" href="/api/launches/${encodeURIComponent(d.id)}/paper-qr.png" download="qr-${e(result.order_ref||d.id)}.png">Télécharger le QR</a><button class="primary" id="paper-print">Ouvrir l'étiquette à imprimer</button></div></div>`,true);
+  const id=encodeURIComponent(d.id),ref=result.order_ref||result.launch_name;
+  const details=[result.client_name,result.article].filter(Boolean).map(e).join(' · ');
+  const ready=result.mobile_ready!==false;
+  modal('QR code de la commande',`<div class="paper-qr-content">
+  ${ready?`<img class="paper-qr-image" src="/api/launches/${id}/paper-qr.png" alt="QR code de la commande ${e(ref)}">`:''}
+  <p><strong>${e(ref)}</strong></p>${details?`<p>${details}</p>`:''}
+  ${ready?`<p class="workflow-help">Scannez ce code avec le téléphone pour ouvrir le passeport numérique de la commande. Connexion requise ; seules les informations autorisées sont affichées.</p>`
+  :`<p class="permission-lock paper-origin-warning" role="status"><strong>QR code indisponible sur téléphone.</strong> L’accès mobile n’est pas activé sur ce poste. Contactez l’administrateur de FRAMATEX.</p>`}
+  <div class="modal-actions"><button class="secondary" id="paper-close">Fermer</button>${ready?`<a class="secondary" href="/api/launches/${id}/paper-qr.png" download="qr-${e(ref)}.png">Télécharger le QR</a><button class="primary" id="paper-print">Imprimer l’étiquette</button>`:''}</div></div>`,true);
   overlay.querySelector('#paper-close').onclick=closeModal;
-  overlay.querySelector('#paper-print').onclick=()=>window.open(`/api/launches/${encodeURIComponent(d.id)}/paper-label`,'_blank','noopener');
+  overlay.querySelector('#paper-print')?.addEventListener('click',()=>window.open(`/api/launches/${id}/paper-label`,'_blank','noopener'));
  }catch(err){showErr(err)}
 }
 async function paperPassport(id){
