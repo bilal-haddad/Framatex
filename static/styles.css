@@ -107,6 +107,7 @@ svg{width:19px;height:19px;stroke:currentColor;fill:none;stroke-width:1.8;stroke
 .paper-panel h3{margin-top:0}
 .paper-panel p{color:#66736b;line-height:1.65}
 .paper-qr-content{text-align:center}
+.paper-autonomous-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;max-height:42vh;overflow:auto}.paper-autonomous-fields .field{border:1px solid #dfe6e0;border-radius:10px;padding:10px;overflow-wrap:anywhere}.paper-autonomous-fields .field small{display:block;color:#69766f;margin:5px 0 0 24px}.paper-autonomous-output{text-align:center;margin:16px auto}.paper-autonomous-output img{display:block;margin:0 auto 8px;width:min(280px,80vw);height:auto}@media(max-width:600px){.paper-autonomous-fields{grid-template-columns:1fr}}
 .paper-qr-image{width:min(260px,80%);height:auto;display:block;margin:14px auto}
 .paper-qr-content code{font-size:12px;overflow-wrap:anywhere}
 .paper-digest{font-size:12px;overflow-wrap:anywhere;word-break:break-word}

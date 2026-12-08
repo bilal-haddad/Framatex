@@ -5,6 +5,12 @@
 
 Le QR contient seulement une URL stable vers `/espace-framatex#/passport/<UUID>` : aucun champ, jeton ou droit n'est encodé. La connexion et les habilitations serveur sont toujours vérifiées avant la restitution actualisée depuis PostgreSQL.
 
+## QR autonome hors connexion
+
+Dans la rubrique Papier du Dossier Jaune, « Créer un QR autonome hors connexion » ouvre une prévisualisation des champs connus. Les champs cochés par défaut sont les références et données métier non financières. Les prix, données personnelles et documents ne sont jamais proposés. L’administrateur peut sélectionner les champs, générer un PNG texte lisible ou télécharger la fiche PDF contenant ce QR. Chaque génération inscrit la date et la révision de la fiche. Les données ne sont jamais tronquées : si le contenu dépasse 1100 octets, la génération répond avec une erreur explicite et demande de réduire la sélection.
+
+Le QR autonome embarque le texte réel et ne fonctionne pas comme un lien. Il est destiné aux lecteurs QR compatibles texte et doit être testé après impression. Le QR dynamique sécurisé demeure une option distincte permettant de consulter les données actualisées après connexion et contrôle des habilitations.
+
 ## Recette Windows locale sur téléphone
 
 1. Connecter le PC et le téléphone au même Wi-Fi privé (recette gratuite, aucun tunnel ni service externe).
