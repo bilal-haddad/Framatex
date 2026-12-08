@@ -118,7 +118,11 @@ def run(base, pw, ids, out):
         assert multi['latest']['number'] >= 2
         if multi:
             # La version se choisit dans l'historique du document (entrée portant le droit de suppression).
-            open_document(multi['id']); page.wait_for_selector('#ops-version-delete')
+            # Après un dépôt de version, l'application rouvre d'elle-même la fiche sur la nouvelle
+            # version (document-upload.js) : l'attendre au lieu de recliquer la ligne, ce qui faisait
+            # une course avec cette réouverture (clic intercepté par la fenêtre).
+            page.wait_for_selector('.modal #ops-version-delete', timeout=15000)
+            expect(page.locator('.modal')).to_contain_text(f"Version {multi['latest']['number']}")
             page.click('#ops-version-delete'); page.click('#ops-delete-form [type=submit]')
             expect(page.locator('#toast')).to_contain_text('Version supprimée avec succès')
             expect(page.locator('.modal')).to_have_count(0)
